@@ -15,7 +15,7 @@ export const handleResponse = {
 
 
     handleError: (res:Response, error:any, message:string = 'Error', status:number = 500) => {
-        console.error('Error:', error);
+        console.error('Error:',message, error);
         res.status(status).json({
             status,
             message,
