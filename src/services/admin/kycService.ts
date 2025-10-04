@@ -9,6 +9,26 @@ import { VERIFY_STATUS } from "../../utils/constants"
 
 export const adminKycService = {
 
+
+    getAllKyc: () => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await Kyc.find()
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+
+    },
+
+
     getUserKycDetails: async (createdBy: any) => {
 
         return new Promise(async (resolve, reject) => {

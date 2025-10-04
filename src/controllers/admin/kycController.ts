@@ -7,7 +7,22 @@ import { adminKycService } from "../../services/admin/kycService"
 export const
     adminKycController = {
 
+        getAllKyc: async (req: Request, res: Response) => {
 
+            try {
+
+                const result = await adminKycService.getAllKyc()
+
+                handleResponse.handleSuccess(res, result, "find all kyc details succssfully", 200)
+
+
+            } catch (error: any) {
+
+                handleResponse.handleError(res, "", error, 500)
+
+            }
+
+        },
 
         getUserKycDetails: async (req: any, res: Response) => {
 
@@ -33,7 +48,7 @@ export const
                 console.log("params", userId)
 
                 const data = {
-                    createdBy:userId,
+                    createdBy: userId,
                     kycDetails: req.body
                 }
                 const result = await adminKycService.createKyc(data)
@@ -66,8 +81,6 @@ export const
 
             }
         },
-
-
         kycVerification: async (req: any, res: Response) => {
 
             try {
@@ -91,7 +104,7 @@ export const
 
         deleteUserKycDetails: async (req: any, res: Response) => {
 
-            
+
 
             try {
                 const { userId } = req.params
