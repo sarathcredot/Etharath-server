@@ -3,6 +3,7 @@ import { Order } from "../../models/order"
 import { OrderType } from "../../types/order"
 import { Product, ProductStockVender } from "../../models/product"
 import { GetallArrgu } from "../../types/product"
+import mongoose from "mongoose"
 
 
 
@@ -73,7 +74,7 @@ export const retailerOrderService = {
 
             try {
 
-                let query: any = { userId: userId }
+                let query: any = { userId: new mongoose.Types.ObjectId(userId) }
 
                 if (search) {
                     query.$or = [
@@ -154,7 +155,7 @@ export const retailerOrderService = {
                 const order = await Order.aggregate([
 
                     {
-                        $match: { _id: orderId }
+                        $match: { _id: new mongoose.Types.ObjectId(orderId) }
                     },
                     {
                         $unwind: "$products"

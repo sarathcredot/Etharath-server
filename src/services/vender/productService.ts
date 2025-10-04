@@ -154,7 +154,7 @@ export const vendorProductService = {
 
             try {
 
-                const query: any = { requestedBy: userId }
+                const query: any = { requestedBy: new mongoose.Types.ObjectId(userId) }
 
                 if (data.search) {
 

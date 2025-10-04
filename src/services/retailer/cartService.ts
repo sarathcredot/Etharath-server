@@ -2,7 +2,7 @@
 import { CartModel } from "../../models/cart"
 import { AddtoCart } from "../../types/cart"
 import { ProductStockVender } from "../../models/product"
-import { ObjectId } from "mongoose"
+import mongoose, { ObjectId } from "mongoose"
 
 
 
@@ -109,12 +109,12 @@ export const cartService = {
     //     })
     // },
 
-    getUserAllCartItems: async (userId: ObjectId) => {
+    getUserAllCartItems: async (userId: any) => {
         return new Promise(async (resolve, reject) => {
             try {
                 const result = await CartModel.aggregate([
                     {
-                        $match: { userId: userId }
+                        $match: { userId: new mongoose.Types.ObjectId(userId) }
                     },
                     {
                         $unwind: "$products"

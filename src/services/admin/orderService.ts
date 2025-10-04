@@ -1,5 +1,6 @@
 
 
+import mongoose from "mongoose"
 import { Order } from "../../models/order"
 import { GetallArrgu } from "../../types/product"
 
@@ -118,7 +119,7 @@ export const adminOrderService = {
                 const order = await Order.aggregate([
 
                     {
-                        $match: { _id: orderId }
+                        $match: { _id: new mongoose.Types.ObjectId(orderId) }
                     },
                     {
                         $lookup: {

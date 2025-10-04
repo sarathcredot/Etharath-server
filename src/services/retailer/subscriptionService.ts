@@ -2,6 +2,7 @@
 import { SubOrder } from "../../models/subscriptionOrdes"
 import { SubscriptionPlan } from "../../models/subscription"
 import { User } from "../../models/user"
+import mongoose from "mongoose"
 
 
 
@@ -162,7 +163,7 @@ export const subscriptionService = {
 
             try {
 
-                const query: any = { userId: userId }
+                const query: any = { userId: new mongoose.Types.ObjectId(userId) }
 
                 if (search) {
 

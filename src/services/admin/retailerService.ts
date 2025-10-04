@@ -3,6 +3,7 @@
 import { ProductType, GetallArrgu, AccessRequesType, ProductStockVenderType } from "../../types/product"
 import { Product, ProductStockVender } from "../../models/product"
 import { Order } from "../../models/order"
+import mongoose from "mongoose"
 
 
 
@@ -14,7 +15,7 @@ export const adminRetailerServices = {
 
             try {
 
-                const query: any = { userId: userId }
+                const query: any = { userId: new mongoose.Types.ObjectId(userId) }
 
                 const skip = (data.page - 1) * data.limit;
 
@@ -119,6 +120,6 @@ export const adminRetailerServices = {
         })
     }
 
-    
+
 
 }

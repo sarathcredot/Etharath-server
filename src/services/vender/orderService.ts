@@ -137,9 +137,9 @@ export const vendorOrderService = {
                 const order = await Order.aggregate([
 
                     {
-                        $match: { _id: orderId}
+                        $match: { _id: new mongoose.Types.ObjectId(orderId) }
                     },
-                  
+
 
                     {
                         $lookup: {
