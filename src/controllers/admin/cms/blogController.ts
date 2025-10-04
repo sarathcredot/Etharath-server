@@ -148,7 +148,7 @@ export const blogController = {
             const result = await blogService.getAllBlogs({
                 search,
                 limit: Number(limit),
-                page: Number(limit)
+                page: Number(page)
             })
 
             handleResponse.handleSuccess(res, result, "Find all blogs successfully", 200);

@@ -2,6 +2,7 @@
 import { ProductType, GetallArrgu, AccessRequesType, ProductStockVenderType } from "../../types/product"
 import { Product, ProductStockVender } from "../../models/product"
 import { Order } from "../../models/order"
+import mongoose from "mongoose"
 
 
 export const adminVendorServices = {
@@ -12,8 +13,7 @@ export const adminVendorServices = {
         return new Promise(async (resolve, reejct) => {
 
             try {
-
-                const query: any = { requestedBy: userId }
+                const query: any = { requestedBy: new mongoose.Types.ObjectId(userId) }
 
                 if (data.search) {
 
@@ -79,7 +79,7 @@ export const adminVendorServices = {
 
                 ])
 
-
+                console.log("products = ", products)
                 resolve({
                     result: products,
                     total,
