@@ -58,7 +58,7 @@ export const adminKycService = {
                 await User.findOneAndUpdate({ _id: data.createdBy }, {
 
                     $set: {
-                        isActive: false
+                        isVerified: 'approved'
                     }
                 },
                     { new: true }

@@ -1,6 +1,7 @@
 import { User } from "../../models/user";
 import { USER_ROLES } from "../../utils/constants"
 import { UserReqType } from "../../types/userTypes"
+import { Kyc } from "../../models/kyc";
 
 
 
@@ -22,8 +23,21 @@ export const
         getUserById: async (id: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const vender = await User.findById(id);
-                    resolve(vender);
+                    // Fetch the user
+                    const user = await User.findById(id).lean(); // lean() gives plain JS object
+
+                    if (!user) {
+                        return resolve(null); // user not found
+                    }
+
+                    // Check role and fetch KYC if needed
+                    if (user.role === USER_ROLES.VENDER || user.role === USER_ROLES.RETAILER) {
+                        // If KYC is a separate collection referenced by kycId
+                        const kycDetails = await Kyc.findOne({ createdBy: user._id }).lean();
+                        (user as any).kyc = kycDetails || null;
+                    }
+
+                    resolve(user);
                 }
 
                 catch (error) {

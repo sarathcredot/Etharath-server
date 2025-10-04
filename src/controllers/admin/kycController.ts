@@ -38,7 +38,7 @@ export const
                 }
                 const result = await adminKycService.createKyc(data)
 
-                handleResponse.handleSuccess(res, result, "cretae kyc succssfully", 200)
+                handleResponse.handleSuccess(res, result, "create kyc succssfully", 200)
 
             } catch (error: any) {
 

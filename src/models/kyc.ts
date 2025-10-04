@@ -53,7 +53,7 @@ const kycSchema = new Schema({
         ref: "User",
         required: true
     },
-    shope_name: {
+    shop_name: {
         type: String,
         required: true
     },

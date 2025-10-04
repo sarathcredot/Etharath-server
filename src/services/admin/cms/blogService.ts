@@ -206,7 +206,7 @@ export const blogService = {
                             $match: query
                         },
                         {
-                            $sort: { createdAt: -1 }
+                            $sort: { date: -1 }
                         },
                         {
                             $skip: skip
@@ -218,10 +218,10 @@ export const blogService = {
 
                     ]),
                     Blog.countDocuments(query)
-
                 ])
-
-
+                
+                
+                resolve({ result:blogs, total })
 
             } catch (error: any) {
 

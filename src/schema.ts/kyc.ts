@@ -78,8 +78,8 @@ import { z } from "zod";
 
 
 export const kycDetailsSchema = z.object({
-  createdBy: z.string().min(1, "createdBy is required"), // ObjectId as string
-  shope_name: z.string().min(1, "Shop name is required"),
+  createdBy: z.string().min(1, "createdBy is required").optional(), // ObjectId as string
+  shop_name: z.string().min(1, "Shop name is required"),
   business_type: z.string().min(1, "Business type is required"),
   shop_location: z.string().min(1, "Shop location is required"),
   tradeLicenseNumber: z.string().min(1, "Trade license number is required"),
