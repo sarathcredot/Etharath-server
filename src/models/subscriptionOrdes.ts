@@ -75,6 +75,12 @@ const subOrdersSchema = new Schema({
         method: String,
         transactionId: String,
         paidOn: Date
+    },
+    invice: {
+        type: String
+    },
+    invoice_id: {
+        type: String
     }
 
 },

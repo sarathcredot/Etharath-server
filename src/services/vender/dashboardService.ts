@@ -12,6 +12,252 @@ import { USER_ROLES } from "../../utils/constants"
 export const dashboardService = {
 
 
+    getAllCountData: (vendorId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const now = new Date();
+
+                const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                const endOfThisMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+                const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+
+
+
+
+
+                const [totalCustomers,
+                    thisMonthCustomers,
+                    lastMonthCustomers,
+
+                    totalRevenueResult,
+                    thisMonthRevenueResult,
+                    lastMonthRevenueResult,
+
+                    totalOrderCountResult,
+                    thisMonthOrderCountResult,
+                    lastMonthOrderCountResult
+
+                ] = await Promise.all([
+
+                    // customer related data
+
+                    // find total customers count
+                    Order.distinct("userId", { vendorId: vendorId }).then(users => users.length),
+
+                    // find this month new customers count
+                    Order.distinct("userId", {
+                        vendorId: vendorId,
+                        createdAt: { $gte: startOfThisMonth, $lte: endOfThisMonth },
+                    }).then(users => users.length),
+
+                    // find last month customers count
+                    Order.distinct("userId", {
+                        vendorId: vendorId,
+                        createdAt: { $gte: startOfLastMonth, $lte: endOfLastMonth },
+                    }).then(users => users.length),
+
+
+
+                    // sales related data
+
+                    // total sales revenue data
+                    Order.aggregate([
+                        {
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(vendorId),
+                                status: "delivered"
+
+                            }
+                        },
+                        {
+                            $group: {
+
+                                _id: null,
+                                totalRevenue: { $sum: "$totalPrice" }
+                            }
+                        }
+                    ]),
+
+                    // this month sales revenue data
+
+                    Order.aggregate([
+                        {
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(vendorId),
+                                status: "delivered",
+                                createdAt: { $gte: startOfThisMonth, $lte: endOfThisMonth }
+
+
+                            }
+                        },
+                        {
+                            $group: {
+
+                                _id: null,
+                                thisMonthRevenue: { $sum: "$totalPrice" }
+                            }
+                        }
+                    ]),
+
+                    // last month sales revenue data
+
+                    Order.aggregate([
+                        {
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(vendorId),
+                                status: "delivered",
+                                createdAt: { $gte: startOfLastMonth, $lte: endOfLastMonth }
+
+
+                            }
+                        },
+                        {
+                            $group: {
+
+                                _id: null,
+                                lastMonthRevenue: { $sum: "$totalPrice" }
+                            }
+                        }
+                    ]),
+
+
+
+                    // order related data
+
+                    // total order count
+
+                    Order.aggregate([
+                        {
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(vendorId),
+                            }
+                        },
+                        {
+                            $group: {
+
+                                _id: null,
+                                totalOrderCount: { $sum: 1 }
+                            }
+                        }
+                    ]),
+
+                    // this month total order data
+                    Order.aggregate([
+                        {
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(vendorId),
+                                createdAt: { $gte: startOfThisMonth, $lte: endOfThisMonth }
+
+                            }
+                        },
+                        {
+                            $group: {
+
+                                _id: null,
+                                thisMonthOrderCount: { $sum: 1 }
+                            }
+                        }
+                    ]),
+
+                    // last month order data
+
+                    Order.aggregate([
+                        {
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(vendorId),
+                                createdAt: { $gte: startOfLastMonth, $lte: endOfLastMonth }
+
+
+                            }
+                        },
+                        {
+                            $group: {
+
+                                _id: null,
+                                lastMOnthOrderCount: { $sum: 1 }
+                            }
+                        }
+                    ]),
+
+                ])
+
+                // Calculate percentage change user data this month
+
+                const usersPercentageChange =
+                    lastMonthCustomers === 0
+                        ? 100
+                        : ((thisMonthCustomers - lastMonthCustomers) / lastMonthCustomers) * 100;
+
+
+                // Calculate percentage change sales revenue data this month
+
+                const totalRevenue = totalRevenueResult[0]?.totalRevenue || 0;
+                const thisMonthRevenue = thisMonthRevenueResult[0]?.totalRevenue || 0;
+                const lastMonthRevenue = lastMonthRevenueResult[0]?.totalRevenue || 0;
+
+                const revenueIncrementPercentage =
+                    lastMonthRevenue === 0
+                        ? 100
+                        : ((thisMonthRevenue - lastMonthRevenue) / lastMonthRevenue) * 100;
+
+
+
+                //   Calculate percentage change  order data this month       
+
+                const totalOrderCount = totalOrderCountResult[0]?.totalOrderCount || 0
+                const thisMonthOrderCount = thisMonthOrderCountResult[0]?.thisMonthOrderCount || 0
+                const lastMonthOrderCount = thisMonthOrderCountResult[0]?.lastMOnthOrderCount || 0
+
+
+                const orderIncrementPercentage =
+                    lastMonthOrderCount === 0
+                        ? 100
+                        : ((thisMonthOrderCount - lastMonthOrderCount) / lastMonthOrderCount) * 100;
+
+
+
+
+                // final all result
+
+                resolve({
+
+                    coustomerData: {
+                        totalCustomers,
+                        percentageChange: Number(usersPercentageChange.toFixed(2)),
+                    },
+
+                    salesData: {
+                        totalRevenue,
+                        percentageChange: Number(revenueIncrementPercentage.toFixed(2)),
+
+                    },
+
+                    orderData: {
+
+                        totalOrderCount,
+                        percentageChange: Number(orderIncrementPercentage.toFixed(2)),
+
+
+                    }
+                })
+
+
+            } catch (error: any) {
+
+
+                reject(error.message)
+
+            }
+
+        })
+
+    },
+
     getOrderDataForGraphical: (vendorId: any, filter: string) => {
 
         return new Promise(async (resolve, reject) => {
@@ -261,7 +507,9 @@ export const dashboardService = {
             }
         })
 
-    }
+    },
+
+
 
 
 }

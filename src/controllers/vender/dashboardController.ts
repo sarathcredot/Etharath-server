@@ -9,6 +9,26 @@ import { Request, Response } from 'express';
 export const dashboardController = {
 
 
+    getAllCountData: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+
+            const result = await dashboardService.getAllCountData(userId)
+
+            handleResponse.handleSuccess(res, result, "Data fetched successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+
+    },
+
+
     getOrderDataForGraphical: async (req: any, res: Response) => {
 
         try {
@@ -23,7 +43,7 @@ export const dashboardController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, "", error.message, 500);
+            handleResponse.handleError(res, "", error, 500);
 
 
         }
@@ -42,7 +62,7 @@ export const dashboardController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, "", error.message, 500);
+            handleResponse.handleError(res, "", error, 500);
 
         }
     },
@@ -61,7 +81,7 @@ export const dashboardController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, "", error.message, 500);
+            handleResponse.handleError(res, "", error, 500);
 
         }
     }

@@ -53,7 +53,7 @@ export const vendorSubscriptionValidator = (relation: string) => {
 
 
 
-const vendorStandardPlamValidator = {
+const vendorStandardPlanValidator = {
 
 
     stockRelatedValidator: {
@@ -86,7 +86,7 @@ const vendorStandardPlamValidator = {
 
 
 
-const vendorExecutivePlamValidator = {
+const vendorExecutivePlanValidator = {
 
 
     stockRelatedValidator: () => {

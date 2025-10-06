@@ -58,11 +58,6 @@ export const OrderStatus: OrderStatusType = {
 }
 
 
-
-
-
-
-
 export enum ClaimStatus {
   PENDING = 'pending',
   IN_PROGRESS = 'in-progress',
@@ -71,6 +66,17 @@ export enum ClaimStatus {
   REJECTED = 'rejected',
   CANCELLED = 'cancelled',
   COMPLETED = 'completed',
+}
+
+
+
+export enum SubscriptionRelation{
+
+      ADD_STOCK="add_stock",
+      ADD_PRODUCT="add_product",
+      PURCHASE_PRODUCT="purchase_product",
+
+
 }
 
 
