@@ -76,7 +76,9 @@ export type ProductStockVenderType = {
 
 
     stock: number,
-    location: string,
+    location?: string,
+    warrantyPeriod?: number,
+    type?: string,
     price: number,
 
 }

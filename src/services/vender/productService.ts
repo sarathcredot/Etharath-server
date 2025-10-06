@@ -250,14 +250,35 @@ export const vendorProductService = {
 
             try {
 
-                const result = await ProductStockVender.findById({ _id: reqId })
+                const result = await ProductStockVender.aggregate([
+                    
+                    { $match: { _id: new mongoose.Types.ObjectId(reqId) } },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "productId",
+                            foreignField: "_id",
+                            as: "product"
+                        }
+                    },
+                    { $unwind: "$product" },
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "product.brand",
+                            foreignField: "_id",
+                            as: "brand"
+                        }
+                    },
+                    { $unwind: "$brand" }
+                ]); 
 
                 if (!result) {
 
                     throw new Error("no stock details found")
                 }
 
-                resolve(result)
+                resolve(result[0])
 
             } catch (error: any) {
 

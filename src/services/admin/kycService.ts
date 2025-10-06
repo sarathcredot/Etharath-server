@@ -16,7 +16,22 @@ export const adminKycService = {
 
             try {
 
-                const result = await Kyc.find()
+                const result = await Kyc.aggregate([
+                    { 
+                        $lookup: {
+                            from: "users",
+                            localField: "createdBy",
+                            foreignField: "_id",
+                            as: "userDetails"
+                        }
+                    },
+                    {
+                        $unwind: "$userDetails"
+                    },
+                    { 
+                        $project: { "userDetails.password": 0 }
+                    }
+                ])
 
                 resolve(result)
 

@@ -90,7 +90,6 @@ export const
                         {
                             ...data,
                             role: data.role,
-                            isActive: false,
                             isSuspend: false
                         }
                     );
