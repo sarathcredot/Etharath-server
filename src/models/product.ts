@@ -73,11 +73,13 @@ const productSchema = new Schema<IProductType>({
 
         type: Schema.Types.ObjectId,
         required: true
+    },
+    },
+    {
+        timestamps: true, // <-- adds createdAt and updatedAt
     }
-
-
-
-})
+        
+)
 
 
 const ProductStocksSchema = new Schema({

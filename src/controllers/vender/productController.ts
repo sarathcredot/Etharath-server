@@ -175,7 +175,8 @@ export const vendorProductController = {
 
             const data = {
                 stock: req.body.stock,
-                location: req.body.location,
+                warrantyPeriod: req.body.warrantyPeriod,
+                type: req.body.type,
                 price: req.body.price
             }
 
