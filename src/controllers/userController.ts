@@ -4,6 +4,7 @@ import { Request, Response } from 'express';
 import { handleResponse } from "../utils/responseHandler"
 import { userService } from "../services/userService"
 
+
 export const userController = {
 
 
@@ -28,7 +29,7 @@ export const userController = {
         try {
 
 
-            const result = await userService.updateProfile(req?.user?._id,req.body)
+            const result = await userService.updateProfile(req?.user?._id, req.body)
             handleResponse.handleSuccess(res, result, "profile updated succssfully", 200)
 
 
@@ -37,7 +38,25 @@ export const userController = {
             handleResponse.handleError(res, "", error, 500)
 
         }
+    },
+
+    sendSupportRequest: async (req: any, res: Response) => {
+
+        try {
+
+            const result = await userService.sendSupportRequest(req?.user?._id, req.body)
+
+            handleResponse.handleSuccess(res, result, "Customer support request sent successfully.", 200)
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
     }
+
 
 
 }

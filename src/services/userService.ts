@@ -1,6 +1,20 @@
 
 import { User } from "../models/user"
-import {UserReqType} from "../types/userTypes"
+import { UserReqType } from "../types/userTypes"
+import { SupportRequest } from "../models/support"
+
+
+export type RequestDataType = {
+
+    working_email: string,
+    contact_number: string,
+    subject: string,
+    description?: string
+
+
+
+}
+
 
 export const userService = {
 
@@ -23,24 +37,24 @@ export const userService = {
     },
 
 
-    updateProfile: (id: any,data:UserReqType) => {
+    updateProfile: (id: any, data: UserReqType) => {
 
 
         return new Promise(async (resolve, reejct) => {
 
             try {
 
-                const result = await User.findByIdAndUpdate({ _id: id },{
+                const result = await User.findByIdAndUpdate({ _id: id }, {
 
-                    $set:{
+                    $set: {
 
                         ...data
                     }
                 },
-                {
-                    new:true
-                }
-            )
+                    {
+                        new: true
+                    }
+                )
 
                 resolve(result)
 
@@ -49,5 +63,45 @@ export const userService = {
                 reejct(error.message)
             }
         })
+    },
+
+
+    sendSupportRequest: (requestData: RequestDataType, id: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const createRequest = new SupportRequest({
+                    userId:id,
+                    ...requestData
+                })
+
+                const result = await createRequest.save()
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
