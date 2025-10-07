@@ -15,7 +15,7 @@ router.get("/", vendorProductController.getAllProducts)
 
 router.get("/myproducts", vendorProductController.getAllMyProduct)
 
-router.post("/:proId/product-stock-add-req", verifyAccountKyc, vendorSubscriptionValidator(SubscriptionRelation.ADD_STOCK), vendorProductController.productAccessRequestByVender)
+router.post("/:proId/product-stock-add-req", verifyAccountKyc, vendorProductController.productAccessRequestByVender)
 
 
 router.get("/myproducts/:reqId", vendorProductController.getMyProductStockById)

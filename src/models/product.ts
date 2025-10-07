@@ -22,7 +22,7 @@ const productSchema = new Schema<IProductType>({
     category: {
 
         type: String,
-        required: true
+        // required: true
     },
     imageUrl: [
 

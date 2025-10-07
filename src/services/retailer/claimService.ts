@@ -42,6 +42,12 @@ export const retailerClaimService = {
                     throw new Error("Claim product quantity is greater than your order product quantity")
                 }
 
+                // check claim perioud
+
+                
+
+
+
                 // create claim
 
 
