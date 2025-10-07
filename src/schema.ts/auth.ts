@@ -47,7 +47,7 @@ export const UpdateUserSchema = z.object({
         .refine(
             (val) => ['vender', 'retailer', 'sales_executive'].includes(val),
             { message: "Invalid user role" }
-        ),
+        ).optional(),
 
 
     imgUrl: z.string().optional(),

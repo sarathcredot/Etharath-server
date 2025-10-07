@@ -12,7 +12,21 @@ export const customerSupportService = {
 
             try {
 
-                const result = await SupportRequest.find()
+                const result = await SupportRequest.aggregate([
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "user"
+
+                        }
+                    },
+                    {
+                        $unwind: "$user"
+
+                    },
+                ])
 
                 resolve(result)
 

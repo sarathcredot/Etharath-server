@@ -66,7 +66,7 @@ export const userService = {
     },
 
 
-    sendSupportRequest: (requestData: RequestDataType, id: any) => {
+    sendSupportRequest: (id: any,requestData: RequestDataType) => {
 
         return new Promise(async (resolve, reject) => {
 

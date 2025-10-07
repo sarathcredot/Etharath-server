@@ -22,7 +22,6 @@ const productSchema = new Schema<IProductType>({
     category: {
 
         type: String,
-        // required: true
     },
     imageUrl: [
 
@@ -110,6 +109,7 @@ const ProductStocksSchema = new Schema({
 
     type: {
         type: String,
+        required:true,
     },
 
     price: {
