@@ -3,13 +3,33 @@
 import { Schema, model, Document, ObjectId } from 'mongoose';
 
 
+const attributeItemSchema = new Schema(
+    {
+        value: { type: String, required: true },
+        status: {
+            type: Boolean,
+            default: true
+        },
+    },
+    { _id: true }
+);
+
 
 const attributesSchema = new Schema({
-    origin: [{ type: String }],
-    yearOfManufacturer: [{ type: String }]
+
+    origin: [attributeItemSchema],
+
+    yearOfManufacturer: [attributeItemSchema]
+
 });
 
 
 
 
 export const Attributes = model("Attributes", attributesSchema);
+
+
+
+
+
+

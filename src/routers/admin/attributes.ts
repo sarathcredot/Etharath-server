@@ -10,6 +10,7 @@ import { attributesController } from "../../controllers/admin/attributes"
 router.get("/", attributesController.getAttributes)
 router.post("/", attributesController.addAttributes)
 router.delete("/", attributesController.deleteAttribute)
+router.patch("/", attributesController.updateStatus)
 
 
 
@@ -17,4 +18,4 @@ router.delete("/", attributesController.deleteAttribute)
 
 
 
-export default router;0
+export default router; 0

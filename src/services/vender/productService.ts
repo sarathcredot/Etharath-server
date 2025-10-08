@@ -1,6 +1,6 @@
 
 
-import { ProductType, GetallArrgu, AccessRequesType , ProductStockVenderType } from "../../types/product"
+import { ProductType, GetallArrgu, AccessRequesType, ProductStockVenderType } from "../../types/product"
 import { Product, ProductStockVender } from "../../models/product"
 import { VERIFY_STATUS } from "../../utils/constants"
 import { Brand } from "../../models/brand";
@@ -15,57 +15,327 @@ import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
 export const vendorProductService = {
 
 
+
+    //     return new Promise(async (resolve, reject) => {
+    //         try {
+    //             let query: any = { isVerified: VERIFY_STATUS.APPROVED, isSuspend: false };
+
+
+
+    //             if (search) {
+    //                 query.$or = [
+    //                     { productName: { $regex: search, $options: 'i' } },
+    //                     { category: { $regex: search, $options: 'i' } },
+    //                 ];
+    //             }
+
+    //             const skip = (page - 1) * limit;
+
+    //             const [products, total] = await Promise.all([
+
+    //                 Product.aggregate([
+
+    //                     {
+    //                         $match: query
+    //                     },
+    //                     {
+    //                         $lookup: {
+    //                             from: "brands",
+    //                             localField: "brand",
+    //                             foreignField: "_id",
+    //                             as: "brand"
+
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: "$brand"
+    //                     },
+    //                     {
+    //                         $lookup: {
+    //                             from: "attributes",
+    //                             let: { originId: "$origin" },
+    //                             pipeline: [
+    //                                 { $unwind: "$origin" },
+    //                                 {
+    //                                     $match: {
+    //                                         $expr: { $eq: ["$origin._id", "$$originId"] }
+    //                                     }
+    //                                 },
+    //                                 { $project: { _id: 0, origin: 1 } }
+    //                             ],
+    //                             as: "originDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $lookup: {
+    //                             from: "attributes",
+    //                             let: { yearId: "$yearOfManufacturer" },
+    //                             pipeline: [
+    //                                 { $unwind: "$yearOfManufacturer" },
+    //                                 {
+    //                                     $match: {
+    //                                         $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+    //                                     }
+    //                                 },
+    //                                 { $project: { _id: 0, yearOfManufacturer: 1 } }
+    //                             ],
+    //                             as: "yearOfManufacturerDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: "$yearOfManufacturerDetails"
+    //                     },
+
+    //                     {
+    //                         $unwind: "$originDetails"
+    //                     },
+    //                     {
+    //                         $sort: { createdAt: -1 }
+    //                     },
+    //                     {
+    //                         $skip: skip
+    //                     },
+    //                     {
+    //                         $limit: limit
+    //                     }
+    //                 ]),
+
+
+    //                 Product.countDocuments(query),
+    //             ]);
+
+
+
+    //             resolve({
+    //                 result: products,
+    //                 total,
+    //                 currentPage: page,
+    //                 totalPages: Math.ceil(total / limit),
+    //                 message: "Products fetched successfully",
+    //             });
+    //         } catch (error) {
+    //             reject({ message: "Failed to fetch products", error });
+    //         }
+    //     });
+    // },
+
+
+    // getAllProduct: ({ search, page, limit }: GetallArrgu) => {
+    //     return new Promise(async (resolve, reject) => {
+    //         try {
+    //             let query: any = { isVerified: VERIFY_STATUS.APPROVED, isSuspend: false };
+
+    //             if (search) {
+    //                 query.$or = [
+    //                     { productName: { $regex: search, $options: "i" } },
+    //                     { category: { $regex: search, $options: "i" } },
+    //                 ];
+    //             }
+
+    //             const skip = (page - 1) * limit;
+
+    //             const [products, total] = await Promise.all([
+    //                 Product.aggregate([
+    //                     // Match basic query
+    //                     { $match: query },
+
+    //                     // Lookup brand
+    //                     {
+    //                         $lookup: {
+    //                             from: "brands",
+    //                             localField: "brand",
+    //                             foreignField: "_id",
+    //                             as: "brand",
+    //                         },
+    //                     },
+    //                     { $unwind: "$brand" },
+
+    //                     // Lookup origin with status filter
+    //                     {
+    //                         $lookup: {
+    //                             from: "attributes",
+    //                             let: { originId: "$origin" },
+    //                             pipeline: [
+    //                                 { $unwind: "$origin" },
+    //                                 {
+    //                                     $match: {
+    //                                         $expr: {
+    //                                             $and: [
+    //                                                 { $eq: ["$origin._id", "$$originId"] },
+    //                                                 { $eq: ["$origin.status", true] }
+    //                                             ]
+    //                                         }
+    //                                     }
+    //                                 },
+    //                                 { $project: { _id: 0, origin: 1 } }
+    //                             ],
+    //                             as: "originDetails"
+    //                         }
+    //                     },
+
+    //                     // Lookup yearOfManufacturer with status filter
+    //                     {
+    //                         $lookup: {
+    //                             from: "attributes",
+    //                             let: { yearId: "$yearOfManufacturer" },
+    //                             pipeline: [
+    //                                 { $unwind: "$yearOfManufacturer" },
+    //                                 {
+    //                                     $match: {
+    //                                         $expr: {
+    //                                             $and: [
+    //                                                 { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+    //                                                 { $eq: ["$yearOfManufacturer.status", true] }
+    //                                             ]
+    //                                         }
+    //                                     }
+    //                                 },
+    //                                 { $project: { _id: 0, yearOfManufacturer: 1 } }
+    //                             ],
+    //                             as: "yearOfManufacturerDetails"
+    //                         }
+    //                     },
+
+    //                     // Exclude products where either attribute is inactive
+    //                     {
+    //                         $match: {
+    //                             originDetails: { $ne: [] },
+    //                             yearOfManufacturerDetails: { $ne: [] }
+    //                         }
+    //                     },
+
+    //                     // Unwind lookup results for easier access
+    //                     { $unwind: "$originDetails" },
+    //                     { $unwind: "$yearOfManufacturerDetails" },
+
+    //                     // Sort and paginate
+    //                     { $sort: { createdAt: -1 } },
+    //                     { $skip: skip },
+    //                     { $limit: limit }
+    //                 ]),
+
+    //                 // Count total matching documents
+    //                 Product.countDocuments(query),
+    //             ]);
+
+    //             resolve({
+    //                 result: products,
+    //                 total,
+    //                 currentPage: page,
+    //                 totalPages: Math.ceil(total / limit),
+    //                 message: "Products fetched successfully",
+    //             });
+
+    //         } catch (error) {
+    //             reject({ message: "Failed to fetch products", error });
+    //         }
+    //     });
+    // },
+
+
     getAllProduct: ({ search, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
                 let query: any = { isVerified: VERIFY_STATUS.APPROVED, isSuspend: false };
 
-
-
                 if (search) {
                     query.$or = [
-                        { productName: { $regex: search, $options: 'i' } },
-                        { category: { $regex: search, $options: 'i' } },
+                        { productName: { $regex: search, $options: "i" } },
+                        { category: { $regex: search, $options: "i" } },
                     ];
                 }
 
                 const skip = (page - 1) * limit;
 
-                const [products, total] = await Promise.all([
+                // Common aggregation pipeline for both products and total count
+                const productsPipeline: any[] = [
+                    { $match: query },
 
-                    Product.aggregate([
+                    // Lookup brand
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "brand",
+                            foreignField: "_id",
+                            as: "brand",
+                        },
+                    },
+                    { $unwind: "$brand" },
 
-                        {
-                            $match: query
-                        },
-                        {
-                            $lookup: {
-                                from: "brands",
-                                localField: "brand",
-                                foreignField: "_id",
-                                as: "brand"
-
-                            }
-                        },
-                        {
-                            $unwind: "$brand"
-                        },
-                        {
-                            $sort: { createdAt: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: limit
+                    // Lookup origin with status filter
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { originId: "$origin" },
+                            pipeline: [
+                                { $unwind: "$origin" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$origin._id", "$$originId"] },
+                                                { $eq: ["$origin.status", true] }
+                                            ]
+                                        }
+                                    }
+                                },
+                                { $project: { _id: 0, origin: 1 } }
+                            ],
+                            as: "originDetails"
                         }
-                    ]),
+                    },
 
+                    // Lookup yearOfManufacturer with status filter
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { yearId: "$yearOfManufacturer" },
+                            pipeline: [
+                                { $unwind: "$yearOfManufacturer" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                                                { $eq: ["$yearOfManufacturer.status", true] }
+                                            ]
+                                        }
+                                    }
+                                },
+                                { $project: { _id: 0, yearOfManufacturer: 1 } }
+                            ],
+                            as: "yearOfManufacturerDetails"
+                        }
+                    },
 
-                    Product.countDocuments(query),
+                    // Exclude products where either attribute is inactive
+                    {
+                        $match: {
+                            originDetails: { $ne: [] },
+                            yearOfManufacturerDetails: { $ne: [] }
+                        }
+                    },
+
+                    { $unwind: "$originDetails" },
+                    { $unwind: "$yearOfManufacturerDetails" }
+                ];
+
+                // Fetch paginated products
+                const productsPromise = Product.aggregate([
+                    ...productsPipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit }
                 ]);
 
+                // Fetch total count after all filters
+                const countPromise = Product.aggregate([
+                    ...productsPipeline,
+                    { $count: "total" }
+                ]);
 
+                const [products, countResult] = await Promise.all([productsPromise, countPromise]);
+                const total = countResult[0]?.total || 0;
 
                 resolve({
                     result: products,
@@ -74,6 +344,7 @@ export const vendorProductService = {
                     totalPages: Math.ceil(total / limit),
                     message: "Products fetched successfully",
                 });
+
             } catch (error) {
                 reject({ message: "Failed to fetch products", error });
             }
@@ -251,7 +522,7 @@ export const vendorProductService = {
             try {
 
                 const result = await ProductStockVender.aggregate([
-                    
+
                     { $match: { _id: new mongoose.Types.ObjectId(reqId) } },
                     {
                         $lookup: {
@@ -271,7 +542,7 @@ export const vendorProductService = {
                         }
                     },
                     { $unwind: "$brand" }
-                ]); 
+                ]);
 
                 if (!result) {
 
@@ -319,10 +590,19 @@ export const vendorProductService = {
         return new Promise(async (resolve, reject) => {
             try {
 
+
+                const stockData = await ProductStockVender.findById(reqId)
+
+                if (stockData?.isSuspend) {
+
+                    throw new Error("This stock has been suspended by the admin. Please contact support for assistance")
+                }
+
+
                 const result = await ProductStockVender.findByIdAndUpdate(
                     { _id: reqId },
                     {
-                        $set: {...data}
+                        $set: { ...data }
                     },
                     { new: true }
                 );
@@ -341,6 +621,7 @@ export const vendorProductService = {
             }
         });
     },
+
     deleteProductStock: (reqId: any) => {
         return new Promise(async (resolve, reject) => {
             try {

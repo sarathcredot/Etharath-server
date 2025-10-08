@@ -19,12 +19,14 @@ export interface IProductType extends Document {
     isVerified: string,
     isSuspend: Boolean,
     createdBY: ObjectId,
-    origin: string,
-    yearOfManufacturer: number,
+    origin: ObjectId,
+    yearOfManufacturer: ObjectId,
     width: number,
     height: number,
     size: number,
-    description: string
+    description: string,
+    mrp: number,
+    features: string[]
 
 
 }

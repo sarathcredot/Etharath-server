@@ -54,6 +54,20 @@ export const attributesController = {
             handleResponse.handleError(res, "", error, 500);
         }
 
+    },
+
+    updateStatus: async (req: Request, res: Response) => {
+
+        try {
+
+            const result = await attributesService.updateStatus(req.body)
+            handleResponse.handleSuccess(res, result, "Attribute status updated successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
     }
 
 }

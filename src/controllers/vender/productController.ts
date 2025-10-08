@@ -190,6 +190,9 @@ export const vendorProductController = {
         }
 
     },
+
+
+    
     deleteProductStock: async (req: any, res: Response) => {
 
         try {

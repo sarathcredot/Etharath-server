@@ -30,14 +30,21 @@ const productSchema = new Schema<IProductType>({
             required: true
         }
     ],
+
+    mrp: {
+
+        type: Number,
+        default: 0
+    },
+
     origin: {
 
-        type: String,
+        type: Schema.Types.ObjectId,
         required: true
     },
     yearOfManufacturer: {
 
-        type: Number,
+        type: Schema.Types.ObjectId,
         required: true
     },
     width: {
@@ -60,6 +67,11 @@ const productSchema = new Schema<IProductType>({
 
         type: String
     },
+    features: [
+        {
+            type: String
+        }
+    ],
     isVerified: {
         type: String,
         default: VERIFY_STATUS.PENDING
@@ -73,11 +85,11 @@ const productSchema = new Schema<IProductType>({
         type: Schema.Types.ObjectId,
         required: true
     },
-    },
+},
     {
         timestamps: true, // <-- adds createdAt and updatedAt
     }
-        
+
 )
 
 
@@ -107,23 +119,23 @@ const ProductStocksSchema = new Schema({
 
     },
 
-    type: {
-        type: String,
-        required:true,
-    },
-
     price: {
 
         type: Number,
         default: 0
 
     },
+
+    warranty_type: {
+        type: String,
+        enum: ["year", "month"],
+        required: true,
+    },
+
     warrantyPeriod: {
 
         type: Number,
         required: true
-
-
     },
 
     description: {
@@ -131,16 +143,18 @@ const ProductStocksSchema = new Schema({
         type: String
     },
 
-    isVerified: {
+    status: {
         type: String,
-        default: VERIFY_STATUS.PENDING
+        enum: ["Available", "Out of Stock", "Unavailable"],
+        default: "Available"
     },
+
     isSuspend: {
 
         type: Boolean,
         default: false
 
-    } 
+    }
 },
 
     {

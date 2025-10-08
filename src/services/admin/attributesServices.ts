@@ -14,32 +14,27 @@ export const attributesService = {
 
             try {
 
-                if (data.type === "origin") {
+                const existing = await Attributes.findOne({
+                    [`${data.type}.value`]: data.attribute.toString(),
+                });
 
-                    const checkAttributeExist = await Attributes.findOne({ origin: data.attribute })
-
-                    if (checkAttributeExist) {
-
-                        throw new Error("This attribute already exists")
-                    }
-
-                    const result = await Attributes.updateOne({}, { $push: { origin: data.attribute } }, { upsert: true });
-
-                    resolve(result)
-
-                } else {
-
-                    const checkAttributeExist = await Attributes.findOne({ yearOfManufacturer: data.attribute })
-
-                    if (checkAttributeExist) {
-
-                        throw new Error("This attribute already exists")
-                    }
-
-                    const result = await Attributes.updateOne({}, { $push: { yearOfManufacturer: data.attribute } }, { upsert: true });
-
-                    resolve(result)
+                if (existing) {
+                    throw new Error("This attribute already exists");
                 }
+
+                // Prepare new attribute object
+                const newAttribute = {
+                    value: data.attribute,
+                };
+
+                // Push to correct array
+                const result = await Attributes.updateOne(
+                    {},
+                    { $push: { [data.type]: newAttribute } },
+                    { upsert: true }
+                );
+
+                resolve(result);
 
             } catch (error: any) {
 
@@ -56,7 +51,7 @@ export const attributesService = {
 
                 const result = await Attributes.find()
 
-                resolve(result[0])
+                resolve(result)
 
             } catch (error: any) {
 
@@ -65,58 +60,48 @@ export const attributesService = {
         })
     },
 
-    deleteAttribute: (data: { type: string, attribute: string }) => {
+
+    deleteAttribute: (data: { type: string, attributeId: any }) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                if (data.type === "origin") {
+                const result = await Attributes.updateOne(
+                    {},
+                    { $pull: { [data.type]: { _id: data.attributeId } } },
+                    { upsert: true }
+                );
 
-                    const result = await Attributes.findOneAndUpdate({},
-                        {
-
-                            $pull: { origin: data.attribute }
-                        },
-                        { upsert: true }
-
-
-                    )
-
-                    if (!result) {
-
-                        throw new Error("Invalid attribute type")
-                    }
-
-                    resolve(result)
-
-                } else {
-
-
-                    const result = await Attributes.findOneAndUpdate({},
-                        {
-
-                            $pull: { yearOfManufacturer: data.attribute }
-                        },
-                        { upsert: true }
-
-
-                    )
-
-                    if (!result) {
-
-                        throw new Error("Invalid attribute type")
-                    }
-
-                    resolve(result)
-
-                }
+                resolve(result)
 
             } catch (error: any) {
 
                 reject(error.message)
             }
         })
+    },
+
+
+    updateStatus: (data: { type: string, attributeId: any, status: boolean }) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+                const result = await Attributes.updateOne(
+
+                    { [`${data.type}._id`]: data.attributeId },
+
+                    { $set: { [`${data.type}.$.status`]: data.status } }
+                );
+
+                resolve(result);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+
     }
 
 }

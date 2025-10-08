@@ -80,3 +80,12 @@ export enum SubscriptionRelation{
 }
 
 
+export enum StockStatus{
+
+    AVAILABLE="Available",
+    UNAVAILABLE="Unavailable"
+
+}
+
+
+ 

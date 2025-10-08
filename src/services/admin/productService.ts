@@ -43,8 +43,45 @@ export const adminProductService = {
                             }
                         },
                         {
-                            $unwind: "$brand"
+                            $lookup: {
+                                from: "attributes",
+                                let: { originId: "$origin" },
+                                pipeline: [
+                                    { $unwind: "$origin" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$origin._id", "$$originId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, origin: 1 } }
+                                ],
+                                as: "originDetails"
+                            }
                         },
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { yearId: "$yearOfManufacturer" },
+                                pipeline: [
+                                    { $unwind: "$yearOfManufacturer" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                ],
+                                as: "yearOfManufacturerDetails"
+                            }
+                        },
+                        {
+                            $unwind: "$yearOfManufacturerDetails"
+                        },
+
+                        {
+                            $unwind: "$originDetails"
+                        },
+
 
                         {
                             $sort: { createdAt: -1 }

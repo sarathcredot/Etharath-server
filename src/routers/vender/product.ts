@@ -20,7 +20,7 @@ router.post("/:proId/product-stock-add-req", verifyAccountKyc, vendorProductCont
 
 router.get("/myproducts/:reqId", vendorProductController.getMyProductStockById)
 
-router.post("/:reqId", verifyAccountKyc, vendorProductController.isSuspendProductStock)
+// router.post("/:reqId", verifyAccountKyc, vendorProductController.isSuspendProductStock)
 
 router.post("/:reqId/update-stock", verifyAccountKyc, vendorProductController.stockEditById)
 
