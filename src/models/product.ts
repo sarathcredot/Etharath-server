@@ -110,7 +110,7 @@ const ProductStocksSchema = new Schema({
 
     stock: {
         type: String,
-        default: 0,
+        default: 1,
 
     },
     location: {
@@ -124,6 +124,11 @@ const ProductStocksSchema = new Schema({
         type: Number,
         default: 0
 
+    },
+
+    soldCount: {
+        type: Number,
+        default:0
     },
 
     warranty_type: {

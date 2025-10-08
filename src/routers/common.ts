@@ -46,7 +46,7 @@ router.get("/subscription-plans", async (req: Request, res: Response) => {
 
     try {
 
-        const role:any = req.query.role 
+        const role: any = req.query.role
 
         if (!role) {
             throw new Error("Role is required");
@@ -54,6 +54,9 @@ router.get("/subscription-plans", async (req: Request, res: Response) => {
 
 
         const result = await commonService.getAllSubscriptionPlans(role)
+
+        handleResponse.handleSuccess(res, result, "Subscriptions find successfully", 200);
+
 
     } catch (error: any) {
 
@@ -63,7 +66,20 @@ router.get("/subscription-plans", async (req: Request, res: Response) => {
 
 })
 
+router.get("/brand", async (req: Request, res: Response) => {
 
+    try {
+
+        const result = await commonService.getAllBrands()
+
+        handleResponse.handleSuccess(res, result, "Brands find successfully", 200);
+
+
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+    }
+})
 
 
 export default router;

@@ -1,6 +1,7 @@
 
 
 import { Blog } from "../models/blog"
+import { Brand } from "../models/brand"
 import { Offers } from "../models/offers"
 import { SubscriptionPlan } from "../models/subscription"
 import { RoleType } from "../types/subscription"
@@ -46,7 +47,6 @@ export const commonService = {
 
     // get all subscription plans. 
 
-
     getAllSubscriptionPlans: (role: any) => {
 
         return new Promise(async (resolve, reject) => {
@@ -63,8 +63,26 @@ export const commonService = {
             }
         })
 
+    },
+
+
+    // get all brands
+
+    getAllBrands: () => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await Brand.find().sort({ priority: 1 })
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
     }
-
-
 
 }

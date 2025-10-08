@@ -10,7 +10,7 @@ import retailerOrderRouter from "./retailer/order"
 import retailerCliamRouter from "./retailer/claim"
 import retailerCartRouter from "./retailer/cart"
 import retailerInstantCourtRouter from "./retailer/instantCourt"
-import retailerSubscriptionRouter from "./vender/subscription"
+import retailerSubscriptionRouter from "./retailer/subscription"
 
 import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive";
 

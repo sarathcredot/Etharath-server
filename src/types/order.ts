@@ -30,7 +30,7 @@ export type IorderType = {
 export type OrderType = {
 
 
-    stockByVendor: ObjectId[], // vendor who provided the stock
+    stockByVendor: ObjectId[],
     quantity: number
 
 

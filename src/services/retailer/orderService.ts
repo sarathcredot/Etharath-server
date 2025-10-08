@@ -11,7 +11,7 @@ import mongoose from "mongoose"
 
 export const retailerOrderService = {
 
-    placeOrder: (userId: any, data: OrderType) => {
+    placeOrder: (userId: any, data: any) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -19,9 +19,9 @@ export const retailerOrderService = {
 
 
 
-                for (let stockId of data.stockByVendor) {
+                for (let item of data) {
 
-                    const orderStokDetails: any = await ProductStockVender.findById({ _id: stockId })
+                    const orderStokDetails: any = await ProductStockVender.findById({ _id: item?.stockId })
                     const productDetails = await Product.findById({ _id: orderStokDetails.productId })
 
 
@@ -30,12 +30,21 @@ export const retailerOrderService = {
                         throw new Error("Stock details not found")
                     }
                     if (orderStokDetails.isSuspend
-                        || orderStokDetails.isVerified !== "approved"
+                        || orderStokDetails.status !== "Available"
                         || productDetails.isSuspend
                         || productDetails.isVerified !== "approved"
                     ) {
                         throw new Error("you cannot place order for this stock")
                     }
+
+                    if (orderStokDetails.stock < item?.quantity || item?.quantity <= 0) {
+
+                        throw new Error(`only ${orderStokDetails.stock} stocks are available`)
+
+                    }
+
+
+
 
                     const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
 
@@ -54,6 +63,15 @@ export const retailerOrderService = {
 
                     })
                     await final.save()
+
+                    // update stock
+                    orderStokDetails.stock = orderStokDetails.stock - item?.quantity
+
+                    // update sales count
+
+                    orderStokDetails.soldCount = orderStokDetails.soldCount + item?.quantity
+
+                    await orderStokDetails.save()
                 }
 
                 resolve({})
@@ -210,10 +228,16 @@ export const retailerOrderService = {
                     { status: "cancelled" },
                     { new: true }
                 );
-
                 if (!order) {
                     throw new Error("Order not found");
                 }
+
+                // update stock back
+
+                await ProductStockVender.findByIdAndUpdate({ _id: order.stockIdByVendor },
+
+                    { $inc: { stock: order.quantity } }, { new: true }
+                )
 
                 resolve(order);
 

@@ -1,6 +1,6 @@
 
 
-import { instantCourtService } from "../../services/retailer/instantCountService"
+import { instantCourtService } from "../../services/retailer/instantCourtService"
 import { handleResponse } from "../../utils/responseHandler"
 import { Request, Response } from 'express';
 

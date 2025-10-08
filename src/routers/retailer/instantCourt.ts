@@ -2,7 +2,7 @@
 
 import express from "express"
 const router = express.Router()
-import { instantCourtController } from "../../controllers/retailer/instantCountController"
+import { instantCourtController } from "../../controllers/retailer/instantCourtController"
 
 
 

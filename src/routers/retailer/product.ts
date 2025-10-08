@@ -3,20 +3,17 @@
 
 import express from "express"
 const router = express.Router()
-import {retailerProductController} from "../../controllers/retailer/product"
+import { retailerProductController } from "../../controllers/retailer/product"
 
 
 
 
-router.get("/",retailerProductController.getAllProducts)
-router.get("/:proId", retailerProductController.getProductsByID)
-router.get("/:proId/product-stocks", retailerProductController.productStockDetailsById)
-
-
-
-
-
+router.get("/", retailerProductController.getAllProductStock)
+router.get("/:stockId", retailerProductController.getStockById)
+router.get("/:stockId/related-stocks", retailerProductController.getRelatedStocks)
 
 
 
 export default router
+
+
