@@ -176,7 +176,7 @@ export const retailerProductService = {
 
 
     getAllProductStock: ({ search, page, limit, filter }: ArrguType) => {
-
+        console.log({ search, page, limit, filter })
         return new Promise(async (resolve, reject) => {
 
             try {
@@ -198,22 +198,22 @@ export const retailerProductService = {
                                 {
                                     $match: {
                                         $expr: { $eq: ["$_id", "$$productId"] },
-                                        isVerified: VERIFY_STATUS.APPROVED,
+                                        // isVerified: VERIFY_STATUS.APPROVED,
                                         isSuspend: false
                                     }
                                 }
                             ],
-                            as: "productDetials"
+                            as: "productDetails"
                         }
                     },
-                    { $unwind: "$productDetials" },
+                    { $unwind: "$productDetails" },
 
                     // brand lookup
 
                     {
                         $lookup: {
                             from: "brands",
-                            localField: "productDetials.brand",
+                            localField: "productDetails.brand",
                             foreignField: "_id",
                             as: "brandDetails",
                         },
@@ -225,7 +225,7 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "attributes",
-                            let: { originId: "$productDetials.origin" },
+                            let: { originId: "$productDetails.origin" },
                             pipeline: [
                                 { $unwind: "$origin" },
                                 {
@@ -247,7 +247,7 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "attributes",
-                            let: { yearId: "$productDetials.yearOfManufacturer" },
+                            let: { yearId: "$productDetails.yearOfManufacturer" },
                             pipeline: [
                                 { $unwind: "$yearOfManufacturer" },
                                 {
@@ -265,6 +265,8 @@ export const retailerProductService = {
                             as: "yearOfManufacturerDetails"
                         }
                     },
+                     { $unwind: "$originDetails" },
+                     { $unwind: "$yearOfManufacturerDetails" },
 
                     // vendor  lookup
 
@@ -291,7 +293,7 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1 } } // select only the location field
+                                { $project: { _id: 0, shop_location: 1, shop_name:1, shop_photo_logo:1, city:1, post:1, shop_address:1 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
@@ -306,34 +308,34 @@ export const retailerProductService = {
                 if (search) {
                     pipeline.push({
                         $match: {
-                            "productDetials.productName": { $regex: search, $options: "i" }
+                            "productDetails.productName": { $regex: search, $options: "i" }
                         }
                     });
 
                 }
 
 
-                if (filter.brands && filter.brands.length > 0) {
+                if (filter?.brands && filter?.brands?.length > 0) {
 
                     const objectIds = filter.brands.map((id: string) => new mongoose.Types.ObjectId(id))
                     pipeline.push({
                         $match: {
-                            "productDetials.brand": { $in: objectIds }
+                            "productDetails.brand": { $in: objectIds }
                         }
                     });
                 }
 
-                if (filter.years && filter.years.length > 0) {
+                if (filter?.years && filter?.years?.length > 0) {
 
                     const objectIds = filter.years.map((id: string) => new mongoose.Types.ObjectId(id))
                     pipeline.push({
                         $match: {
-                            "productDetials.yearOfManufacturer": { $in: objectIds }
+                            "productDetails.yearOfManufacturer": { $in: objectIds }
                         }
                     });
                 }
 
-                if (filter.location && filter.location.length > 0) {
+                if (filter?.location && filter?.location?.length > 0) {
 
                     pipeline.push({
                         $match: {
@@ -343,22 +345,22 @@ export const retailerProductService = {
                 }
 
 
-                if (filter.lowToHigh) {
+                if (filter?.lowToHigh) {
                     pipeline.push({ $sort: { price: 1 } });
 
                 }
 
-                if (filter.highToLow) {
+                if (filter?.highToLow) {
                     pipeline.push({ $sort: { price: -1 } });
 
                 }
 
-                if (filter.lastUpdated) {
+                if (filter?.lastUpdated) {
 
                     pipeline.push({ $sort: { updatedAt: -1 } });
                 }
 
-                if (filter.bestselling) {
+                if (filter?.bestselling) {
 
                     pipeline.push({ $sort: { soldCount: -1, createdAt: -1 } });
                 }
@@ -366,23 +368,25 @@ export const retailerProductService = {
 
 
 
-                const skip = (page - 1) * limit;
+                // const skip = (page - 1) * limit;
 
                 const stockResult = ProductStockVender.aggregate([
 
                     ...pipeline,
-                    { $sort: { createdAt: -1 } },
-                    { $skip: skip },
+                    // { $sort: { createdAt: -1 } },
+                    // { $skip: skip },
                     { $limit: limit }
 
                 ])
 
-                const countPromise = Product.aggregate([
+
+                
+                const countPromise = ProductStockVender.aggregate([
                     ...pipeline,
                     { $count: "total" }
                 ]);
-
-
+                
+                
                 const [stocks, countResult] = await Promise.all([stockResult, countPromise]);
                 const total = countResult[0]?.total || 0;
 
@@ -398,6 +402,7 @@ export const retailerProductService = {
 
 
             } catch (error: any) {
+                console.log(error)
 
                 console.log(error.message)
                 reject(error.message)
@@ -431,17 +436,17 @@ export const retailerProductService = {
                                     }
                                 }
                             ],
-                            as: "productDetials"
+                            as: "productDetails"
                         }
                     },
-                    { $unwind: "$productDetials" },
+                    { $unwind: "$productDetails" },
 
                     // brand lookup
 
                     {
                         $lookup: {
                             from: "brands",
-                            localField: "productDetials.brand",
+                            localField: "productDetails.brand",
                             foreignField: "_id",
                             as: "brandDetails",
                         },
@@ -453,7 +458,7 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "attributes",
-                            let: { originId: "$productDetials.origin" },
+                            let: { originId: "$productDetails.origin" },
                             pipeline: [
                                 { $unwind: "$origin" },
                                 {
@@ -475,7 +480,7 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "attributes",
-                            let: { yearId: "$productDetials.yearOfManufacturer" },
+                            let: { yearId: "$productDetails.yearOfManufacturer" },
                             pipeline: [
                                 { $unwind: "$yearOfManufacturer" },
                                 {
@@ -493,6 +498,9 @@ export const retailerProductService = {
                             as: "yearOfManufacturerDetails"
                         }
                     },
+
+                    { $unwind: "$originDetails" },
+                    { $unwind: "$yearOfManufacturerDetails" },
 
                     // vendor  lookup
 
@@ -519,7 +527,7 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1 } } // select only the location field
+                               { $project: { _id: 0, shop_location: 1, shop_name:1, shop_photo_logo:1, city:1, post:1, shop_address:1 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
@@ -576,29 +584,29 @@ export const retailerProductService = {
                                     }
                                 }
                             ],
-                            as: "productDetials"
+                            as: "productDetails"
                         }
                     },
-                    { $unwind: "$productDetials" },
+                    { $unwind: "$productDetails" },
 
-                    // brand lookup
+                    // // brand lookup
 
                     {
                         $lookup: {
                             from: "brands",
-                            localField: "productDetials.brand",
+                            localField: "productDetails.brand",
                             foreignField: "_id",
                             as: "brandDetails",
                         },
                     },
                     { $unwind: "$brandDetails" },
 
-                    // attribute lookup
+                    // // attribute lookup
 
                     {
                         $lookup: {
                             from: "attributes",
-                            let: { originId: "$productDetials.origin" },
+                            let: { originId: "$productDetails.origin" },
                             pipeline: [
                                 { $unwind: "$origin" },
                                 {
@@ -620,7 +628,7 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "attributes",
-                            let: { yearId: "$productDetials.yearOfManufacturer" },
+                            let: { yearId: "$productDetails.yearOfManufacturer" },
                             pipeline: [
                                 { $unwind: "$yearOfManufacturer" },
                                 {
@@ -639,7 +647,7 @@ export const retailerProductService = {
                         }
                     },
 
-                    // vendor  lookup
+                    // // vendor  lookup
 
                     {
                         $lookup: {
@@ -652,7 +660,7 @@ export const retailerProductService = {
 
                     { $unwind: "$vendorDetails" },
 
-                    //  vendor location 
+                    // //  vendor location 
 
                     {
                         $lookup: {
@@ -664,7 +672,7 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1 } } // select only the location field
+                                { $project: { _id: 0, shop_location: 1, shop_name:1, shop_photo_logo:1, city:1, post:1, shop_address:1 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
@@ -677,12 +685,14 @@ export const retailerProductService = {
                 const stockResult = ProductStockVender.aggregate([
 
                     ...pipeline,
-                    { $sort: { createdAt: -1 } },
-                    { $limit: 10 }
+                    { $sort: { updatedAt: -1 } },
+                    { $limit: 4 }
 
                 ])
 
                 const [stocks] = await Promise.all([stockResult]);
+
+                console.log({stockResult,stocks})
 
                 resolve({
                     result: stocks,

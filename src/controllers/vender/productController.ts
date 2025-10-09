@@ -76,7 +76,7 @@ export const vendorProductController = {
                 requestedBy: req?.user?._id,
                 stock: req.body.stock,
                 warrantyPeriod: req.body.warrantyPeriod,
-                type:req.body.type
+                warranty_type:req.body.warranty_type
             }
 
             const result = await vendorProductService.productAccessRequestByVender(data)
@@ -176,8 +176,9 @@ export const vendorProductController = {
             const data = {
                 stock: req.body.stock,
                 warrantyPeriod: req.body.warrantyPeriod,
-                type: req.body.type,
-                price: req.body.price
+                warranty_type: req.body.warranty_type,
+                price: req.body.price,
+                status: req.body.status
             }
 
             const result = await vendorProductService.stockEditById(reqId, data)
