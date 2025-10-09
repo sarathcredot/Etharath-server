@@ -6,6 +6,7 @@ import { Order } from "../../models/order"
 import { ClaimStatus, OrderStatus } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
+import { error } from "console";
 
 
 export const retailerClaimService = {
@@ -44,14 +45,38 @@ export const retailerClaimService = {
 
                 // check claim perioud
 
-                
+                const currentDate = new Date();
+                const deliveryDate = new Date(orderDetails.deliveryDate);
+                const warrantyPeriod = orderDetails.warrantyPeriod;
+                let warrantyExpiryDate: Date;
 
 
+                if (orderDetails.warranty_type === "year") {
+                    // Convert years to months
+                    const totalMonths = warrantyPeriod * 12;
+                    warrantyExpiryDate = new Date(
+                        deliveryDate.getFullYear(),
+                        deliveryDate.getMonth() + totalMonths,
+                        deliveryDate.getDate()
+                    );
+                } else {
+                    // months (fractional)
+                    warrantyExpiryDate = new Date(
+                        deliveryDate.getFullYear(),
+                        deliveryDate.getMonth() + warrantyPeriod,
+                        deliveryDate.getDate()
+                    );
+                }
+
+
+                const isWarrantyValid = currentDate <= warrantyExpiryDate;
+
+                if (!isWarrantyValid) {
+
+                    throw new Error(`Warranty period has expired on ${warrantyExpiryDate}. You cannot request a claim for this order.`)
+                }
 
                 // create claim
-
-
-
                 const claim = new Claim({
 
                     ...claimData,

@@ -26,13 +26,19 @@ router.post("/verifyOtp",
 )
 
 
+router.post("/forget-password",
+    authController.forgetPassword
+)
 
+router.post("/verify-reset-password-otp",
 
+    authController.otpVerifyForResetPassword
+)
 
+router.post("/reset-password",
 
-
-
-
+    authController.resetPassword
+)
 
 
 

@@ -59,6 +59,8 @@ export const retailerOrderService = {
                         totalPrice: data.quantity * orderStokDetails.price,
                         status: "pending",
                         paymentStatus: "unpaid",
+                        warranty_type: orderStokDetails.warranty_type,
+                        warrantyPeriod: orderStokDetails.warrantyPeriod
 
 
                     })

@@ -10,7 +10,7 @@ import mongoose from "mongoose"
 
 export const subscriptionService = {
 
-    purchaseSubscriptionPlan: (userId: any, planId: any, duration: number) => {
+    purchaseSubscriptionPlan: (userId: any, planId: any, durationType: string) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -38,17 +38,26 @@ export const subscriptionService = {
                     const subId = `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
                     const startDate = new Date();
                     const endDate = new Date(startDate);
-                    endDate.setMonth(endDate.getMonth() + duration); // add months
+
+                    if (durationType === "monthly") {
+
+                        endDate.setMonth(endDate.getMonth() + 1)
+
+                    } else {
+
+                        endDate.setFullYear(endDate.getFullYear() + 1)
+                    }
+
 
 
                     const createSubOrder = new SubOrder({
                         subId,
                         userId,
                         planId,
-                        price: planDetails.price,
+                        price: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
                         plan_start_date: startDate,
                         plan_end_date: endDate,
-                        total_amount: planDetails.price * duration,
+                        total_amount: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
                         paymentStatus: "paid"
                     })
 
@@ -75,7 +84,7 @@ export const subscriptionService = {
 
                     const orderDetails = await User.aggregate([
                         {
-                            $match: { _id: userId }
+                            $match: { _id: new mongoose.Types.ObjectId(userId) }
                         },
                         {
                             $lookup: {
@@ -115,17 +124,24 @@ export const subscriptionService = {
                     const subId = `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
                     const startDate = new Date();
                     const endDate = new Date(startDate);
-                    endDate.setMonth(endDate.getMonth() + duration); // add months
+                    if (durationType === "monthly") {
+
+                        endDate.setMonth(endDate.getMonth() + 1)
+
+                    } else {
+
+                        endDate.setFullYear(endDate.getFullYear() + 1)
+                    }
 
 
                     const createSubOrder = new SubOrder({
                         subId,
                         userId,
                         planId,
-                        price: planDetails.price,
+                        price: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
                         plan_start_date: startDate,
                         plan_end_date: endDate,
-                        total_amount: planDetails.price * duration,
+                        total_amount: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
                         paymentStatus: "paid"
                     })
 
@@ -186,7 +202,7 @@ export const subscriptionService = {
 
     },
 
-    getSubscriptionOrderDetailsById: ( orderId: any) => {
+    getSubscriptionOrderDetailsById: (orderId: any) => {
 
         return new Promise(async (resolve, reject) => {
 

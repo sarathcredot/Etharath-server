@@ -15,9 +15,9 @@ export const subcriptionController = {
         try {
 
             const userId = req?.user?._id
-            const { planId, duration } = req.body
+            const { planId, durationType } = req.body
 
-            const result = await subscriptionService.purchaseSubscriptionPlan(userId, planId, duration)
+            const result = await subscriptionService.purchaseSubscriptionPlan(userId, planId, durationType)
 
             handleResponse.handleSuccess(res, result, "You have successfully purchased plan", 200);
 

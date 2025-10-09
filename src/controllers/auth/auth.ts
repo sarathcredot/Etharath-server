@@ -29,7 +29,7 @@ export const authController = {
 
         try {
 
-            const result:any = await authService.login(req.body)
+            const result: any = await authService.login(req.body)
             handleResponse.handleSuccess(res, result, result.message, 200)
 
         } catch (error: any) {
@@ -39,7 +39,7 @@ export const authController = {
 
     },
 
-   
+
 
     verifyOtp: async (req: Request, res: Response) => {
 
@@ -55,7 +55,49 @@ export const authController = {
             handleResponse.handleError(res, "", error, 500)
 
         }
-    }
+    },
+
+
+    forgetPassword: async (req: Request, res: Response) => {
+
+        try {
+
+            const {emailOrPhoneNumber}=req.body
+
+            const result = await authService.forgetPassword(emailOrPhoneNumber)
+            handleResponse.handleSuccess(res, result, "OTP sent to your registered email", 200)
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    otpVerifyForResetPassword: async (req: Request, res: Response) => {
+
+        try {
+
+            const result = await authService.otpVerifyForResetPassword(req.body)
+            handleResponse.handleSuccess(res, result, "OTP verified successfully", 200)
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    resetPassword: async (req: Request, res: Response) => {
+
+        try {
+
+            const result = await authService.resetPassword(req.body)
+            handleResponse.handleSuccess(res, result, "Password reset successfully", 200)
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
 
 
 }

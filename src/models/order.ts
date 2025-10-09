@@ -49,6 +49,17 @@ const orderSchema = new Schema<IorderType>({
         enum: ["pending", "in-progress", "delivered", "cancelled"]
 
     },
+    warranty_type: {
+        type: String,
+        enum: ["year", "month"],
+        required: true,
+    },
+
+    warrantyPeriod: {
+
+        type: Number,
+        required: true
+    },
     paymentStatus: {
         type: String,
         default: "unpaid",

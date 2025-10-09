@@ -104,15 +104,14 @@ const subscriptionSchema = new Schema({
         required: true
     },
 
-    price: {
+    price_monthly: {
         type: Number,
         required: true
     },
+    price_yearly: {
+        type: Number,
+        required: true
 
-    duration: {
-        type: String,
-        enum: ['monthly', 'yearly'],
-        default: 'monthly'
     },
 
     features: [
@@ -133,5 +132,5 @@ const subscriptionSchema = new Schema({
 )
 
 
-export const SubscriptionPlan = model<SubscriptionPlanType>("SubscriptionPlan", subscriptionSchema)
+export const SubscriptionPlan = model("SubscriptionPlan", subscriptionSchema)
 
