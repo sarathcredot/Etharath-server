@@ -58,7 +58,8 @@ export const subscriptionService = {
                         plan_start_date: startDate,
                         plan_end_date: endDate,
                         total_amount: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
-                        paymentStatus: "paid"
+                        paymentStatus: "paid",
+                        durationType: durationType
                     })
 
                     const orderResult = await createSubOrder.save()

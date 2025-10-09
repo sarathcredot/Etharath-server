@@ -337,7 +337,7 @@ export const retailerProductService = {
 
                     pipeline.push({
                         $match: {
-                            "kycDetails.shop_location": { $in: filter.location }
+                            "kycDetails.shop_location": { $in: filter?.location }
                         }
                     })
                 }
@@ -399,6 +399,7 @@ export const retailerProductService = {
 
             } catch (error: any) {
 
+                console.log(error.message)
                 reject(error.message)
             }
         })

@@ -61,6 +61,13 @@ const subOrdersSchema = new Schema({
         required: true
     },
 
+    durationType: {
+
+        type: String,
+        enum: ['monthly', 'yearly'],
+        required: true
+    },
+
     isActive: {
 
         type: Boolean,
