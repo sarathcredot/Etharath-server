@@ -108,7 +108,7 @@ const subscriptionSchema = new Schema({
         type: Number,
         required: true
     },
-    price_yearly: {
+    yearly_off: {
         type: Number,
         required: true
 

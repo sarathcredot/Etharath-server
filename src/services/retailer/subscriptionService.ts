@@ -49,15 +49,30 @@ export const subscriptionService = {
                     }
 
 
+                    // calculate price
+
+                    let amount = 0;
+
+                    if (durationType === "yearly") {
+
+                        const yearlyPrice = planDetails.price_monthly * 12;
+                        const discount = yearlyPrice * (planDetails.yearly_off / 100);
+                        amount = yearlyPrice - discount;
+                
+                    } else {
+
+                        amount = planDetails.price_monthly
+                    }
+
 
                     const createSubOrder = new SubOrder({
                         subId,
                         userId,
                         planId,
-                        price: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
+                        price: amount,
                         plan_start_date: startDate,
                         plan_end_date: endDate,
-                        total_amount: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
+                        total_amount: amount,
                         paymentStatus: "paid",
                         durationType: durationType
                     })
@@ -134,15 +149,28 @@ export const subscriptionService = {
                         endDate.setFullYear(endDate.getFullYear() + 1)
                     }
 
+                      let amount = 0;
+
+                    if (durationType === "yearly") {
+
+                        const yearlyPrice = planDetails.price_monthly * 12;
+                        const discount = yearlyPrice * (planDetails.yearly_off / 100);
+                        amount = yearlyPrice - discount;
+                
+                    } else {
+
+                        amount = planDetails.price_monthly
+                    }
+
 
                     const createSubOrder = new SubOrder({
                         subId,
                         userId,
                         planId,
-                        price: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
+                        price: amount,
                         plan_start_date: startDate,
                         plan_end_date: endDate,
-                        total_amount: durationType === "monthly" ? planDetails.price_monthly : planDetails.price_yearly,
+                        total_amount: amount,
                         paymentStatus: "paid"
                     })
 
