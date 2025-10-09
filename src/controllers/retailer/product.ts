@@ -20,11 +20,13 @@ export const retailerProductController = {
                 filter
             } = req.query;
 
+            console.log(req.query)
+
             const result = await retailerProductService.getAllProductStock({
                 search,
                 page: Number(page),
                 limit: Number(limit),
-                filter
+                filter:filter ? JSON.parse(filter as string) : {}
 
             });
             handleResponse.handleSuccess(res, result, "All product stock find successfully", 200);

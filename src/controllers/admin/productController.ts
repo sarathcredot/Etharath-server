@@ -236,7 +236,7 @@ export const adminProductController = {
                 requestedBy: req.body.requestedBy,
                 stock: req.body.stock,
                 warrantyPeriod: req.body.warrantyPeriod,
-                type: req.body.type
+                warranty_type: req.body.warranty_type
             }
 
             const result = await adminProductService.addProductStockUseVendorId(data)
