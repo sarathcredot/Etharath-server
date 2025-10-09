@@ -81,5 +81,18 @@ router.get("/brand", async (req: Request, res: Response) => {
     }
 })
 
+router.get("/attributes", async (req: Request, res: Response) => {
+
+    try {
+
+        const result = await commonService.getAllAttributes()
+        handleResponse.handleSuccess(res, result, "Attributes find successfully", 200);
+
+
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+    }
+})
 
 export default router;

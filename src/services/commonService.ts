@@ -5,6 +5,7 @@ import { Brand } from "../models/brand"
 import { Offers } from "../models/offers"
 import { SubscriptionPlan } from "../models/subscription"
 import { RoleType } from "../types/subscription"
+import { Attributes } from "../models/attribute"
 
 
 
@@ -77,6 +78,25 @@ export const commonService = {
                 const result = await Brand.find().sort({ priority: 1 })
 
                 resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+    },
+
+    // get all attributes
+
+    getAllAttributes: () => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await Attributes.find()
+
+                resolve(result[0]?.yearOfManufacturer)
 
             } catch (error: any) {
 
