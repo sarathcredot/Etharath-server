@@ -121,7 +121,7 @@ export const cartService = {
                     },
                     {
                         $lookup: {
-                            from: "productstockvenders",
+                            from: "productstocksvenders",
                             localField: "products.stockId",
                             foreignField: "_id",
                             as: "stockDetails"
