@@ -73,6 +73,22 @@ export const adminSubscriptionController = {
         }
     },
 
+    getPlanByRole: async (req: Request, res: Response) => {
+
+        try {
+
+            const { role } = req.params
+            const result = await adminSubscriptionService.getPlanByRole(String(role))
+
+            handleResponse.handleSuccess(res, result, "Subscription plan find successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, 500, error);
+
+        }
+    },
+
     updatePlanDetailsById: async (req: Request, res: Response) => {
 
         try {

@@ -17,9 +17,28 @@ export const retailerSubscriptionValidator = (relation: string) => {
         try {
 
             const userId = req.user._id;
-            const userDetails = await User.findById(userId);
+            const userDetails: any = await User.findById(userId);
 
-            if (!userDetails || !userDetails.active_plan) {
+            // Check if the user account was created within the last 7 days?
+
+            const accountCreationDate = userDetails?.createdAt;
+            const currentDate = new Date();
+            const sevenDaysInMillis = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+
+            let isNewUser = false;
+
+            if (accountCreationDate && (currentDate.getTime() - new Date(accountCreationDate).getTime()) < sevenDaysInMillis) {
+                // Account is less than 7 days old → treat as new user
+                isNewUser = true;
+            }
+
+            // If user is new, skip subscription validation
+            if (isNewUser) {
+                // Allow all features for free
+                return next();
+            }
+
+            if (!userDetails.active_plan) {
                 return handleResponse.handleError(res, "", "Please purchase a plan", 403);
             }
 
@@ -36,6 +55,8 @@ export const retailerSubscriptionValidator = (relation: string) => {
                 return handleResponse.handleError(res, "", "Your plan has expired", 403);
             }
 
+
+            
 
 
         } catch (error: any) {

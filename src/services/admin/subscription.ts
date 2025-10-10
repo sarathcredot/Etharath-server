@@ -108,6 +108,26 @@ export const adminSubscriptionService = {
 
     },
 
+    // get plan by role
+
+    getPlanByRole: (role: string) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await SubscriptionPlan.find({ role: role, isSuspend: false })
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+
+    },
+
     // update plan details by id
 
     UpdatePlanDetailsById: (planId: any, data: ISubscriptionPlanType) => {
@@ -197,10 +217,6 @@ export const adminSubscriptionService = {
 
         })
     },
-
-
-
-
 
     getPlanUnderAllActiveOrders: (planId: any, data: GetallArrgu) => {
 

@@ -10,6 +10,8 @@ router.post("/", adminSubscriptionController.createPlan)
 
 router.get("/", adminSubscriptionController.getAllPlans)
 
+router.get("/role/:role", adminSubscriptionController.getPlanByRole)
+
 router.get("/:planId", adminSubscriptionController.getPlanDetailsById)
 
 router.patch("/:planId", adminSubscriptionController.updatePlanDetailsById)

@@ -2,6 +2,7 @@
 import { SubOrder } from "../../models/subscriptionOrdes"
 import { SubscriptionPlan } from "../../models/subscription"
 import { User } from "../../models/user"
+import mongoose from "mongoose"
 
 
 
@@ -98,7 +99,7 @@ export const subscriptionService = {
 
                     const orderDetails = await User.aggregate([
                         {
-                            $match: { _id: userId }
+                            $match: { _id: new mongoose.Types.ObjectId(userId) }
                         },
                         {
                             $lookup: {

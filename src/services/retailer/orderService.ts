@@ -4,6 +4,7 @@ import { OrderType } from "../../types/order"
 import { Product, ProductStockVender } from "../../models/product"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose"
+import { CartModel } from "../../models/cart"
 
 
 
@@ -65,6 +66,15 @@ export const retailerOrderService = {
 
                     })
                     await final.save()
+
+
+                    // remove stock in user cart
+
+                    await CartModel.findOneAndUpdate({ userId: userId },
+
+                        { $pull: { products: { stockId: item?.stockId } } },
+                        { new: true }
+                    )
 
                     // update stock
                     orderStokDetails.stock = orderStokDetails.stock - item?.quantity
