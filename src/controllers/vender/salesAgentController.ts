@@ -30,9 +30,11 @@ export const vendorSalesAgentController = {
         const data = req.body;
         const vendorId = req.user?.id;
 
+        console.log({data})
+
         try {
 
-            const result = await vendorSalesAgentService.createSalesAgent(data,vendorId);
+            const result = await vendorSalesAgentService.createSalesAgent(vendorId,data);
 
             handleResponse.handleSuccess(res, result, "Sales agent created successfully", 200);
 

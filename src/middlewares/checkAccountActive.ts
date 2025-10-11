@@ -30,7 +30,7 @@ export const verifyAccountKyc = async (req: any, res: Response, next: any) => {
 
     } catch (error: any) {
 
-        handleResponse.handleError(res, "", error.message, 401)
+        handleResponse.handleError(res, "", error.message, 402)
 
     }
 

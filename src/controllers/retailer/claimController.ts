@@ -11,7 +11,8 @@ export const retailerClaimController = {
     requestClaim: async (req: any, res: Response) => {
         try {
             const claimData = req.body; // Claim data from request body
-            const result = await retailerClaimService.requestClaim(claimData);
+            const userId = req.user._id
+            const result = await retailerClaimService.requestClaim(userId,claimData);
             handleResponse.handleSuccess(res, result, "Claim requested successfully", 201);
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);

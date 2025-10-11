@@ -10,7 +10,7 @@ import { orderPlace } from "../../schema.ts/order"
 
 
 
-router.post("/", verifyAccountKyc, validation(orderPlace), retailerOrderController.placeOrder)
+router.post("/", verifyAccountKyc,  retailerOrderController.placeOrder)
 router.get("/", retailerOrderController.getAllMyOrders)
 router.get("/:orderId", retailerOrderController.getOrderById)
 router.put("/:orderId/cancel", retailerOrderController.cancelMyOrderById)
