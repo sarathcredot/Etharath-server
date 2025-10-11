@@ -68,6 +68,21 @@ const subOrdersSchema = new Schema({
         required: true
     },
 
+
+    trial_period: {
+        type: Number,
+        required: true
+    },
+
+    istrial: {
+        type: Boolean,
+        default: false
+    },
+
+    next_billing_date: {
+        type: Date
+    },
+
     isActive: {
 
         type: Boolean,
@@ -97,3 +112,5 @@ const subOrdersSchema = new Schema({
 )
 
 export const SubOrder = model('SubscriptionOrder', subOrdersSchema);
+
+
