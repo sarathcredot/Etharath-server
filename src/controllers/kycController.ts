@@ -35,6 +35,7 @@ export const kycController = {
                 createdBy: req?.user?._id,
                 kycDetails: req.body
             }
+            
 
             const result = await kycService.createKyc(data)
 

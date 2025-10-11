@@ -13,122 +13,227 @@ import mongoose from "mongoose";
 
 export const vendorOrderService = {
 
+    // getAllMyOrders: (userId: any, { search, status, page, limit }: GetallArrgu) => {
+
+    //     return new Promise(async (resolve, reject) => {
+
+
+    //         try {
+    //             console.log("user id", userId)
+
+    //             let query: any = { vendorId: new mongoose.Types.ObjectId(userId) }
+
+    //             if (search) {
+    //                 query.$or = [
+    //                     { orderId: { $regex: search, $options: 'i' } },
+    //                 ];
+    //             }
+
+    //             if (status) {
+    //                 query.status = status
+    //             }
+
+    //             const skip = (page - 1) * limit;
+
+    //             const [orders, total] = await Promise.all([
+    //                 Order.aggregate([
+    //                     {
+    //                         $match: query
+    //                     },
+
+
+
+    //                     {
+    //                         $lookup: {
+    //                             from: "productstockvenders",
+    //                             localField: "stockIdByVendor",
+    //                             foreignField: "_id",
+    //                             as: "stockDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: "$stockDetails"
+    //                     },
+
+    //                     {
+    //                         $lookup: {
+    //                             from: "products",
+    //                             localField: "stockDetails.productId",
+    //                             foreignField: "_id",
+    //                             as: "productDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: "$productDetails"
+    //                     },
+
+
+    //                     {
+    //                         $lookup: {
+    //                             from: "users",
+    //                             localField: "userId",
+    //                             foreignField: "_id",
+    //                             as: "userDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: "$userDetails"
+    //                     },
+
+    //                     {
+    //                         $lookup: {
+    //                             from: "brands",
+    //                             localField: "productDetails.brand",
+    //                             foreignField: "_id",
+    //                             as: "brandDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: "$brandDetails"
+    //                     },
+
+
+
+    //                     {
+    //                         $sort: { createdAt: -1 }
+    //                     },
+    //                     {
+    //                         $skip: skip
+    //                     },
+    //                     {
+    //                         $limit: limit
+    //                     }
+    //                 ]),
+    //                 Order.countDocuments(query)
+    //             ]);
+
+
+
+
+    //             resolve({
+
+    //                 result: orders,
+    //                 total,
+    //                 currentPage: page,
+    //                 totalPages: Math.ceil(total / limit),
+    //                 message: "Orders fetched successfully",
+
+    //             });
+
+
+
+    //         } catch (error: any) {
+
+    //             reject(error.message)
+
+    //         }
+    //     })
+
+    // },
+
     getAllMyOrders: (userId: any, { search, status, page, limit }: GetallArrgu) => {
-
         return new Promise(async (resolve, reject) => {
-
-
             try {
-                console.log("user id", userId)
+                const baseMatch: any = {
+                    vendorId: new mongoose.Types.ObjectId(String(userId)),
+                };
 
-                let query: any = { vendorId: new mongoose.Types.ObjectId(userId) }
-
-                if (search) {
-                    query.$or = [
-                        { orderId: { $regex: search, $options: 'i' } },
-                    ];
-                }
-
-                if (status) {
-                    query.status = status
-                }
+                if (status) baseMatch.status = status;
 
                 const skip = (page - 1) * limit;
 
-                const [orders, total] = await Promise.all([
-                    Order.aggregate([
-                        {
-                            $match: query
-                        },
+                // Base pipeline
+                const pipeline: any[] = [
+                    { $match: baseMatch },
 
+                    // Product details
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    { $unwind: "$stockDetails" },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails",
+                        },
+                    },
+                    { $unwind: "$productDetails" },
 
+                    // User (customer) details
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        },
+                    },
+                    { $unwind: "$userDetails" },
 
-                        {
-                            $lookup: {
-                                from: "productstockvenders",
-                                localField: "stockIdByVendor",
-                                foreignField: "_id",
-                                as: "stockDetails"
-                            }
+                    // Brand details
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "productDetails.brand",
+                            foreignField: "_id",
+                            as: "brandDetails",
                         },
-                        {
-                            $unwind: "$stockDetails"
-                        },
+                    },
+                    { $unwind: "$brandDetails" },
+                ];
 
-                        {
-                            $lookup: {
-                                from: "products",
-                                localField: "stockDetails.productId",
-                                foreignField: "_id",
-                                as: "productDetails"
-                            }
+                // Multi-field search
+                if (search) {
+                    pipeline.push({
+                        $match: {
+                            $or: [
+                                { orderId: { $regex: search, $options: "i" } },
+                                { "productDetails.productName": { $regex: search, $options: "i" } },
+                                { "userDetails.userName": { $regex: search, $options: "i" } }, // adjust if needed
+                            ],
                         },
-                        {
-                            $unwind: "$productDetails"
-                        },
+                    });
+                }
 
+                // Sort + paginate
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
 
-                        {
-                            $lookup: {
-                                from: "users",
-                                localField: "userId",
-                                foreignField: "_id",
-                                as: "userDetails"
-                            }
-                        },
-                        {
-                            $unwind: "$userDetails"
-                        },
+                // Count pipeline
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
 
-                        {
-                            $lookup: {
-                                from: "brands",
-                                localField: "productDetails.brand",
-                                foreignField: "_id",
-                                as: "brandDetails"
-                            }
-                        },
-                        {
-                            $unwind: "$brandDetails"
-                        },
-
-
-
-                        {
-                            $sort: { createdAt: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: limit
-                        }
-                    ]),
-                    Order.countDocuments(query)
+                const [orders, countResult] = await Promise.all([
+                    Order.aggregate(dataPipeline),
+                    Order.aggregate(countPipeline),
                 ]);
 
-
-
+                const total = countResult?.[0]?.total || 0;
 
                 resolve({
-
                     result: orders,
                     total,
                     currentPage: page,
                     totalPages: Math.ceil(total / limit),
                     message: "Orders fetched successfully",
-
                 });
-
-
-
             } catch (error: any) {
-
-                reject(error.message)
-
+                reject(error.message);
             }
-        })
-
+        });
     },
 
     getOrderById: (orderId: any) => {

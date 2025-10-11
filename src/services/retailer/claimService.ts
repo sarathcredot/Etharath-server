@@ -13,7 +13,7 @@ export const retailerClaimService = {
 
 
 
-    requestClaim: async (claimData: ClaimReqType) => {
+    requestClaim: async (userId:string,claimData: ClaimReqType) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -81,15 +81,15 @@ export const retailerClaimService = {
 
                     ...claimData,
                     vendorId: orderDetails.vendorId,
-                    orderId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`
+                    userId: userId,
+                    claimId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`
 
                 });
                 const result = await claim.save();
                 resolve(result);
 
             } catch (error: any) {
-
-                reject(error.message);
+                reject(error);
             }
         });
     },
@@ -130,20 +130,54 @@ export const retailerClaimService = {
                             $unwind: "$orderDetails"
                         },
                         {
-                            $project: {
-                                _id: 1,
-                                orderId: 1,
-                                status: 1,
-                                reason: 1,
-                                createdAt: 1,
-                                orderDetails: {
-                                    _id: "$orderDetails._id",
-                                    orderNumber: "$orderDetails.orderNumber",
-                                    totalAmount: "$orderDetails.totalAmount",
-                                    status: "$orderDetails.status"
-                                }
+                            $lookup: {
+                                from: "users",
+                                localField: "vendorId",
+                                foreignField: "_id",
+                                as: "vendorDetails"
                             }
                         },
+                        {
+                            $unwind: "$vendorDetails"
+                        },
+                        {
+                            $lookup: {
+                                from: "productstocksvenders",
+                                localField: "orderDetails.stockIdByVendor",
+                                foreignField: "_id",
+                                as: "stockDetails"
+                            }
+                        },
+                        {
+                            $unwind: "$stockDetails"
+                        },
+                        {
+                            $lookup: {
+                                from: "products",
+                                localField: "stockDetails.productId",
+                                foreignField: "_id",
+                                as: "productDetails"
+                            }
+                        },
+                        {
+                            $unwind: "$productDetails"
+                        },
+                        // {
+                        //     $project: {
+                        //         _id: 1,
+                        //         orderId: 1,
+                        //         status: 1,
+                        //         reason: 1,
+                        //         createdAt: 1,
+                        //         requestedDate: 1,
+                        //         orderDetails: {
+                        //             _id: "$orderDetails._id",
+                        //             orderNumber: "$orderDetails.orderNumber",
+                        //             totalAmount: "$orderDetails.totalAmount",
+                        //             status: "$orderDetails.status"
+                        //         }
+                        //     }
+                        // },
                         {
                             $sort: { createdAt: -1 }
                         },
