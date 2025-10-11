@@ -201,6 +201,7 @@ export const authService = {
 
         return new Promise(async (resolve, reject) => {
 
+            console.log("otp verification ")
 
             try {
 
@@ -259,6 +260,8 @@ export const authService = {
 
 
             } catch (error: any) {
+
+                console.log("error in otp verification ", error)
 
                 reject(error.message)
             }
