@@ -291,8 +291,7 @@ export const adminProductController = {
                 location: req.body.location,
                 price: req.body.price,
                 warrantyPeriod: req.body.warrantyPeriod,
-                type: req.body.type
-
+                warranty_type: req.body.warranty_type
             }
 
             const result = await adminProductService.updateProductStocksById(reqId, data)
