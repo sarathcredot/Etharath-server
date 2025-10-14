@@ -76,7 +76,7 @@ export const vendorProductController = {
                 requestedBy: req?.user?._id,
                 stock: req.body.stock,
                 warrantyPeriod: req.body.warrantyPeriod,
-                warranty_type:req.body.warranty_type
+                warranty_type: req.body.warranty_type
             }
 
             const result = await vendorProductService.productAccessRequestByVender(data)
@@ -92,7 +92,64 @@ export const vendorProductController = {
 
     },
 
+    addOwnProduct: async (req: any, res: Response) => {
 
+        try {
+
+
+            const result = await vendorProductService.addOwnProduct(req?.user?._id, req.body)
+
+            handleResponse.handleSuccess(res, result, "Product added successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+
+    getOwnProducts: async (req: any, res: Response) => {
+
+
+        try {
+
+            const userId = req?.user?._id;
+
+            const { search, limit = 10, page = 1 } = req.query;
+
+            const result = await vendorProductService.getOwnProducts(userId, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Own products fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+    },
+
+
+    updateOwnProduct: async (req: any, res: Response) => {
+
+        try {
+
+            const { proId } = req.params;
+            const userId = req?.user?._id;
+
+            const result = await vendorProductService.updateOwnProduct(userId, proId, req.body);
+
+            handleResponse.handleSuccess(res, result, "Own product updated successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
 
 
 
@@ -193,7 +250,7 @@ export const vendorProductController = {
     },
 
 
-    
+
     deleteProductStock: async (req: any, res: Response) => {
 
         try {

@@ -5,13 +5,20 @@ const router = express.Router()
 import { vendorProductController } from "../../controllers/vender/productController"
 import { verifyAccountKyc } from "../../middlewares/checkAccountActive"
 import { vendorSubscriptionValidator } from "../../middlewares/vendorSubscripstion"
-import {SubscriptionRelation} from "../../utils/constants"
+import { SubscriptionRelation } from "../../utils/constants"
 
 
 
 
 
 router.get("/", vendorProductController.getAllProducts)
+
+router.post("/own-products", verifyAccountKyc, vendorProductController.addOwnProduct)
+
+router.get("/own-products", vendorProductController.getOwnProducts)
+
+router.patch("/own-products/:proId", verifyAccountKyc, vendorProductController.updateOwnProduct)
+
 
 router.get("/myproducts", vendorProductController.getAllMyProduct)
 

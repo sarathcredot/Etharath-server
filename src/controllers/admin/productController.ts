@@ -292,7 +292,7 @@ export const adminProductController = {
                 price: req.body.price,
                 warrantyPeriod: req.body.warrantyPeriod,
                 type: req.body.type
-                
+
             }
 
             const result = await adminProductService.updateProductStocksById(reqId, data)
@@ -305,7 +305,6 @@ export const adminProductController = {
         }
 
     },
-
 
     // delete product stock
 
@@ -322,6 +321,34 @@ export const adminProductController = {
             handleResponse.handleError(res, "", error, 500)
 
         }
+    },
+
+    // get all vendors requested products
+
+    getVendorRequestedProducts: async (req: any, res: Response) => {
+
+
+        try {
+
+            const userId = req?.user?._id
+            const {
+                search,
+                limit = 10,
+                page = 1 } = req.query
+
+            const result = await adminProductService.getVendorRequestedProducts(userId, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Vendors requested Products fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+
     }
 
 }

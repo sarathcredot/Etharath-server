@@ -429,6 +429,220 @@ export const vendorProductService = {
     },
 
 
+    addOwnProduct: (id: any, data: ProductType) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const brandData = await Brand.findById({ _id: data.brand })
+
+                if (!brandData?.isActive) {
+
+                    throw new Error("this selected brand not active")
+                }
+
+
+
+                const final = new Product({
+                    ...data,
+                    isVerified: VERIFY_STATUS.PENDING,
+                    createdBY: id
+                })
+                const result = await final.save()
+
+                resolve(result)
+
+
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        })
+    },
+
+
+    getOwnProducts: (id: any, data: GetallArrgu) => {
+
+        return new Promise(async (resolve, reejct) => {
+
+            try {
+
+
+                let query: any = { createdBY: new mongoose.Types.ObjectId(id) };
+
+                if (data.search) {
+                    query.$or = [
+                        { productName: { $regex: data.search, $options: "i" } },
+                        { category: { $regex: data.search, $options: "i" } },
+                    ];
+                }
+
+                const pipeline: any[] = [
+                    { $match: query },
+
+                    // Lookup brand
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "brand",
+                            foreignField: "_id",
+                            as: "brand",
+                        },
+                    },
+                    { $unwind: "$brand" },
+
+                    // Lookup origin 
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { originId: "$origin" },
+                            pipeline: [
+                                { $unwind: "$origin" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$origin._id", "$$originId"] },
+
+                                            ]
+                                        }
+                                    }
+                                },
+                                { $project: { _id: 0, origin: 1 } }
+                            ],
+                            as: "originDetails"
+                        }
+                    },
+
+                    // Lookup yearOfManufacturer 
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { yearId: "$yearOfManufacturer" },
+                            pipeline: [
+                                { $unwind: "$yearOfManufacturer" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+
+                                            ]
+                                        }
+                                    }
+                                },
+                                { $project: { _id: 0, yearOfManufacturer: 1 } }
+                            ],
+                            as: "yearOfManufacturerDetails"
+                        }
+                    },
+
+                    // Exclude products where either attribute is inactive
+                    {
+                        $match: {
+                            originDetails: { $ne: [] },
+                            yearOfManufacturerDetails: { $ne: [] }
+                        }
+                    },
+
+                    { $unwind: "$originDetails" },
+                    { $unwind: "$yearOfManufacturerDetails" }
+                ];
+
+                const skip = (data.page - 1) * data.limit;
+
+                // Fetch paginated products
+                const productsPromise = Product.aggregate([
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit }
+                ]);
+
+                // Fetch total count after all filters
+                const countPromise = Product.aggregate([
+                    ...pipeline,
+                    { $count: "total" }
+                ]);
+
+                const [products, countResult] = await Promise.all([productsPromise, countPromise]);
+                const total = countResult[0]?.total || 0;
+
+                resolve({
+                    result: products,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Products fetched successfully",
+                });
+
+
+
+
+
+
+            } catch (error: any) {
+
+                reejct(error.message);
+            }
+        })
+    },
+
+    updateOwnProduct: (id: any, proId: any, data: ProductType) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const productData = await Product.findById(proId)
+
+                if (!productData) {
+
+                    throw new Error("product not found")
+                }
+
+                if (productData.createdBY.toString() !== id) {
+
+                    throw new Error("you are not authorized to update this product")
+                }
+
+                const brandData = await Brand.findById({ _id: data.brand })
+
+                if (!brandData?.isActive) {
+
+                    throw new Error("this selected brand not active")
+                }
+
+                const result = await Product.findByIdAndUpdate(
+                    { _id: proId },
+                    {
+                        $set: {
+                            ...data,
+                            isVerified: VERIFY_STATUS.PENDING
+                        }
+                    },
+                    { new: true }
+                );
+
+                if (!result) {
+                    throw new Error("Product not found");
+                }
+
+                resolve({
+                    message: "Product updated successfully",
+                    result
+                });
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        })
+    },
+
+
     productAccessRequestByVender: (data: AccessRequesType) => {
 
         return new Promise(async (resolve, reejct) => {

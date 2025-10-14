@@ -94,9 +94,30 @@ export const commonService = {
 
             try {
 
-                const result = await Attributes.find()
+                const result = await Attributes.aggregate(
 
-                resolve(result[0]?.yearOfManufacturer)
+                   [ {
+                        $project: {
+                            origin: {
+                                $filter: {
+                                    input: "$origin",
+                                    as: "item",
+                                    cond: { $eq: ["$$item.status", true] },
+                                },
+                            },
+                            yearOfManufacturer: {
+                                $filter: {
+                                    input: "$yearOfManufacturer",
+                                    as: "item",
+                                    cond: { $eq: ["$$item.status", true] },
+                                },
+                            },
+                        },
+                    }]
+
+                )
+
+                resolve(result[0])
 
             } catch (error: any) {
 
