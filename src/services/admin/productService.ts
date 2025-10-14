@@ -674,7 +674,7 @@ export const adminProductService = {
             try {
 
 
-                const query: any = { createdBY: !new mongoose.Types.ObjectId(adminId) };
+                const query: any = {};
 
 
                 if (data.search) {
@@ -685,7 +685,7 @@ export const adminProductService = {
                 }
 
                 const pipeline: any[] = [
-                    { $match: query },
+                    // { $match: query },
 
                     // Lookup brand
                     {
@@ -699,19 +699,17 @@ export const adminProductService = {
                     { $unwind: "$brand" },
 
 
-                    // lookup requested person details
-
                     {
                         $lookup: {
                             from: "users",
-                            localField: "createdBy",
+                            localField: "createdBY",
                             foreignField: "_id",
                             as: "vendorDetails",
                         },
                     },
                     { $unwind: "$vendorDetails" },
+                    { $match: { "vendorDetails.role": "vendor" } },
 
-                    // Lookup origin 
                     {
                         $lookup: {
                             from: "attributes",
@@ -720,21 +718,20 @@ export const adminProductService = {
                                 { $unwind: "$origin" },
                                 {
                                     $match: {
-                                        $expr: {
-                                            $and: [
-                                                { $eq: ["$origin._id", "$$originId"] },
-
-                                            ]
-                                        }
+                                        $expr: { $eq: ["$origin._id", "$$originId"] }
                                     }
                                 },
-                                { $project: { _id: 0, origin: 1 } }
+                                {
+                                    $project: {
+                                        _id: 0,
+                                        origin: "$origin"
+                                    }
+                                }
                             ],
                             as: "originDetails"
                         }
                     },
-
-                    // Lookup yearOfManufacturer 
+                   
                     {
                         $lookup: {
                             from: "attributes",
@@ -743,30 +740,24 @@ export const adminProductService = {
                                 { $unwind: "$yearOfManufacturer" },
                                 {
                                     $match: {
-                                        $expr: {
-                                            $and: [
-                                                { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
-
-                                            ]
-                                        }
+                                        $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
                                     }
                                 },
-                                { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                {
+                                    $project: {
+                                        _id: 0,
+                                        yearOfManufacturer: "$yearOfManufacturer"
+                                    }
+                                }
                             ],
                             as: "yearOfManufacturerDetails"
                         }
                     },
+                    { $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true } },
 
-                    // Exclude products where either attribute is inactive
-                    {
-                        $match: {
-                            originDetails: { $ne: [] },
-                            yearOfManufacturerDetails: { $ne: [] }
-                        }
-                    },
 
-                    { $unwind: "$originDetails" },
-                    { $unwind: "$yearOfManufacturerDetails" }
+
                 ];
 
                 const skip = (data.page - 1) * data.limit;
@@ -787,6 +778,8 @@ export const adminProductService = {
 
                 const [products, countResult] = await Promise.all([productsPromise, countPromise]);
                 const total = countResult[0]?.total || 0;
+
+
 
                 resolve({
                     result: products,

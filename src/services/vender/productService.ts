@@ -467,7 +467,11 @@ export const vendorProductService = {
 
         return new Promise(async (resolve, reejct) => {
 
+
+
+
             try {
+
 
 
                 let query: any = { createdBY: new mongoose.Types.ObjectId(id) };
@@ -493,7 +497,6 @@ export const vendorProductService = {
                     },
                     { $unwind: "$brand" },
 
-                    // Lookup origin 
                     {
                         $lookup: {
                             from: "attributes",
@@ -502,21 +505,20 @@ export const vendorProductService = {
                                 { $unwind: "$origin" },
                                 {
                                     $match: {
-                                        $expr: {
-                                            $and: [
-                                                { $eq: ["$origin._id", "$$originId"] },
-
-                                            ]
-                                        }
+                                        $expr: { $eq: ["$origin._id", "$$originId"] }
                                     }
                                 },
-                                { $project: { _id: 0, origin: 1 } }
+                                {
+                                    $project: {
+                                        _id: 0,
+                                        origin: "$origin"
+                                    }
+                                }
                             ],
                             as: "originDetails"
                         }
                     },
 
-                    // Lookup yearOfManufacturer 
                     {
                         $lookup: {
                             from: "attributes",
@@ -525,30 +527,24 @@ export const vendorProductService = {
                                 { $unwind: "$yearOfManufacturer" },
                                 {
                                     $match: {
-                                        $expr: {
-                                            $and: [
-                                                { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
-
-                                            ]
-                                        }
+                                        $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
                                     }
                                 },
-                                { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                {
+                                    $project: {
+                                        _id: 0,
+                                        yearOfManufacturer: "$yearOfManufacturer"
+                                    }
+                                }
                             ],
                             as: "yearOfManufacturerDetails"
                         }
                     },
+                    { $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true } },
 
-                    // Exclude products where either attribute is inactive
-                    {
-                        $match: {
-                            originDetails: { $ne: [] },
-                            yearOfManufacturerDetails: { $ne: [] }
-                        }
-                    },
 
-                    { $unwind: "$originDetails" },
-                    { $unwind: "$yearOfManufacturerDetails" }
+
                 ];
 
                 const skip = (data.page - 1) * data.limit;
