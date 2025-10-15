@@ -45,6 +45,15 @@ export const adminProductService = {
                         },
                         {
                             $lookup: {
+                                from: "users",
+                                localField: "createdBY",
+                                foreignField: "_id",
+                                as: "created"
+
+                            }
+                        },
+                        {
+                            $lookup: {
                                 from: "attributes",
                                 let: { originId: "$origin" },
                                 pipeline: [
@@ -84,6 +93,9 @@ export const adminProductService = {
                         },
                         {
                             $unwind: "$brand"
+                        },
+                        {
+                            $unwind: "$created"
                         },
 
 
@@ -616,7 +628,7 @@ export const adminProductService = {
 
                 response({
                     result,
-                    message: status ? "this product is suspended" : "this product is actived"
+                    message: status ? `this product is ${status}` : `this product is ${status}`
                 })
 
             } catch (error: any) {
