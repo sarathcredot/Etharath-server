@@ -99,9 +99,39 @@ export const
                     reject(error);
                 }
             });
+        },
+
+        deleteUserById: async (id: string) => {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    const user = await User.findByIdAndUpdate({ id },
+
+                        {
+                            $set: {
+                                isAccount_deleted: true,
+                                email: `deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`,
+                                phoneNumber: `0000000000${Date.now()}${Math.random().toString(36).substring(2, 15)}`
+                            }
+                        },
+                        { new: true }
+
+                    );
+
+                    if (!user) {
+
+                        throw new Error("User not found");
+                    }
+
+                    resolve(user);
+                }
+                catch (error: any) {
+                    
+                    reject(error.message);
+                }
+            });
         }
 
-        
+
 
     }
 

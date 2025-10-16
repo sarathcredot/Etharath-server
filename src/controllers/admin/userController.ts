@@ -216,9 +216,45 @@ export const adminUserController = {
 
         }
 
-    }
+    },
 
+    deleteUserById: async (req: Request, res: Response) => {
 
+        try {
+
+            const { id } = req.params;
+            const user = await adminUserService.deleteUserById(id);
+            handleResponse.handleSuccess(res, user, "User deleted successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+        }
+    },
+
+    getVendorUnderAllSalesAgent: async (req: Request, res: Response) => {
+
+        try {
+
+            const { id } = req.params
+
+            const { search,
+
+                limit = 10,
+                page = 1 } = req.query
+            const result = await adminVendorServices.getVendorUnderAllSalesAgent(id, {
+
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Sales agent vendors find successfully", 200);
+
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
 
 
 }

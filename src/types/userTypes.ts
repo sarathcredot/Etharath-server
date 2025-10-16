@@ -11,6 +11,7 @@ export interface IUserType extends Document {
     role: string;
     isVerified?: string;
     isSuspend?: boolean;
+    isAccount_deleted?: boolean;
     password?: string;
     imgUrl?: string;
     salesAgentOwner?: ObjectId | null;

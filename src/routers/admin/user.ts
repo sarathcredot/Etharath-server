@@ -16,11 +16,13 @@ router.get("/", validationForGet(getAllUsersSchema), adminUserController.getAllU
 
 router.get("/:id", adminUserController.getUserById)
 router.put("/:id", validation(adminUpdateUserSchema), adminUserController.updateUserById)
+router.delete("/:id", adminUserController.deleteUserById)
 router.put("/issuspend/:id", adminUserController.isSuspendUserById)
 router.post("/", validation(UserRegisterSchema), adminUserController.createAuser)
 
 router.get("/vendor/:id/all-stocks", adminUserController.getVendorAllStocks)
 router.get("/vendor/:id/all-orders", adminUserController.getVendorAllOrders)
+router.get("/vendor/:id/sales-agents", adminUserController.getVendorUnderAllSalesAgent)
 
 router.get("/retailer/:id/all-orders", adminUserController.getRetailerAllOrders)
 

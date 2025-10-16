@@ -17,7 +17,9 @@ export const adminProductService = {
                 let query: any = {};
 
                  if (status) query.isVerified = status;
-                if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
+               
+               
+                 if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
 
                 if (search) {
                     const isNumeric = !isNaN(search);

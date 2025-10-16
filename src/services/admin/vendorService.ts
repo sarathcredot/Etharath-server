@@ -3,6 +3,8 @@ import { ProductType, GetallArrgu, AccessRequesType, ProductStockVenderType } fr
 import { Product, ProductStockVender } from "../../models/product"
 import { Order } from "../../models/order"
 import mongoose from "mongoose"
+import { User } from "../../models/user"
+import { USER_ROLES } from "../../utils/constants"
 
 
 export const adminVendorServices = {
@@ -244,6 +246,32 @@ export const adminVendorServices = {
 
                 reject(error.message)
             }
+        })
+    },
+
+    getVendorUnderAllSalesAgent: (id: any, { search, limit, page }: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const query: any = { salesAgentOwner: new mongoose.Types.ObjectId(id), role: USER_ROLES.SALES_EXECUTIVE }
+
+                if (search) {
+                    query.$or = [
+                        { userName: { $regex: search, $options: 'i' } },
+                    ]
+                }
+
+                const users = await User.find(query).skip((page - 1) * limit).limit(limit)
+
+                resolve(users)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+
         })
     }
 
