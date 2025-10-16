@@ -934,6 +934,24 @@ export const adminProductService = {
 
                             }
                         },
+                        {
+                            $lookup: {
+                                from: "users",
+                                localField: "userId",
+                                foreignField: "_id",
+                                as: "userDetails"
+
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "users",
+                                localField: "vendorId",
+                                foreignField: "_id",
+                                as: "vendorDetails"
+
+                            }
+                        },
 
                         {
                             $lookup: {
@@ -992,6 +1010,12 @@ export const adminProductService = {
 
                         {
                             $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                        },
+                        {
+                            $unwind: { path: "$userDetails", preserveNullAndEmptyArrays: true }
+                        },
+                        {
+                            $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
                         },
                         {
                             $sort: { createdAt: -1 }

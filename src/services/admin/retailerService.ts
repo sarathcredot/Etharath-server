@@ -27,7 +27,7 @@ export const adminRetailerServices = {
                     ];
                 }
 
-                const [orders, total] = await Promise.all([
+                const [orders, total,overview] = await Promise.all([
 
                     Order.aggregate([
 
@@ -101,12 +101,41 @@ export const adminRetailerServices = {
 
                     ]),
 
-                    Order.countDocuments(query)
+                    Order.countDocuments(query),
+                    Order.aggregate([
+                        {
+                            $match:{
+                                userId:new mongoose.Types.ObjectId(userId),
+                            }
+                        },
+                        {
+                            $facet: {
+                            delivered: [
+                                { $match: { status: "delivered" } },
+                                { $count: "total" },
+                            ],
+                            pending: [
+                                { $match: { status: "pending" } },
+                                { $count: "total" },
+                            ],
+                            in_progress: [
+                                { $match: { status: "in-progress" } },
+                                { $count: "total" },
+                            ],
+                            cancelled: [
+                                { $match: { status: "cancelled" } },
+                                { $count: "total" },
+                            ],
+                            },
+                        },
+                    ])
                 ])
+                console.log(overview)
 
                 resolve({
                     result: orders,
                     total,
+                    count:overview[0],
                     currentPage: data.page,
                     totalPages: Math.ceil(total / data.limit),
                     message: "Order fetched successfully",
