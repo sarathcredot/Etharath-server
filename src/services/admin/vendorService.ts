@@ -265,7 +265,15 @@ export const adminVendorServices = {
 
                 const users = await User.find(query).skip((page - 1) * limit).limit(limit)
 
-                resolve(users)
+                const total = await User.countDocuments(query)
+
+                resolve({
+                    result: users,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "sales agents fetched successfully",
+                })
 
             } catch (error: any) {
 
