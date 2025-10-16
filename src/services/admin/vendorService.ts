@@ -105,7 +105,7 @@ export const adminVendorServices = {
 
             try {
 
-                const query: any = { vendorId: userId }
+                const query: any = { vendorId: new mongoose.Types.ObjectId(userId) }
 
                 const skip = (data.page - 1) * data.limit;
 
@@ -135,23 +135,20 @@ export const adminVendorServices = {
                             }
                         },
                         {
-                            $unwind: "$userDetails"
+                            $unwind: { path: "$userDetails", preserveNullAndEmptyArrays: true }
                         },
 
                         {
                             $lookup: {
-                                from: "productStocksVender",
+                                from: "productstocksvenders",
                                 localField: "stockIdByVendor",
                                 foreignField: "_id",
                                 as: "stockDetails"
-
                             }
                         },
-
                         {
-                            $unwind: "$stockDetails"
+                            $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
                         },
-
 
                         {
                             $lookup: {
@@ -164,7 +161,7 @@ export const adminVendorServices = {
                         },
 
                         {
-                            $unwind: "$productDetails"
+                            $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
                         },
                         {
                             $lookup: {
@@ -176,7 +173,47 @@ export const adminVendorServices = {
                             }
                         },
                         {
-                            $unwind: "$brandDetails"
+                            $unwind: { path: "$brandDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { originId: "$productDetails.origin" },
+                                pipeline: [
+                                    { $unwind: "$origin" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$origin._id", "$$originId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, origin: 1 } }
+                                ],
+                                as: "originDetails"
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { yearId: "$productDetails.yearOfManufacturer" },
+                                pipeline: [
+                                    { $unwind: "$yearOfManufacturer" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                ],
+                                as: "yearOfManufacturerDetails"
+                            }
+                        },
+                        {
+                            $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true }
                         },
 
                         {

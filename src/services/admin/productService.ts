@@ -5,6 +5,7 @@ import { VERIFY_STATUS } from "../../utils/constants"
 import { Brand } from "../../models/brand";
 import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
 import { create } from "domain";
+import { Order } from "../../models/order";
 
 
 export const adminProductService = {
@@ -731,7 +732,7 @@ export const adminProductService = {
                             as: "originDetails"
                         }
                     },
-                   
+
                     {
                         $lookup: {
                             from: "attributes",
@@ -799,6 +800,144 @@ export const adminProductService = {
         })
 
 
+    },
+
+    getallOrderbyProductId: (proId: any, { search, page, limit }: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const query: any = {}
+
+
+                const skip = (page - 1) * limit;
+
+                const [orders, ordersCount] = await Promise.all([
+
+                    Order.aggregate([
+
+                        {
+                            $match: query
+                        },
+
+                        {
+                            $lookup: {
+                                from: "productstocksvenders",
+                                localField: "stockIdByVendor",
+                                foreignField: "_id",
+                                as: "stockDetails"
+                            }
+                        },
+                        {
+                            $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $match: {
+                                "stockDetails.productId": new mongoose.Types.ObjectId(proId)
+                            }
+                        },
+
+                        {
+                            $lookup: {
+                                from: "products",
+                                localField: "stockDetails.productId",
+                                foreignField: "_id",
+                                as: "productDetails"
+
+                            }
+                        },
+
+                        {
+                            $lookup: {
+                                from: "brands",
+                                localField: "productDetails.brand",
+                                foreignField: "_id",
+                                as: "brandDetails"
+
+                            }
+                        },
+                        {
+                            $unwind: { path: "$brandDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { originId: "$productDetails.origin" },
+                                pipeline: [
+                                    { $unwind: "$origin" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$origin._id", "$$originId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, origin: 1 } }
+                                ],
+                                as: "originDetails"
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { yearId: "$productDetails.yearOfManufacturer" },
+                                pipeline: [
+                                    { $unwind: "$yearOfManufacturer" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                ],
+                                as: "yearOfManufacturerDetails"
+                            }
+                        },
+                        {
+                            $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+
+
+                        {
+                            $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                        },
+                        {
+                            $sort: { createdAt: -1 }
+                        },
+                        {
+                            $skip: skip
+                        },
+                        {
+                            $limit: limit
+                        }
+                    ]),
+
+                    Order.countDocuments(query)
+
+                ])
+
+
+                resolve({
+                    result: orders,
+                    total: ordersCount,
+                    currentPage: page,
+                    totalPages: Math.ceil(ordersCount / limit),
+                    message: "Orders fetched successfully",
+                });
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
     }
 
 }

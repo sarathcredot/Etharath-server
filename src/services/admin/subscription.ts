@@ -4,6 +4,7 @@ import { SubscriptionPlan } from "../../models/subscription"
 import { GetallArrgu } from "../../types/product"
 import { SubOrder } from "../../models/subscriptionOrdes"
 import { any } from "zod"
+import mongoose from "mongoose"
 
 
 
@@ -19,7 +20,7 @@ export const adminSubscriptionService = {
 
             try {
 
-                const planExist = await SubscriptionPlan.findOne({ plan: data.plan })
+                const planExist = await SubscriptionPlan.findOne({ plan: data.plan , role: data.role})
 
                 if (planExist) {
 
@@ -50,7 +51,7 @@ export const adminSubscriptionService = {
 
                 let query: any = {};
 
-                if (data.role) {
+                if (data.role && data.role !== "undefined") {
 
                     query.role = data.role
                 }
@@ -75,6 +76,8 @@ export const adminSubscriptionService = {
                     SubscriptionPlan.countDocuments(query)
 
                 ])
+
+                resolve(plans)
 
             } catch (error: any) {
 
@@ -225,7 +228,7 @@ export const adminSubscriptionService = {
             try {
 
 
-                const query: any = { planId: planId, isActive: true }
+                const query: any = { planId: new mongoose.Types.ObjectId(planId), isActive: true }
 
                 if (data.search) {
 
@@ -252,7 +255,7 @@ export const adminSubscriptionService = {
                         },
 
                         {
-                            $unwind: "$userDetails"
+                            $unwind: { path: "$userDetails", preserveNullAndEmptyArrays: true }
                         },
                         {
                             $sort: { createdAt: -1 }

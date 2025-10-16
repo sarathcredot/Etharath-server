@@ -58,7 +58,7 @@ const subOrdersSchema = new Schema({
     plan_duration: {
 
         type: Number,
-        required: true
+
     },
 
     durationType: {
@@ -71,12 +71,13 @@ const subOrdersSchema = new Schema({
 
     trial_period: {
         type: Number,
-        required: true
+
     },
 
-    istrial: {
-        type: Boolean,
-        default: false
+    rial_end_date: {
+
+        type: Date
+
     },
 
     next_billing_date: {
@@ -86,7 +87,7 @@ const subOrdersSchema = new Schema({
     isActive: {
 
         type: Boolean,
-        required: true
+        default:true
     },
     paymentStatus: {
         type: String,

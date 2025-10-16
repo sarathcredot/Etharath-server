@@ -11,7 +11,7 @@ import retailerCliamRouter from "./retailer/claim"
 import retailerCartRouter from "./retailer/cart"
 import retailerInstantCourtRouter from "./retailer/instantCourt"
 import retailerSubscriptionRouter from "./retailer/subscription"
-
+import { retailerSubscriptionValidator } from "../middlewares/retailerSubscription"
 import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive";
 
 
@@ -30,11 +30,11 @@ router.use(verifyAccountIsSuspended)
 
 
 
-router.use("/product", retailerProductRouter)
-router.use("/order", retailerOrderRouter)
-router.use("/claim", retailerCliamRouter)
-router.use("/cart", retailerCartRouter)
-router.use("/instant-court", retailerInstantCourtRouter)
+router.use("/product",retailerSubscriptionValidator(""), retailerProductRouter)
+router.use("/order", retailerSubscriptionValidator(""), retailerOrderRouter)
+router.use("/claim",retailerSubscriptionValidator(""), retailerCliamRouter)
+router.use("/cart",retailerSubscriptionValidator(""), retailerCartRouter)
+router.use("/instant-court",retailerSubscriptionValidator("") ,retailerInstantCourtRouter)
 router.use("/subscription", retailerSubscriptionRouter)
 
 

@@ -348,6 +348,30 @@ export const adminProductController = {
             handleResponse.handleError(res, "", error, 500)
         }
 
+    },
+
+    getallOrderbyProductId: async (req: any, res: Response) => {
+
+        try {
+
+            const { proId } = req.params
+            const { search,
+                limit = 10,
+                page = 1 } = req.query
+
+            const result = await adminProductService.getallOrderbyProductId(proId, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Orders fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
     }
+
 
 }

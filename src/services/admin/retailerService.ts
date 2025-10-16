@@ -50,7 +50,7 @@ export const adminRetailerServices = {
 
                         {
                             $lookup: {
-                                from: "productStocksVender",
+                                from: "productstocksvenders",
                                 localField: "stockIdByVendor",
                                 foreignField: "_id",
                                 as: "stockDetails"

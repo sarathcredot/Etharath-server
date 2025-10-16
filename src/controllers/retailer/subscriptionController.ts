@@ -62,6 +62,21 @@ export const subcriptionController = {
             handleResponse.handleError(res, "", error, 500)
 
         }
+    },
+
+    getAllPlans: async (req: Request, res: Response) => {
+        try {
+
+
+            const result = await subscriptionService.getAllPlas()
+
+            handleResponse.handleSuccess(res, result, " Find all subscription plans successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
     }
 
 

@@ -116,7 +116,7 @@ const subscriptionSchema = new Schema({
 
     trial_period: {
         type: Number,
-        required: true
+        default:0
     },
 
     features: [

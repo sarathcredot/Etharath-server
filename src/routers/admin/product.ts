@@ -39,6 +39,9 @@ router.put("/:proId/product-stock/:reqId", adminProductController.stockEditById)
 
 router.delete("/:proId/product-stock/:reqId", adminProductController.deleteProductStockByID)
 
+router.get("/:proId/all-orders", adminProductController.getallOrderbyProductId)
+
+
 
 
 

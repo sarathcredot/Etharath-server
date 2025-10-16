@@ -8,6 +8,7 @@ import { subcriptionController } from "../../controllers/retailer/subscriptionCo
 
 
 router.get("/", subcriptionController.getAllSubscriptionOrders)
+router.get("/plans", subcriptionController.getAllPlans)
 router.post("/purchase", subcriptionController.purchaseSubscriptionPlan)
 router.get("/:orderId", subcriptionController.getSubscriptionOrderDetailsById)
 

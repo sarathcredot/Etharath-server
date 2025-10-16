@@ -14,9 +14,10 @@ export const vendorSubscriptionValidator = (relation: string) => {
         try {
 
             const userId = req.user._id;
-            const userDetails = await User.findById(userId);
+            const userDetails: any = await User.findById(userId);
 
-            if (!userDetails || !userDetails.active_plan) {
+
+            if (!userDetails.active_plan) {
                 return handleResponse.handleError(res, "", "Please purchase a plan", 403);
             }
 
@@ -33,9 +34,7 @@ export const vendorSubscriptionValidator = (relation: string) => {
                 return handleResponse.handleError(res, "", "Your plan has expired", 403);
             }
 
-            // check relation and call validation function 
-
-
+            next();
 
         } catch (error: any) {
 
