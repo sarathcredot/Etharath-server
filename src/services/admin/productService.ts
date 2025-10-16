@@ -16,108 +16,180 @@ export const adminProductService = {
             try {
                 let query: any = {};
 
-                if (status) {
-                    query.isVerified = JSON.parse(status);
-                }
+                 if (status) query.isVerified = status;
+                if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
 
                 if (search) {
+                    const isNumeric = !isNaN(search);
                     query.$or = [
                         { productName: { $regex: search, $options: 'i' } },
-                        { category: { $regex: search, $options: 'i' } },
+                        ...(
+                        isNumeric
+                            ? [
+                                { width: Number(search) },
+                                { height: Number(search) },
+                                { size: Number(search) },
+                            ]
+                            : []
+                        ),
                     ];
                 }
 
-                const skip = (page - 1) * limit;
+                const skip = limit ? (page - 1) * limit : 0;
+
+                 // Build aggregate pipeline
+                const pipeline: any[] = [
+                    { $match: query },
+                    {
+                    $lookup: {
+                        from: "brands",
+                        localField: "brand",
+                        foreignField: "_id",
+                        as: "brand",
+                    },
+                    },
+                    {
+                    $lookup: {
+                        from: "users",
+                        localField: "createdBY",
+                        foreignField: "_id",
+                        as: "created",
+                    },
+                    },
+                    {
+                    $lookup: {
+                        from: "attributes",
+                        let: { originId: "$origin" },
+                        pipeline: [
+                        { $unwind: "$origin" },
+                        {
+                            $match: {
+                            $expr: { $eq: ["$origin._id", "$$originId"] },
+                            },
+                        },
+                        { $project: { _id: 0, origin: 1 } },
+                        ],
+                        as: "originDetails",
+                    },
+                    },
+                    {
+                    $lookup: {
+                        from: "attributes",
+                        let: { yearId: "$yearOfManufacturer" },
+                        pipeline: [
+                        { $unwind: "$yearOfManufacturer" },
+                        {
+                            $match: {
+                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                            },
+                        },
+                        { $project: { _id: 0, yearOfManufacturer: 1 } },
+                        ],
+                        as: "yearOfManufacturerDetails",
+                    },
+                    },
+                    { $unwind: "$yearOfManufacturerDetails" },
+                    { $unwind: "$originDetails" },
+                    { $unwind: "$brand" },
+                    { $unwind: "$created" },
+                    { $sort: { createdAt: -1 } },
+                    ...(limit ? [{ $skip: skip }, { $limit: limit }] : []), // Conditional pagination
+                ];
+
+                // const [products, total] = await Promise.all([
+                //     Product.aggregate([
+
+                //         {
+                //             $match: query
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "brands",
+                //                 localField: "brand",
+                //                 foreignField: "_id",
+                //                 as: "brand"
+
+                //             }
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "users",
+                //                 localField: "createdBY",
+                //                 foreignField: "_id",
+                //                 as: "created"
+
+                //             }
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "attributes",
+                //                 let: { originId: "$origin" },
+                //                 pipeline: [
+                //                     { $unwind: "$origin" },
+                //                     {
+                //                         $match: {
+                //                             $expr: { $eq: ["$origin._id", "$$originId"] }
+                //                         }
+                //                     },
+                //                     { $project: { _id: 0, origin: 1 } }
+                //                 ],
+                //                 as: "originDetails"
+                //             }
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "attributes",
+                //                 let: { yearId: "$yearOfManufacturer" },
+                //                 pipeline: [
+                //                     { $unwind: "$yearOfManufacturer" },
+                //                     {
+                //                         $match: {
+                //                             $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                //                         }
+                //                     },
+                //                     { $project: { _id: 0, yearOfManufacturer: 1 } }
+                //                 ],
+                //                 as: "yearOfManufacturerDetails"
+                //             }
+                //         },
+                //         {
+                //             $unwind: "$yearOfManufacturerDetails"
+                //         },
+
+                //         {
+                //             $unwind: "$originDetails"
+                //         },
+                //         {
+                //             $unwind: "$brand"
+                //         },
+                //         {
+                //             $unwind: "$created"
+                //         },
+
+
+                //         {
+                //             $sort: { createdAt: -1 }
+                //         },
+                //         {
+                //             $skip: skip
+                //         },
+                        
+                //         {
+                //             $limit: limit
+                //         }
+                //     ]),
+                //     Product.countDocuments(query),
+                // ]);
 
                 const [products, total] = await Promise.all([
-                    Product.aggregate([
-
-                        {
-                            $match: query
-                        },
-                        {
-                            $lookup: {
-                                from: "brands",
-                                localField: "brand",
-                                foreignField: "_id",
-                                as: "brand"
-
-                            }
-                        },
-                        {
-                            $lookup: {
-                                from: "users",
-                                localField: "createdBY",
-                                foreignField: "_id",
-                                as: "created"
-
-                            }
-                        },
-                        {
-                            $lookup: {
-                                from: "attributes",
-                                let: { originId: "$origin" },
-                                pipeline: [
-                                    { $unwind: "$origin" },
-                                    {
-                                        $match: {
-                                            $expr: { $eq: ["$origin._id", "$$originId"] }
-                                        }
-                                    },
-                                    { $project: { _id: 0, origin: 1 } }
-                                ],
-                                as: "originDetails"
-                            }
-                        },
-                        {
-                            $lookup: {
-                                from: "attributes",
-                                let: { yearId: "$yearOfManufacturer" },
-                                pipeline: [
-                                    { $unwind: "$yearOfManufacturer" },
-                                    {
-                                        $match: {
-                                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
-                                        }
-                                    },
-                                    { $project: { _id: 0, yearOfManufacturer: 1 } }
-                                ],
-                                as: "yearOfManufacturerDetails"
-                            }
-                        },
-                        {
-                            $unwind: "$yearOfManufacturerDetails"
-                        },
-
-                        {
-                            $unwind: "$originDetails"
-                        },
-                        {
-                            $unwind: "$brand"
-                        },
-                        {
-                            $unwind: "$created"
-                        },
-
-
-                        {
-                            $sort: { createdAt: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: limit
-                        }
-                    ]),
+                    Product.aggregate(pipeline),
                     Product.countDocuments(query),
                 ]);
-
                 resolve({
                     result: products,
                     total,
                     currentPage: page,
-                    totalPages: Math.ceil(total / limit),
+                    totalPages: limit ? Math.ceil(total / limit) : 1,
                     message: "Products fetched successfully",
                 });
             } catch (error) {

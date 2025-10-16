@@ -50,11 +50,13 @@ export const adminProductController = {
 
         try {
 
+            console.log(req.query)
             const { search,
                 status,
                 isSuspend,
-                limit = 10,
+                limit =null,
                 page = 1 } = req.query
+
 
             const result = await adminProductService.getAllProduct({
                 search,
@@ -314,7 +316,7 @@ export const adminProductController = {
 
             const { reqId } = req.params
             const result = await adminProductService.deleteProductStockByID(reqId)
-
+            handleResponse.handleSuccess(res, result, "Product stock deleted successfully", 200);
         } catch (error: any) {
 
             handleResponse.handleError(res, "", error, 500)
