@@ -599,8 +599,7 @@ export const vendorProductService = {
                     throw new Error("product not found")
                 }
 
-                if (productData.createdBY.toString() !== id) {
-
+                if (productData.createdBY.toString() !== id.toString()) {
                     throw new Error("you are not authorized to update this product")
                 }
 
