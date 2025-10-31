@@ -15,13 +15,19 @@ export interface ICartType extends Document {
     products: Array<{
         stockId: ObjectId,
         quantity: number
+        warehouseId: ObjectId,
     }>,
     totalPrice: number,
 }
 
 
-export type AddtoCart={
+export type AddtoCart = {
 
-    userId:ObjectId,
-    stocksId:ObjectId[]
+    userId: ObjectId,
+    data: [{
+        stockId: ObjectId,
+        warehouseId: ObjectId,
+    }]
+
+
 }

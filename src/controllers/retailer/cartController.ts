@@ -17,10 +17,10 @@ export const cartController = {
         try {
 
             const userId = req.user._id;
-            const { stocksId } = req.body
+            const { data } = req.body
 
 
-            const result = await cartService.addToCart({ userId, stocksId })
+            const result = await cartService.addToCart({ userId, data })
 
             handleResponse.handleSuccess(res, result, "Product added to cart successfully", 200);
 

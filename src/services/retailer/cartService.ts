@@ -19,9 +19,9 @@ export const cartService = {
                 const existingCart = await CartModel.findOne({ userId: cartData.userId });
                 if (existingCart) {
 
-                    for (let id of cartData.stocksId) {
+                    for (let item of cartData.data) {
                         const productIndex = existingCart.products.findIndex(
-                            (p: any) => p.stockId.toString() === id.toString()
+                            (p: any) => p.stockId.toString() === item.stockId.toString()
                         );
 
                         if (productIndex > -1) {
@@ -29,7 +29,7 @@ export const cartService = {
                             existingCart.products[productIndex].quantity += 1;
                         } else {
                             // If not exists, push new product
-                            existingCart.products.push({ stockId: id, quantity: 1 });
+                            existingCart.products.push({ stockId: item.stockId, warehouseId: item.warehouseId, quantity: 1 });
                         }
                     }
 
@@ -48,15 +48,16 @@ export const cartService = {
 
                     const newCart = {
                         userId: cartData.userId,
-                        products: cartData.stocksId.map((id) => ({
-                            stockId: id,
+                        products: cartData.data.map((item) => ({
+                            stockId: item.stockId,
+                            warehouseId: item.warehouseId,
                             quantity: 1
                         })),
                     }
 
                     const final = new CartModel(newCart)
                     const result = await final.save();
-
+                    
                     if (result) {
 
                         const finalResult = await findCartTotalAmount(result)
@@ -155,7 +156,7 @@ export const cartService = {
                                     stockId: "$products.stockId",
                                     quantity: "$products.quantity",
                                     stockDetails: "$stockDetails",
-                                    productDetails:"$productDetails",
+                                    productDetails: "$productDetails",
                                     itemTotal: "$itemTotal"
                                 }
                             },

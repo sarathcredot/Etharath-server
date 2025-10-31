@@ -74,6 +74,23 @@ export const adminOrderService = {
                             $unwind: "$userDetails"
                         },
 
+                        // warehouse lookup
+
+                        {
+                            $lookup: {
+                                from: "warehouses",
+                                localField: "waerehouseId",
+                                foreignField: "_id",
+                                as: "warehouseDetails",
+                            },
+                        },
+                        {
+                            $unwind: {
+                                path: "$warehouseDetails",
+                                preserveNullAndEmptyArrays: true,
+                            },
+                        },
+
 
 
                         {
@@ -153,7 +170,22 @@ export const adminOrderService = {
                     },
                     {
                         $unwind: "$userDetails"
-                    }
+                    },
+                    // warehouse lookup
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
 
                 ])
                 if (!order) {
@@ -213,13 +245,6 @@ export const adminOrderService = {
             }
         });
     }
-
-
-
-
-
-
-
 
 
 }

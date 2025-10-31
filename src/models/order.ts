@@ -38,6 +38,11 @@ const orderSchema = new Schema<IorderType>({
         type: Number,
         required: true
     },
+    waerehouseId: {
+        type: Schema.Types.ObjectId,
+        ref: "Warehouse",
+        required: true
+    },
 
     totalPrice: {
         type: Number,

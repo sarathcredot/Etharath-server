@@ -265,8 +265,8 @@ export const retailerProductService = {
                             as: "yearOfManufacturerDetails"
                         }
                     },
-                     { $unwind: "$originDetails" },
-                     { $unwind: "$yearOfManufacturerDetails" },
+                    { $unwind: "$originDetails" },
+                    { $unwind: "$yearOfManufacturerDetails" },
 
                     // vendor  lookup
 
@@ -293,15 +293,41 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1, shop_name:1, shop_photo_logo:1, city:1, post:1, shop_address:1 } } // select only need fields
+                                { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
                     },
 
-                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
 
 
+                    // warehouse lookup
+
+                    {
+                        $unwind: "$availableWarehouses"
+                    },
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails"
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true
+                        }
+                    },
+
+                    {
+                        $match: {
+                            "warehouseDetails.issuspended": { $ne: true }
+                        }
+                    }
 
                 ]
 
@@ -373,20 +399,20 @@ export const retailerProductService = {
                 const stockResult = ProductStockVender.aggregate([
 
                     ...pipeline,
-                    // { $sort: { createdAt: -1 } },
+                    { $sort: { createdAt: -1 } },
                     // { $skip: skip },
                     { $limit: limit }
 
                 ])
 
 
-                
+
                 const countPromise = ProductStockVender.aggregate([
                     ...pipeline,
                     { $count: "total" }
                 ]);
-                
-                
+
+
                 const [stocks, countResult] = await Promise.all([stockResult, countPromise]);
                 const total = countResult[0]?.total || 0;
 
@@ -418,11 +444,135 @@ export const retailerProductService = {
             try {
 
 
-                const pipeline: any[] = [
+                // const pipeline: any[] = [
 
+                //     { $match: { _id: new mongoose.Types.ObjectId(stockId) }},
+
+                //     // product lookup
+
+                //     {
+                //         $lookup: {
+                //             from: "products",
+                //             let: { productId: "$productId" },
+                //             pipeline: [
+                //                 {
+                //                     $match: {
+                //                         $expr: { $eq: ["$_id", "$$productId"] },
+                //                         isVerified: VERIFY_STATUS.APPROVED,
+                //                         isSuspend: false
+                //                     }
+                //                 }
+                //             ],
+                //             as: "productDetails"
+                //         }
+                //     },
+                //     { $unwind: "$productDetails" },
+
+                //     // brand lookup
+
+                //     {
+                //         $lookup: {
+                //             from: "brands",
+                //             localField: "productDetails.brand",
+                //             foreignField: "_id",
+                //             as: "brandDetails",
+                //         },
+                //     },
+                //     { $unwind: "$brandDetails" },
+
+                //     // attribute lookup
+
+                //     {
+                //         $lookup: {
+                //             from: "attributes",
+                //             let: { originId: "$productDetails.origin" },
+                //             pipeline: [
+                //                 { $unwind: "$origin" },
+                //                 {
+                //                     $match: {
+                //                         $expr: {
+                //                             $and: [
+                //                                 { $eq: ["$origin._id", "$$originId"] },
+                //                                 { $eq: ["$origin.status", true] }
+                //                             ]
+                //                         }
+                //                     }
+                //                 },
+                //                 { $project: { _id: 0, origin: 1 } }
+                //             ],
+                //             as: "originDetails"
+                //         }
+                //     },
+
+                //     {
+                //         $lookup: {
+                //             from: "attributes",
+                //             let: { yearId: "$productDetails.yearOfManufacturer" },
+                //             pipeline: [
+                //                 { $unwind: "$yearOfManufacturer" },
+                //                 {
+                //                     $match: {
+                //                         $expr: {
+                //                             $and: [
+                //                                 { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                //                                 { $eq: ["$yearOfManufacturer.status", true] }
+                //                             ]
+                //                         }
+                //                     }
+                //                 },
+                //                 { $project: { _id: 0, yearOfManufacturer: 1 } }
+                //             ],
+                //             as: "yearOfManufacturerDetails"
+                //         }
+                //     },
+
+                //     { $unwind: "$originDetails" },
+                //     { $unwind: "$yearOfManufacturerDetails" },
+
+                //     // vendor  lookup
+
+                //     {
+                //         $lookup: {
+                //             from: "users",
+                //             localField: "requestedBy",
+                //             foreignField: "_id",
+                //             as: "vendorDetails",
+                //         },
+                //     },
+
+                //     { $unwind: "$vendorDetails" },
+
+                //     //  vendor location 
+
+                //     {
+                //         $lookup: {
+                //             from: "kycs", // your KYC collection
+                //             let: { vendorId: "$vendorDetails._id" },
+                //             pipeline: [
+                //                 {
+                //                     $match: {
+                //                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
+                //                     }
+                //                 },
+                //                 { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
+                //             ],
+                //             as: "kycDetails"
+                //         }
+                //     },
+
+                //     { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+
+                //     // warehouse lookup
+
+
+
+                // ]
+
+
+                const pipeline: any[] = [
+                    { $match: { _id: new mongoose.Types.ObjectId(stockId) } },
 
                     // product lookup
-
                     {
                         $lookup: {
                             from: "products",
@@ -432,17 +582,16 @@ export const retailerProductService = {
                                     $match: {
                                         $expr: { $eq: ["$_id", "$$productId"] },
                                         isVerified: VERIFY_STATUS.APPROVED,
-                                        isSuspend: false
-                                    }
-                                }
+                                        isSuspend: false,
+                                    },
+                                },
                             ],
-                            as: "productDetails"
-                        }
+                            as: "productDetails",
+                        },
                     },
                     { $unwind: "$productDetails" },
 
                     // brand lookup
-
                     {
                         $lookup: {
                             from: "brands",
@@ -453,8 +602,7 @@ export const retailerProductService = {
                     },
                     { $unwind: "$brandDetails" },
 
-                    // attribute lookup
-
+                    // origin attribute lookup
                     {
                         $lookup: {
                             from: "attributes",
@@ -466,17 +614,18 @@ export const retailerProductService = {
                                         $expr: {
                                             $and: [
                                                 { $eq: ["$origin._id", "$$originId"] },
-                                                { $eq: ["$origin.status", true] }
-                                            ]
-                                        }
-                                    }
+                                                { $eq: ["$origin.status", true] },
+                                            ],
+                                        },
+                                    },
                                 },
-                                { $project: { _id: 0, origin: 1 } }
+                                { $project: { _id: 0, origin: 1 } },
                             ],
-                            as: "originDetails"
-                        }
+                            as: "originDetails",
+                        },
                     },
 
+                    // yearOfManufacturer attribute lookup
                     {
                         $lookup: {
                             from: "attributes",
@@ -488,22 +637,21 @@ export const retailerProductService = {
                                         $expr: {
                                             $and: [
                                                 { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
-                                                { $eq: ["$yearOfManufacturer.status", true] }
-                                            ]
-                                        }
-                                    }
+                                                { $eq: ["$yearOfManufacturer.status", true] },
+                                            ],
+                                        },
+                                    },
                                 },
-                                { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                { $project: { _id: 0, yearOfManufacturer: 1 } },
                             ],
-                            as: "yearOfManufacturerDetails"
-                        }
+                            as: "yearOfManufacturerDetails",
+                        },
                     },
 
                     { $unwind: "$originDetails" },
                     { $unwind: "$yearOfManufacturerDetails" },
 
-                    // vendor  lookup
-
+                    // vendor lookup
                     {
                         $lookup: {
                             from: "users",
@@ -512,11 +660,9 @@ export const retailerProductService = {
                             as: "vendorDetails",
                         },
                     },
-
                     { $unwind: "$vendorDetails" },
 
-                    //  vendor location 
-
+                    // vendor KYC lookup
                     {
                         $lookup: {
                             from: "kycs", // your KYC collection
@@ -527,17 +673,73 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                               { $project: { _id: 0, shop_location: 1, shop_name:1, shop_photo_logo:1, city:1, post:1, shop_address:1 } } // select only need fields
+                                { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
                     },
 
-                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
 
 
+                    // ✅ warehouse lookup (newly added)
+                    {
+                        $unwind: {
+                            path: "$availableWarehouses",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+                    {
+                        $match: {
+                            $or: [
+                                { "warehouseDetails.issuspended": { $ne: true } }, // only active warehouses
+                                { warehouseDetails: { $eq: null } }, // also keep products if no warehouse
+                            ],
+                        },
+                    },
+                    {
+                        $group: {
+                            _id: "$_id",
+                            productId: { $first: "$productId" },
+                            requestedBy: { $first: "$requestedBy" },
+                            productDetails: { $first: "$productDetails" },
+                            brandDetails: { $first: "$brandDetails" },
+                            originDetails: { $first: "$originDetails" },
+                            yearOfManufacturerDetails: { $first: "$yearOfManufacturerDetails" },
+                            vendorDetails: { $first: "$vendorDetails" },
+                            kycDetails: { $first: "$kycDetails" },
+                            availableWarehouses: {
+                                $push: {
+                                    warehouseId: "$availableWarehouses.warehouseId",
+                                    stock: "$availableWarehouses.stock",
+                                    warehouseDetails: "$warehouseDetails",
+                                },
+                            },
+                        },
+                    },
+                    {
+                        $addFields: {
+                            totalActiveStock: {
+                                $sum: "$availableWarehouses.stock",
+                            },
+                        },
+                    },
+                ];
 
-                ]
 
 
                 const result = await ProductStockVender.aggregate([...pipeline])
@@ -672,7 +874,7 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1, shop_name:1, shop_photo_logo:1, city:1, post:1, shop_address:1 } } // select only need fields
+                                { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
@@ -692,7 +894,7 @@ export const retailerProductService = {
 
                 const [stocks] = await Promise.all([stockResult]);
 
-                console.log({stockResult,stocks})
+                console.log({ stockResult, stocks })
 
                 resolve({
                     result: stocks,

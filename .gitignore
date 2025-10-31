@@ -27,3 +27,5 @@ pnpm-debug.log*
 .DS_Store
 
 media/
+
+migrations/*.ts

@@ -1,0 +1,136 @@
+
+
+import { warehouseService } from "../../services/vender/warehouseService"
+import { handleResponse } from "../../utils/responseHandler"
+import { Request, Response } from 'express';
+
+
+
+
+export const warehouseController = {
+
+
+    // create a new warehouse
+    createWarehouse: async (req: any, res: Response) => {
+
+        try {
+
+            const warehouseData = req.body;
+            const userId = req?.user?._id;
+
+            const result = await warehouseService.createWarehouse(userId, warehouseData);
+
+            handleResponse.handleSuccess(res, result, "Warehouse created successfully", 201);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // get all warehouses by vendorId
+    getWarehousesByVendorId: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req?.user?._id;
+
+            const result = await warehouseService.getWarehousesByVendorId(userId);
+
+            handleResponse.handleSuccess(res, result, "Warehouses fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // get warehouse by id
+    getWarehouseById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+
+            const result = await warehouseService.getWarehouseById(warehouseId);
+
+            handleResponse.handleSuccess(res, result, "Warehouse fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // update warehouse by id
+    updateWarehouseById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const warehouseData = req.body;
+
+            const result = await warehouseService.updateWarehouseById(warehouseId, warehouseData);
+
+            handleResponse.handleSuccess(res, result, "Warehouse updated successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // suspend or remove suspended warehouse by id
+
+    toggleSuspendWarehouseById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const { isSuspended } = req.body;
+
+            const result = await warehouseService.toggleSuspendWarehouseById(warehouseId, isSuspended);
+
+            handleResponse.handleSuccess(res, result, `${isSuspended ? "Warehouse suspended successfully" : "Warehouse unsuspended successfully"}`, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // delete warehouse by id
+    deleteWarehouseById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+
+            const result = await warehouseService.deleteWarehouseById(warehouseId);
+
+            handleResponse.handleSuccess(res, result, "Warehouse deleted successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    attachProductToWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const { productId, stock } = req.body;
+
+            const result = await warehouseService.attachProductToWarehouse(warehouseId, { productId, stock });
+
+            handleResponse.handleSuccess(res, result, "Product attached to warehouse successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    }
+
+}

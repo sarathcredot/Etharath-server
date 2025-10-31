@@ -10,7 +10,9 @@ import vendorDashboardRouter from "./vender/dashboard"
 import { auth } from "../middlewares/auth"
 import { checkIsVendor } from "../middlewares/checkIsVender"
 import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive"
-import {vendorSubscriptionValidator} from "../middlewares/vendorSubscripstion"
+import { vendorSubscriptionValidator } from "../middlewares/vendorSubscripstion"
+import vendorWarhouseRouter from "../routers/vender/warehouse"
+import brandPriorityRouter from "./vender/brandPriority"
 
 
 
@@ -28,12 +30,14 @@ router.use(verifyAccountIsSuspended)
 
 
 
-router.use("/product",vendorSubscriptionValidator(""), venderProductRouter)
-router.use("/order",vendorSubscriptionValidator(""), vendorOrderRouter)
-router.use("/sales-agent",vendorSubscriptionValidator(""), vendorSalesAgentRouter)
-router.use("/claim",vendorSubscriptionValidator(""), vendorCliamRouter)
+router.use("/product", vendorSubscriptionValidator(""), venderProductRouter)
+router.use("/order", vendorSubscriptionValidator(""), vendorOrderRouter)
+router.use("/sales-agent", vendorSubscriptionValidator(""), vendorSalesAgentRouter)
+router.use("/claim", vendorSubscriptionValidator(""), vendorCliamRouter)
 router.use("/subscription", vendorSubscriptionRouter)
 router.use("/dashboard", vendorDashboardRouter)
+router.use("/warehouse", vendorWarhouseRouter);
+router.use("/brand-priority", brandPriorityRouter);
 
 
 

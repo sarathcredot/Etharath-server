@@ -187,6 +187,22 @@ export const vendorOrderService = {
                         },
                     },
                     { $unwind: "$brandDetails" },
+
+                    // warehouse lookup
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
                 ];
 
                 // Multi-field search
@@ -280,7 +296,21 @@ export const vendorOrderService = {
                     },
                     {
                         $unwind: "$userDetails"
-                    }
+                    },
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
 
                 ])
                 if (!order) {

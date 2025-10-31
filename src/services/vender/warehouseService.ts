@@ -1,0 +1,311 @@
+
+
+
+import { Warehouse, IWarehouse } from "../../models/warehouse";
+import { ProductStockVender } from "../../models/product"
+import { GetallArrgu, } from "../../types/product"
+
+
+export const warehouseService = {
+
+    // create a new warehouse
+    createWarehouse: async (vendorId: any, warehouseData: IWarehouse) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const warehouse = new Warehouse({ ...warehouseData, vendorId });
+                const savedWarehouse = await warehouse.save();
+                resolve(savedWarehouse);
+
+
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // get all warehouses by vendorId
+    getWarehousesByVendorId: async (vendorId: any) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const warehouses = await Warehouse.find({ vendorId: vendorId });
+                resolve(warehouses);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // find warehouse by id
+    getWarehouseById: async (warehouseId: any) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const warehouse = await Warehouse.findById(warehouseId);
+
+                if (!warehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(warehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // update warehouse by id
+    updateWarehouseById: async (warehouseId: any, updateData: Partial<IWarehouse>) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const updatedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId, updateData, { new: true });
+
+                if (!updatedWarehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(updatedWarehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // suspend or remove suspended warehouse by id
+    toggleSuspendWarehouseById: async (warehouseId: any, isSuspended: boolean) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const suspendedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId,
+
+                    { $set: { suspended: isSuspended } },
+
+                    { new: true });
+
+                if (!suspendedWarehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(suspendedWarehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // delete warehouse by id
+    deleteWarehouseById: async (warehouseId: any) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const deletedWarehouse = await Warehouse.findByIdAndDelete(warehouseId);
+
+                if (!deletedWarehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(deletedWarehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // attach vendor product to warehouse
+
+    attachProductToWarehouse: async (warehouseId: any, data: { productId: any, stock: number }) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const warehouse: any = await Warehouse.findById(warehouseId);
+
+                if (!warehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                if (warehouse.suspended) {
+
+                    throw new Error('Cannot attach product to a suspended warehouse');
+                }
+
+                // Check if product already exists in the warehouse
+
+                const isexisting: any = await ProductStockVender.findOne({ _id: data.productId, 'availableWarehouses.warehouseId': warehouseId });
+
+                if (isexisting) {
+
+                    console.log(isexisting);
+
+                    throw new Error('Product already attached to this warehouse');
+                }
+
+                // If not, add the product to the warehouse
+
+                const result = await ProductStockVender.findOneAndUpdate(
+
+                    { _id: data.productId },
+
+                    {
+
+                        $push: {
+
+                            availableWarehouses: {
+
+                                warehouseId: warehouseId,
+                                stock: data.stock
+
+                            }
+
+                        }
+
+                    },
+
+                    { new: true, }
+
+                );
+
+                resolve(result);
+
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // get all products by warehouse id
+
+    getProductsByWarehouseId: async (warehouseId: any, { limit, page }: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                const pipeline = [
+
+                    { $unwind: "$availableWarehouses" },
+
+                    { $match: { "availableWarehouses.warehouseId": warehouseId } },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "productDetails.brand",
+                            foreignField: "_id",
+                            as: "brandDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { originId: "$productDetails.origin" },
+                            pipeline: [
+                                { $unwind: "$origin" },
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$origin._id", "$$originId"] },
+                                    },
+                                },
+                                { $project: { _id: 0, origin: 1 } },
+                            ],
+                            as: "originDetails",
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { yearId: "$productDetails.yearOfManufacturer" },
+                            pipeline: [
+                                { $unwind: "$yearOfManufacturer" },
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                                    },
+                                },
+                                { $project: { _id: 0, yearOfManufacturer: 1 } },
+                            ],
+                            as: "yearOfManufacturerDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $unwind: { path: "$brandDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true }
+                    }
+
+
+                ]
+
+                const skip = (page - 1) * limit;
+
+
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count pipeline
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [products, total] = await Promise.all([
+                    ProductStockVender.aggregate(dataPipeline as any),
+                    ProductStockVender.aggregate(countPipeline as any)
+
+                ])
+
+
+
+
+                resolve({});
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    }
+
+};

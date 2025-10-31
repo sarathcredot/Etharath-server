@@ -40,13 +40,15 @@ export const retailerOrderService = {
                         throw new Error("you cannot place order for this stock")
                     }
 
-                    if (orderStokDetails?.stock < item?.quantity || item?.quantity <= 0) {
+                  
+                    const warehouse = orderStokDetails.availableWarehouses.find((wh: any) => wh.warehouseId.toString() === item.warehouseId.toString());
 
-                        throw new Error(`only ${orderStokDetails.stock} stocks are available`)
+
+                    if (warehouse.stock < item?.quantity || item?.quantity <= 0) {
+
+                        throw new Error(`only ${warehouse.stock} stocks are available`)
 
                     }
-
-
 
 
                     const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -59,13 +61,12 @@ export const retailerOrderService = {
                         vendorId: orderStokDetails.requestedBy,
                         quantity: item.quantity,
                         price: orderStokDetails.price,
+                        waerehouseId: item.warehouseId,
                         totalPrice: item.quantity * orderStokDetails.price,
                         status: "pending",
                         paymentStatus: "unpaid",
                         warranty_type: orderStokDetails.warranty_type,
                         warrantyPeriod: orderStokDetails.warrantyPeriod
-
-
                     })
                     await final.save()
 
@@ -79,7 +80,19 @@ export const retailerOrderService = {
                     )
 
                     // update stock
-                    orderStokDetails.stock = orderStokDetails.stock - item?.quantity
+
+                    orderStokDetails.availableWarehouses = orderStokDetails.availableWarehouses.map((wh: any) => {
+
+                        if (wh.warehouseId.toString() === item.warehouseId.toString()) {
+
+                            return {
+                                ...wh,
+                                stock: wh.stock - item.quantity
+                            }
+                        }
+                        return wh
+                    })
+
 
                     // update sales count
 
@@ -200,94 +213,112 @@ export const retailerOrderService = {
     //     })
 
     // },
+
     getAllMyOrders: (userId: any, { search, status, limit, page }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
-            const baseMatch: any = {
-                userId: new mongoose.Types.ObjectId(String(userId)),
-            };
+                const baseMatch: any = {
+                    userId: new mongoose.Types.ObjectId(String(userId)),
+                };
 
-            if (status) {
-                baseMatch.status = status;
-            }
+                if (status) {
+                    baseMatch.status = status;
+                }
 
-            const skip = (page - 1) * limit;
+                const skip = (page - 1) * limit;
 
-            // Common pipeline for data + count
-            const pipeline: any[] = [
-                { $match: baseMatch },
-                {
-                $lookup: {
-                    from: "productstocksvenders",
-                    localField: "stockIdByVendor",
-                    foreignField: "_id",
-                    as: "stockDetails",
-                },
-                },
-                { $unwind: "$stockDetails" },
-                {
-                $lookup: {
-                    from: "users",
-                    localField: "vendorId",
-                    foreignField: "_id",
-                    as: "vendorDetails",
-                },
-                },
-                { $unwind: "$vendorDetails" },
-                {
-                $lookup: {
-                    from: "products",
-                    localField: "stockDetails.productId",
-                    foreignField: "_id",
-                    as: "productDetails",
-                },
-                },
-                { $unwind: "$productDetails" },
-            ];
+                // Common pipeline for data + count
+                const pipeline: any[] = [
+                    { $match: baseMatch },
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    { $unwind: "$stockDetails" },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails",
+                        },
+                    },
+                    { $unwind: "$vendorDetails" },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails",
+                        },
+                    },
+                    { $unwind: "$productDetails" },
 
-            // Optional search stage
-            if (search) {
-                pipeline.push({
-                $match: {
-                    $or: [
-                    { orderId: { $regex: search, $options: "i" } },
-                    { "productDetails.productName": { $regex: search, $options: "i" } },
-                    { "vendorDetails.userName": { $regex: search, $options: "i" } }, // <-- confirm field
-                    ],
-                },
+                    // warehouse lookup
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+                ];
+
+                // Optional search stage
+                if (search) {
+                    pipeline.push({
+                        $match: {
+                            $or: [
+                                { orderId: { $regex: search, $options: "i" } },
+                                { "productDetails.productName": { $regex: search, $options: "i" } },
+                                { "vendorDetails.userName": { $regex: search, $options: "i" } }, // <-- confirm field
+                            ],
+                        },
+                    });
+                }
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [orders, countResult] = await Promise.all([
+                    Order.aggregate(dataPipeline),
+                    Order.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: orders,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Orders fetched successfully",
                 });
-            }
-
-            // Fetch paginated data
-            const dataPipeline = [
-                ...pipeline,
-                { $sort: { createdAt: -1 } },
-                { $skip: skip },
-                { $limit: limit },
-            ];
-
-            // Count total matching docs
-            const countPipeline = [
-                ...pipeline,
-                { $count: "total" },
-            ];
-
-            const [orders, countResult] = await Promise.all([
-                Order.aggregate(dataPipeline),
-                Order.aggregate(countPipeline),
-            ]);
-
-            const total = countResult?.[0]?.total || 0;
-
-            resolve({
-                result: orders,
-                total,
-                currentPage: page,
-                totalPages: Math.ceil(total / limit),
-                message: "Orders fetched successfully",
-            });
             } catch (error: any) {
-            reject(error.message);
+                reject(error.message);
             }
         });
     },
@@ -329,6 +360,23 @@ export const retailerOrderService = {
                         $unwind: "$productDetails"
                     },
 
+                    // warehouse lookup
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
 
                 ]);
 
@@ -353,7 +401,7 @@ export const retailerOrderService = {
                     { status: "cancelled" },
                     { new: true }
                 );
-                console.log({order})
+                console.log({ order })
                 if (!order) {
                     throw new Error("Order not found");
                 }

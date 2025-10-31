@@ -15,7 +15,8 @@ export type IorderType = {
     stockIdByVendor: ObjectId,
     vendorId: ObjectId,
     quantity: number,
-    price: number
+    price: number,
+    waerehouseId: ObjectId,
     paymentStatus: string,
     paymentMethod: string,
     orderDate: Date,

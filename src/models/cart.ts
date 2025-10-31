@@ -18,6 +18,11 @@ const cartSchema = new Schema<ICartType>({
             required: true
         },
 
+        warehouseId: {
+            type: Schema.Types.ObjectId,
+            required: true
+        },
+
         quantity: {
             type: Number,
             default: 1

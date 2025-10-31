@@ -26,7 +26,7 @@ export const retailerProductController = {
                 search,
                 page: Number(page),
                 limit: Number(limit),
-                filter:filter ? JSON.parse(filter as string) : {}
+                filter: filter ? JSON.parse(filter as string) : {}
 
             });
             handleResponse.handleSuccess(res, result, "All product stock find successfully", 200);
@@ -42,7 +42,7 @@ export const retailerProductController = {
 
         try {
 
-
+            console.log(req.params.stockId, '= stock id')
             const result = await retailerProductService.getStockById(req.params.stockId)
 
             handleResponse.handleSuccess(res, result, "Stock find successfully", 200);

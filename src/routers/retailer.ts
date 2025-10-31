@@ -13,6 +13,7 @@ import retailerInstantCourtRouter from "./retailer/instantCourt"
 import retailerSubscriptionRouter from "./retailer/subscription"
 import { retailerSubscriptionValidator } from "../middlewares/retailerSubscription"
 import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive";
+import brandPriorityRouter from "./retailer/brandPriority"
 
 
 
@@ -30,12 +31,14 @@ router.use(verifyAccountIsSuspended)
 
 
 
-router.use("/product",retailerSubscriptionValidator(""), retailerProductRouter)
-router.use("/order", retailerSubscriptionValidator(""), retailerOrderRouter)
-router.use("/claim",retailerSubscriptionValidator(""), retailerCliamRouter)
-router.use("/cart",retailerSubscriptionValidator(""), retailerCartRouter)
-router.use("/instant-court",retailerSubscriptionValidator("") ,retailerInstantCourtRouter)
+router.use("/product", retailerProductRouter)
+router.use("/order", retailerOrderRouter)
+router.use("/claim", retailerSubscriptionValidator(""), retailerCliamRouter)
+router.use("/cart", retailerSubscriptionValidator(""), retailerCartRouter)
+router.use("/instant-court", retailerSubscriptionValidator(""), retailerInstantCourtRouter)
 router.use("/subscription", retailerSubscriptionRouter)
+router.use("/brand-priority", brandPriorityRouter);
+
 
 
 

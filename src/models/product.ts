@@ -84,7 +84,7 @@ const productSchema = new Schema<IProductType>({
 
         type: Schema.Types.ObjectId,
         required: true,
-        
+
     },
 },
     {
@@ -109,6 +109,22 @@ const ProductStocksSchema = new Schema({
 
     },
 
+    availableWarehouses: [
+        {
+            warehouseId: {
+
+                type: Schema.Types.ObjectId,
+                ref: "Warehouse",
+               
+            },
+            stock: {
+
+                type: Number,
+               
+            }
+        }
+    ],
+
     stock: {
         type: String,
         default: 1,
@@ -129,7 +145,7 @@ const ProductStocksSchema = new Schema({
 
     soldCount: {
         type: Number,
-        default:0
+        default: 0
     },
 
     warranty_type: {
