@@ -16,6 +16,8 @@ const brandPrioritySchema = new Schema({
         required: true
     },
 
+    
+
     brands: [
         {
             brandId: {
