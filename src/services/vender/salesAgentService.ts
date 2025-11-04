@@ -1,6 +1,6 @@
 
 import { User } from "../../models/user"
-import { USER_ROLES } from "../../utils/constants"
+import { USER_ROLES, VERIFY_STATUS } from "../../utils/constants"
 import { UserReqType } from "../../types/userTypes"
 
 
@@ -51,7 +51,8 @@ export const vendorSalesAgentService = {
 
                     ...data,
                     salesAgentOwner: vendorId,
-                    role: USER_ROLES.SALES_EXECUTIVE
+                    role: USER_ROLES.SALES_EXECUTIVE,
+                    isVerified:VERIFY_STATUS.APPROVED
                 })
 
                 const result = await final.save()

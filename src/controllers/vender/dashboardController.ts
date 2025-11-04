@@ -34,7 +34,7 @@ export const dashboardController = {
         try {
 
             const userId = req.user._id; // Assuming user ID is stored in req.user
-            const { filter } = req.query
+            const { filter='month' } = req.query
 
             const result = await dashboardService.getOrderDataForGraphical(userId, String(filter))
 

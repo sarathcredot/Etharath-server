@@ -13,8 +13,9 @@ export const customerSupportController = {
     getAllSupportRequest: async (req: Request, res: Response) => {
 
         try {
-
-            const result = await customerSupportService.getAllSupportRequest()
+            const {role} = req.query
+            console.log({role})
+            const result = await customerSupportService.getAllSupportRequest(role)
             handleResponse.handleSuccess(res, result, "Find all support requests successfully", 200);
 
 

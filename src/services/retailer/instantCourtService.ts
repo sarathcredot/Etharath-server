@@ -8,7 +8,7 @@ import { ObjectId } from "mongoose"
 export const instantCourtService = {
 
 
-    addCount: (data: IInstantCountType) => {
+    addCount: (userId:string,data: IInstantCountType) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -31,14 +31,14 @@ export const instantCourtService = {
 
 
                 const final = new InstantCounrt({
-                    createdBy: data.createdBy,
+                    createdBy: userId,
                     userName: data.userName,
                     phoneNumber: data.phoneNumber,
                     email: data.email,
                     place: data.place,
                     totalAmount: totalAmount,
                     products: products,
-                    fileUrl: data.fileUrl
+                    fileUrl: data?.fileUrl
                 })
 
                 const result = await final.save()
@@ -59,7 +59,7 @@ export const instantCourtService = {
 
             try {
 
-                const result = await InstantCounrt.find({ createdBy: createdBy })
+                const result = await InstantCounrt.find({ createdBy: createdBy }).sort({createdAt:-1})
 
                 resolve(result);
 

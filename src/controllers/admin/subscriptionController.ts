@@ -94,6 +94,7 @@ export const adminSubscriptionController = {
         try {
 
             const { planId } = req.params
+            console.log({planId},req.body)
             const result = await adminSubscriptionService.UpdatePlanDetailsById(planId, req.body)
 
             handleResponse.handleSuccess(res, result, "Subscription plan updated successfully", 200);

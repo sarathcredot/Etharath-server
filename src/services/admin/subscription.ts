@@ -119,7 +119,7 @@ export const adminSubscriptionService = {
 
             try {
 
-                const result = await SubscriptionPlan.find({ role: role, isSuspend: false })
+                const result = await SubscriptionPlan.find({ role: role })
 
                 resolve(result)
 
@@ -146,18 +146,19 @@ export const adminSubscriptionService = {
                     throw new Error("No plans Found")
                 }
 
-                const existsplan: any = await SubscriptionPlan.find({ plan: data.plan })
+                // const existsplan: any = await SubscriptionPlan.find({ plan: data.plan })
 
-                if (existsplan && existsplan._id.toString() !== planDetail._id.toString()) {
+                // if (existsplan && existsplan._id.toString() !== planDetail._id.toString()) {
 
-                    throw new Error("This plan already exists");
-                }
+                //     throw new Error("This plan already exists");
+                // }
 
                 // update plan 
 
                 planDetail.set({ ...data })
 
                 await planDetail.save()
+                resolve(planDetail)
 
             } catch (error: any) {
 

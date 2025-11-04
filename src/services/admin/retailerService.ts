@@ -47,6 +47,18 @@ export const adminRetailerServices = {
                         {
                             $unwind: "$userDetails"
                         },
+                        {
+                            $lookup: {
+                                from: "users",
+                                localField: "vendorId",
+                                foreignField: "_id",
+                                as: "vendorDetails"
+
+                            }
+                        },
+                        {
+                            $unwind: "$vendorDetails"
+                        },
 
                         {
                             $lookup: {
