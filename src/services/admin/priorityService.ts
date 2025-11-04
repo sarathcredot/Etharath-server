@@ -93,7 +93,9 @@ export const priorityService = {
                             _id: 0,
                             brandId: '$brands.brandId',
                             isAuthorized: '$brands.isAuthorized',
-                            brandDetails: 1
+                            brandDetails: 1,
+                            averageMonthlyVolume:1,
+                            pymentMethod:1
                         }
                     }
                 ]);
