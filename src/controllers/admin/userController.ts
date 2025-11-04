@@ -6,6 +6,7 @@ import { adminUserService } from "../../services/admin/userService";
 import { adminVendorServices } from "../../services/admin/vendorService"
 import { adminRetailerServices } from "../../services/admin/retailerService"
 import { adminSalesAgentService } from "../../services/admin/salesAgentService"
+import { brandPriorityService } from "../../services/admin/brandpriorityService.ts"
 
 
 
@@ -255,6 +256,63 @@ export const adminUserController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+
+
+    // add user account priority brands
+
+    addPriorityBrands: async (req: any, res: Response) => {
+
+        try {
+
+
+            const { id } = req.params;
+
+            const result = await brandPriorityService.addPriorityBrands(id, req.body);
+
+            handleResponse.handleSuccess(res, result, "Priority brands added successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
+
+    getPriorityBrands: async (req: any, res: Response) => {
+
+        try {
+
+            const { id } = req.params;
+
+            const result = await brandPriorityService.getPriorityBrands(id);
+
+            handleResponse.handleSuccess(res, result, "Priority brands retrieved successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
+
+    removeBrandPriority: async (req: any, res: Response) => {
+
+        try {
+
+            const { id, brandId } = req.params;
+
+            const result = await brandPriorityService.removeBrandPriority(id, brandId);
+
+            handleResponse.handleSuccess(res, result, "Priority brand removed successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    }
+
+
+
 
 
 }

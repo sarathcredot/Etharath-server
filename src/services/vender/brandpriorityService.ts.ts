@@ -27,13 +27,18 @@ export const brandPriorityService = {
                 for (const brand of brands) {
                     // check if brand already exists
                     const exists = brandPriority!.brands.some(b => b.brandId.toString() === brand.brandId);
+                    const brandData = await Brand.findById(brand.brandId);
+
                     if (!exists) {
-                    
+
+                        if (!brandData || !brandData.isActive) {
+                            throw new Error(`Brand ${brandData?.name} is not active or does not exist.`);
+                        }
+
                         brandPriority!.brands.push(brand);
-                   
+
                     } else {
 
-                        const brandData = await Brand.findById(brand.brandId);
 
                         throw new Error(`Brand ${brandData?.name} already exists in priority list.`);
                     }
