@@ -8,15 +8,13 @@ import { Schema, ObjectId, model } from "mongoose"
 
 
 
-const brandPrioritySchema = new Schema({
+const prioritySchema = new Schema({
 
     userId: {
         type: Schema.Types.ObjectId,
         ref: 'User',
         required: true
     },
-
-    
 
     brands: [
         {
@@ -30,7 +28,18 @@ const brandPrioritySchema = new Schema({
                 default: false
             }
         }
-    ]
+    ],
+
+    averageMonthlyVolume: {
+
+        type: Number,
+
+    },
+    pymentMethod: {
+        type: String
+    }
+
+
 });
 
-export const BrandPriority = model("BrandPriority", brandPrioritySchema)
+export const Priority = model("Priority", prioritySchema)

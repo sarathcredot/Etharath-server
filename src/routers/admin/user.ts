@@ -13,9 +13,9 @@ import { validation, validationForGet } from "../../utils/validation"
 
 router.get("/", validationForGet(getAllUsersSchema), adminUserController.getAllUsers)
 
-router.get("/:id/priority-brands", adminUserController.getPriorityBrands)
-router.post("/:id/priority-brands", adminUserController.addPriorityBrands)
-router.put("/:id/priority-brands/:brandId", adminUserController.removeBrandPriority)
+router.get("/:id/priority", adminUserController.addPriority)
+router.post("/:id/priority", adminUserController.addPriority)
+router.put("/:id/priority-brand/:brandId", adminUserController.removeBrandPriority)
 
 router.get("/:id", adminUserController.getUserById)
 router.put("/:id", validation(adminUpdateUserSchema), adminUserController.updateUserById)

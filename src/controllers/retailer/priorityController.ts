@@ -1,19 +1,19 @@
 
-import { brandPriorityService } from "../../services/retailer/brandpriorityService.ts"
+import { priorityService } from "../../services/vender/priorityService"
 import { handleResponse } from "../../utils/responseHandler"
 import { Request, Response } from 'express';
 
 
-export const brandPriorityController = {
+export const priorityController = {
 
-    addPriorityBrands: async (req: any, res: Response) => {
+    addPriority: async (req: any, res: Response) => {
 
         try {
 
             const userId = req.user._id;
            
 
-            const result = await brandPriorityService.addPriorityBrands(userId, req.body);
+            const result = await priorityService.addPriority(userId, req.body);
 
             handleResponse.handleSuccess(res, result, "Priority brands added successfully", 200);
 
@@ -23,13 +23,13 @@ export const brandPriorityController = {
         }
     },
 
-    getPriorityBrands: async (req: any, res: Response) => {
+    getPriority: async (req: any, res: Response) => {
 
         try {
 
             const userId = req.user._id;
 
-            const result = await brandPriorityService.getPriorityBrands(userId);
+            const result = await priorityService.getPriority(userId);
 
             handleResponse.handleSuccess(res, result, "Priority brands retrieved successfully", 200);
 
@@ -46,7 +46,7 @@ export const brandPriorityController = {
             const userId = req.user._id;
             const { brandId } = req.params;
 
-            const result = await brandPriorityService.removeBrandPriority(userId, brandId);
+            const result = await priorityService.removeBrandPriority(userId, brandId);
 
             handleResponse.handleSuccess(res, result, "Priority brand removed successfully", 200);
 

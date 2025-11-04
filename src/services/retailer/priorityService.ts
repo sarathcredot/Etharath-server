@@ -1,38 +1,37 @@
 
-import { BrandPriority } from "../../models/brandPriority"
+import { Priority } from "../../models/priority"
 import mongoose from "mongoose";
 import { Brand } from "../../models/brand";
+import {IcreatePriorty} from "../../types/userTypes"
 
 
 
 
-export const brandPriorityService = {
+
+export const priorityService = {
 
 
-    addPriorityBrands: async (userId: any, brands: { brandId: string; isAuthorized: boolean }[]) => {
+    addPriority: async (userId: any, data: IcreatePriorty) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
                 // check if user already has a brand priority document
-                let brandPriority = await BrandPriority.findOne({ userId });
+                let brandPriority = await Priority.findOne({ userId });
 
                 if (!brandPriority) {
                     // create new document if not exists
-                    brandPriority = new BrandPriority({ userId, brands: [] });
+                    brandPriority = new Priority({ userId, brands: [] });
                 }
 
                 // add new brands to the existing list
-                for (const brand of brands) {
+                for (const brand of data?.brands) {
                     // check if brand already exists
                     const exists = brandPriority!.brands.some(b => b.brandId.toString() === brand.brandId);
-
                     const brandData = await Brand.findById(brand.brandId);
 
                     if (!exists) {
-
-                        // check is this brand active or not 
 
                         if (!brandData || !brandData.isActive) {
                             throw new Error(`Brand ${brandData?.name} is not active or does not exist.`);
@@ -42,9 +41,14 @@ export const brandPriorityService = {
 
                     } else {
 
+
                         throw new Error(`Brand ${brandData?.name} already exists in priority list.`);
                     }
                 }
+
+                brandPriority.averageMonthlyVolume = data?.averageMonthlyVolume
+                brandPriority.pymentMethod = data?.pymentMethod
+
 
                 await brandPriority.save();
 
@@ -57,13 +61,13 @@ export const brandPriorityService = {
         });
     },
 
-    getPriorityBrands: async (userId: any) => {
+    getPriority: async (userId: any) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const brandPriority = await BrandPriority.aggregate([
+                const brandPriority = await Priority.aggregate([
                     {
                         $match: { userId: new mongoose.Types.ObjectId(userId) }
                     },
@@ -109,7 +113,7 @@ export const brandPriorityService = {
 
             try {
 
-                const updatedBrandPriority = await BrandPriority.findOneAndUpdate(
+                const updatedBrandPriority = await Priority.findOneAndUpdate(
                     { userId },
                     { $pull: { brands: { brandId } } },
                     { new: true }
@@ -123,11 +127,6 @@ export const brandPriorityService = {
             }
         });
     },
-
-
-
-
-
 
 }
 

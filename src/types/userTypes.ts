@@ -103,3 +103,17 @@ export type VerifyType = {
 }
 
 
+export type IcreatePriorty = {
+
+    brands: [
+        {
+            brandId: string; isAuthorized: boolean
+        }
+    ],
+
+    averageMonthlyVolume: number,
+    pymentMethod: string
+
+}
+
+

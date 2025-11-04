@@ -6,7 +6,7 @@ import { adminUserService } from "../../services/admin/userService";
 import { adminVendorServices } from "../../services/admin/vendorService"
 import { adminRetailerServices } from "../../services/admin/retailerService"
 import { adminSalesAgentService } from "../../services/admin/salesAgentService"
-import { brandPriorityService } from "../../services/admin/brandpriorityService.ts"
+import { priorityService } from "../../services/admin/priorityService"
 
 
 
@@ -260,14 +260,14 @@ export const adminUserController = {
 
     // add user account priority brands
 
-    addPriorityBrands: async (req: any, res: Response) => {
+    addPriority: async (req: any, res: Response) => {
 
         try {
 
 
             const { id } = req.params;
 
-            const result = await brandPriorityService.addPriorityBrands(id, req.body);
+            const result = await priorityService.addPriority(id, req.body);
 
             handleResponse.handleSuccess(res, result, "Priority brands added successfully", 200);
 
@@ -278,13 +278,13 @@ export const adminUserController = {
     },
 
 
-    getPriorityBrands: async (req: any, res: Response) => {
+    getPriority: async (req: any, res: Response) => {
 
         try {
 
             const { id } = req.params;
 
-            const result = await brandPriorityService.getPriorityBrands(id);
+            const result = await priorityService.getPriority(id);
 
             handleResponse.handleSuccess(res, result, "Priority brands retrieved successfully", 200);
 
@@ -301,7 +301,7 @@ export const adminUserController = {
 
             const { id, brandId } = req.params;
 
-            const result = await brandPriorityService.removeBrandPriority(id, brandId);
+            const result = await priorityService.removeBrandPriority(id, brandId);
 
             handleResponse.handleSuccess(res, result, "Priority brand removed successfully", 200);
 
