@@ -95,7 +95,7 @@ const subscriptionSchema = new Schema({
 
     plan: {
         type: String,
-        enum: ['standard', 'executive', 'corporate'],
+        // enum: ['standard', 'executive', 'corporate'],
         required: true
     },
     role: {
@@ -124,7 +124,10 @@ const subscriptionSchema = new Schema({
             type: String
         }
     ],
-
+    description:{
+        type:String,
+        required:true,
+    },
     isSuspend: {
         type: Boolean,
         default: false

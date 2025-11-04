@@ -9,12 +9,11 @@ import { Request, Response } from 'express';
 export const instantCourtController = {
 
 
-    addCourt: async (req: Request, res: Response) => {
+    addCourt: async (req: any, res: Response) => {
 
         try {
 
-
-            const result = await instantCourtService.addCount(req.body)
+            const result = await instantCourtService.addCount(req.user._id,req.body)
 
             handleResponse.handleSuccess(res, result, "Instant court created successfully", 200);
 

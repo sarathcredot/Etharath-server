@@ -226,7 +226,7 @@ export const dashboardService = {
 
                 resolve({
 
-                    coustomerData: {
+                    customerData: {
                         totalCustomers,
                         percentageChange: Number(usersPercentageChange.toFixed(2)),
                     },
@@ -279,7 +279,7 @@ export const dashboardService = {
                         break;
 
                     case "year":
-                        startDate = new Date(now.getFullYear() - 4, 0, 1);
+                        startDate = new Date(2025, 0, 1);
                         groupId = { year: { $year: "$createdAt" } };
                         break;
 
@@ -320,6 +320,8 @@ export const dashboardService = {
                             let index = (item._id.dayOfWeek + 5) % 7;
                             // Re-map so 0=Monday, 6=Sunday
                             formattedResult[index] = item.count;
+
+                            console.log('item = ',item,{index})
                         });
                         break;
 
@@ -331,7 +333,7 @@ export const dashboardService = {
                         break;
 
                     case "year":
-                        formattedResult = Array(5).fill(0);
+                        formattedResult = Array(now.getFullYear()-2025).fill(0);
                         result.forEach(item => {
                             formattedResult[item._id.year - startDate.getFullYear()] = item.count;
                         });
@@ -359,7 +361,7 @@ export const dashboardService = {
                             $match: {
 
                                 vendorId: new mongoose.Types.ObjectId(vendorId),
-                                status: "delivered"
+                                // status: "delivered"
 
                             }
                         },
@@ -367,7 +369,7 @@ export const dashboardService = {
                             $group: {
 
                                 _id: "$stockIdByVendor",
-                                totalSlod: { $sum: "$quantity" },
+                                totalSold: { $sum: "$quantity" },
                                 totalRevenue: { $sum: "$totalPrice" }
                             }
                         },
@@ -375,9 +377,9 @@ export const dashboardService = {
                         {
                             $lookup: {
 
-                                from: "productStocksVendors",
+                                from: "productstocksvenders",
                                 foreignField: "_id",
-                                localField: "stockIdByVendor",
+                                localField: "_id",
                                 as: "stockDetails"
                             }
                         },
@@ -404,7 +406,7 @@ export const dashboardService = {
                             $project: {
 
                                 _id: 1,
-                                totalSlod: 1,
+                                totalSold: 1,
                                 totalRevenue: 1,
                                 "stockDetails": 1,
                                 "productDetails": 1
@@ -412,7 +414,7 @@ export const dashboardService = {
 
                             }
                         },
-                        { $sort: { totalSlod: -1 } }
+                        { $sort: { totalSold: -1 } }
                     ])
                 ])
 

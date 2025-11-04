@@ -74,6 +74,7 @@ export interface ISubscriptionPlanType {
     duration: DurationType,
     features: string[],
     isSuspend: Boolean
+    description: string,
 
 
 

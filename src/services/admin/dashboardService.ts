@@ -316,7 +316,7 @@ export const adminDashboardServices = {
 
                 // find top vendors
 
-                if (filter === USER_ROLES.RETAILER) {
+                if (filter === USER_ROLES.VENDER) {
 
                     // Step 1: Aggregate order count per vendor
                     const orderCounts = await Order.aggregate([
@@ -350,9 +350,11 @@ export const adminDashboardServices = {
                         };
                     });
 
+                    console.log("stockCounts = ", stockCounts)
 
                     stockCounts.forEach(item => {
-                        const id = item._id.toString();
+                        console.log("item = ", item)
+                        const id = item?._id?.toString();
                         if (combinedCountsMap[id]) {
                             combinedCountsMap[id].stockCount = item.stockCount;
                         } else {
@@ -376,8 +378,8 @@ export const adminDashboardServices = {
                     // Step 5 (optional): Lookup vendor name from User collection
 
                     for (const vendor of combinedCounts) {
-                        const vendorData: any = await User.findById(vendor.vendorId).select('name');
-                        vendor.vendorName = vendorData?.name || "Unknown";
+                        const vendorData: any = await User.findById(vendor.vendorId).select('userName');
+                        vendor.vendorName = vendorData?.userName || "Unknown";
                     }
 
 
@@ -400,7 +402,9 @@ export const adminDashboardServices = {
                                 orderCount: { $sum: 1 }
                             }
                         },
-
+                        {
+                            $sort: { orderCount: -1 } // 🔥 Sort by orderCount descending
+                        },
                         {
                             $lookup: {
                                 from: "users",
@@ -415,12 +419,13 @@ export const adminDashboardServices = {
                         },
                         {
                             $project: {
-                                _id: 0,
-                                retailerId: "$retailerDetails._id",
-                                vendorName: "$retailerDetails.name",
-                                orderCount: 1
+                            _id: 0,
+                            retailerId: "$retailerDetails._id",
+                            retailer: "$retailerDetails.userName",
+                            orderCount: 1
                             }
-                        }
+                        },
+                        { $limit: 7 }
 
                     ])
 
@@ -442,6 +447,9 @@ export const adminDashboardServices = {
                                 orderCount: { $sum: 1 }
                             }
                         },
+                        {
+                            $sort: { orderCount: -1 } //  Sort by orderCount descending
+                        },
 
                         {
                             $lookup: {
@@ -459,10 +467,11 @@ export const adminDashboardServices = {
                             $project: {
                                 _id: 0,
                                 agentId: "$agentDetails._id",
-                                agentName: "$agentDetails.name",
+                                agentName: "$agentDetails.userName",
                                 orderCount: 1
                             }
-                        }
+                        },
+                        { $limit: 7 }
 
                     ])
 
@@ -474,6 +483,12 @@ export const adminDashboardServices = {
 
 
                     const result = await Order.aggregate([
+                        {
+                            $match: {
+                                // only get not canceled orders
+                                status: { $ne: "cancelled" }
+                            }
+                        },
 
                         {
                             $sort: {
@@ -481,9 +496,7 @@ export const adminDashboardServices = {
                                 createdAt: -1
                             }
                         },
-                        {
-                            $limit: 10
-                        },
+                        
                         {
                             $lookup: {
                                 from: "users",
@@ -494,7 +507,10 @@ export const adminDashboardServices = {
                         },
                         {
                             $unwind: "$retailerDetails"
-                        }
+                        },
+                        {
+                            $limit: 7
+                        },
                     ])
 
 
@@ -512,7 +528,7 @@ export const adminDashboardServices = {
             } catch (error: any) {
 
 
-                reject(error.message)
+                reject(error)
             }
         })
 

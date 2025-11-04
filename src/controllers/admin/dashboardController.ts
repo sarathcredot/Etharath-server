@@ -54,6 +54,7 @@ export const adminDashboardController = {
 
 
             const { filter = "vendor" } = req.query
+            console.log("filter", filter)
 
             const result = await adminDashboardServices.getTopDetails({
 

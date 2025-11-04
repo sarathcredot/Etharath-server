@@ -31,7 +31,7 @@ const instantCourtSchema = new Schema<IInstantCountType>({
     },
     products: [
         {
-            stockID: {
+            stockId: {
                 type: Schema.Types.ObjectId,
                 required: true,
                 ref: "Product"
@@ -62,7 +62,7 @@ const instantCourtSchema = new Schema<IInstantCountType>({
     fileUrl:{
         
         type:String,
-        required:true
+        // required:true
     }
 
     
