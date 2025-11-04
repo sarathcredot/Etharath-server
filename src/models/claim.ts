@@ -37,7 +37,7 @@ const claimSchema = new Schema<IclaimType>({
     userAttchedImgUrls: {
 
         type: [String],
-        required: true
+        
 
     },
     status: {
@@ -80,9 +80,18 @@ const claimSchema = new Schema<IclaimType>({
     },
     checkingRemarks: {
         type: String,
+    },
+    createdBy: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
 
     }
-});
+
+},
+    {
+        timestamps: true
+    }
+);
 
 
 

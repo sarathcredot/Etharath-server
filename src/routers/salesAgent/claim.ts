@@ -6,7 +6,9 @@ import { salesAgentClaimController } from "../../controllers/salesAgent/claimCon
 
 
 
-router.get("/", salesAgentClaimController.getAllAssignedMyClaims)
+router.get("/", salesAgentClaimController.getAllAssignedMyClaimsByLocation)
+router.get("/assigned", salesAgentClaimController.getAllAssignedMyClaims)
+router.post("/", salesAgentClaimController.createCliamRequest)
 router.get("/:claimId", salesAgentClaimController.getClaimDetailsByID)
 router.put("/:claimId/update-status", salesAgentClaimController.updateCliamStatus)
 

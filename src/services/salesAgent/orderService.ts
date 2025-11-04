@@ -5,46 +5,192 @@ import { Order } from "../../models/order"
 import { OrderType } from "../../types/order"
 import { User } from "../../models/user"
 import { GetallArrgu } from "../../types/product"
-import mongoose from "mongoose"
+import mongoose, { ObjectId } from "mongoose"
+import { Product, ProductStockVender } from "../../models/product"
+import { TemporaryUser } from "../../models/temporaryUser"
 
+
+
+
+export type IcreateOrder = {
+
+    product: [
+        {
+            productId: mongoose.Types.ObjectId,
+            warehouseId: mongoose.Types.ObjectId,
+            quantity: number
+        },
+    ],
+    userExist: boolean,
+    userId?: mongoose.Types.ObjectId,
+    userDetails: {
+        userName: string,
+        phoneNumber: string,
+        email?: string,
+        address: string
+    }
+}
 
 
 export const salesAgentOrderService = {
 
 
-    getAllOrdersByLocation: (userId: any) => {
+    getAllOrdersByLocation: (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const agentDetails: any = await User.findById(userId)
+                const query: any = {}
 
-                const orders = await Order.aggregate([
+                const salesAgentDetails = await User.findById(salesAgentId)
+
+
+                const skip = (page - 1) * limit;
+
+                if (search) {
+                    query.$or = [
+                        { orderId: { $regex: search, $options: 'i' } },
+                    ];
+                }
+
+                const pipeline: any[] = [
+
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+                    {
+                        $match: {
+                            "kycDetails.shop_location": salesAgentDetails?.location || null,
+                            assignedToSalesAgent: { $exists: false }
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    { $unwind: "$stockDetails" },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails",
+                        },
+                    },
+                    { $unwind: "$vendorDetails" },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails",
+                        },
+                    },
+                    { $unwind: "$productDetails" },
+
+                    // warehouse lookup
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    // loookup user details
+
                     {
                         $lookup: {
                             from: "users",
                             localField: "userId",
                             foreignField: "_id",
-                            as: "userDetails"
+                            as: "userDetails",
                         }
                     },
-                    { $unwind: "$userDetails" },
                     {
-                        $match: {
-                            "userDetails.location": agentDetails.location,
-                            $or: [
-                                { assignedToSalesAgent: { $exists: false } },
-                                { assignedToSalesAgent: null }
-                            ]
-                        },
-
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
                     },
 
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                        }
+                    }
+
+
+
+                ];
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [orders, countResult] = await Promise.all([
+                    Order.aggregate(dataPipeline),
+                    Order.aggregate(countPipeline),
                 ]);
 
+                const total = countResult?.[0]?.total || 0;
 
-                resolve(orders)
+                resolve({
+                    result: orders,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Orders fetched successfully",
+                });
 
 
             } catch (error: any) {
@@ -91,13 +237,13 @@ export const salesAgentOrderService = {
 
     },
 
-    getAllMyAssignedOrders: (userId: any, { search, status, page, limit }: GetallArrgu) => {
+    getAllMyAssignedOrders: (salesAgentId: any, { search, status, page, limit }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                let query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(userId) }
+                let query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId) }
 
                 if (search) {
                     query.$or = [
@@ -105,48 +251,130 @@ export const salesAgentOrderService = {
                     ];
                 }
 
-                if (status) {
-                    query.status = status
-                }
-
                 const skip = (page - 1) * limit;
 
-                const [orders, total] = await Promise.all([
-                    Order.aggregate([
-                        {
-                            $match: query
+                const pipeline: any[] = [
+
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
                         },
-                        {
-                            $lookup: {
-                                from: "products",
-                                localField: "productId",
-                                foreignField: "_id",
-                                as: "productDetails"
-                            }
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
                         },
-                        {
-                            $lookup: {
-                                from: "brand",
-                                localField: "productDetails.brand",
-                                foreignField: "_id",
-                                as: "brandDetails"
-                            }
+                    },
+                    { $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true } },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails",
                         },
-                        {
-                            $unwind: "$brandDetails"
+                    },
+                    { $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true } },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails",
                         },
-                        {
-                            $skip: skip
+                    },
+                    { $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true } },
+
+                    // warehouse lookup
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
                         },
-                        {
-                            $limit: limit
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
                         },
-                        {
-                            $sort: { createdAt: -1 }
+                    },
+
+                    // loookup user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
                         }
-                    ]),
-                    Order.countDocuments(query)
-                ])
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                        }
+                    }
+
+
+                ];
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [orders, countResult] = await Promise.all([
+                    Order.aggregate(dataPipeline),
+                    Order.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
 
                 resolve({
                     result: orders,
@@ -154,8 +382,11 @@ export const salesAgentOrderService = {
                     currentPage: page,
                     totalPages: Math.ceil(total / limit),
                     message: "Orders fetched successfully",
+                });
 
-                })
+
+
+
 
             } catch (error: any) {
 
@@ -168,50 +399,109 @@ export const salesAgentOrderService = {
 
         return new Promise(async (resolve, reject) => {
             try {
-                const order = await Order.aggregate([
+
+                const query = { _id: new mongoose.Types.ObjectId(orderId) };
+
+                const pipeline: any[] = [
+
+                    { $match: query },
 
                     {
-                        $match: { _id: orderId }
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
                     },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    { $unwind: "$stockDetails" },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails",
+                        },
+                    },
+                    { $unwind: "$vendorDetails" },
                     {
                         $lookup: {
                             from: "products",
-                            localField: "productId",
+                            localField: "stockDetails.productId",
                             foreignField: "_id",
-                            as: "productDetails"
-                        }
+                            as: "productDetails",
+                        },
                     },
-                    {
-                        $unwind: "$productDetails"
-                    },
+                    { $unwind: "$productDetails" },
+
+                    // warehouse lookup
+
                     {
                         $lookup: {
-                            from: "brand",
-                            localField: "productDetails.brand",
+                            from: "warehouses",
+                            localField: "waerehouseId",
                             foreignField: "_id",
-                            as: "brandDetails"
-                        }
+                            as: "warehouseDetails",
+                        },
                     },
                     {
-                        $unwind: "$brandDetails"
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
                     },
+
+                    // loookup user details
+
                     {
                         $lookup: {
                             from: "users",
                             localField: "userId",
                             foreignField: "_id",
-                            as: "userDetails"
+                            as: "userDetails",
                         }
                     },
                     {
-                        $unwind: "$userDetails"
-                    }
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
 
-                ])
-                if (!order) {
-                    throw new Error("Order not found");
-                }
-                resolve(order[0]);
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+
+                ];
+
+
+                const orderDetails = await Order.aggregate(pipeline);
+
+                resolve(orderDetails[0]);
+
             } catch (error: any) {
                 reject(error.message);
             }
@@ -249,8 +539,263 @@ export const salesAgentOrderService = {
 
             }
         });
-    }
+    },
 
+
+
+    // create order
+
+    createOrder: async (salesAgentId: any, data: IcreateOrder) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                if (data.userExist && !data.userId) {
+
+                    throw new Error("Select user for placing order")
+                }
+
+                // check  user exist or not
+
+                if (!data.userExist) {
+
+                    // create temporary user
+
+                    const tempUser = new TemporaryUser({
+                        userName: data.userDetails.userName,
+                        phoneNumber: data.userDetails.phoneNumber,
+                        email: data.userDetails.email,
+                        address: data.userDetails.address,
+                        createdBy: salesAgentId
+                    })
+
+                    const tempUserResult = await tempUser.save()
+
+                    data.userId = new mongoose.Types.ObjectId(tempUserResult._id)
+
+                }
+
+
+
+                for (let item of data.product) {
+
+                    const orderStokDetails: any = await ProductStockVender.findById({ _id: item?.productId })
+
+                    const productDetails = await Product.findById({ _id: orderStokDetails.productId })
+
+
+
+                    if (!orderStokDetails || !productDetails) {
+                        throw new Error("Stock details not found")
+                    }
+                    if (orderStokDetails.isSuspend
+                        || orderStokDetails.status !== "Available"
+                        || productDetails.isSuspend
+                        || productDetails.isVerified !== "approved"
+                    ) {
+                        throw new Error("you cannot place order for this stock")
+                    }
+
+
+                    const warehouse = orderStokDetails.availableWarehouses.find((wh: any) => wh.warehouseId.toString() === item.warehouseId.toString());
+
+
+                    if (warehouse.stock < item?.quantity || item?.quantity <= 0) {
+
+                        throw new Error(`only ${warehouse.stock} stocks are available`)
+                    }
+
+                    const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+
+
+                    const final = new Order({
+                        orderId: orderId,
+                        userId: data.userId,
+                        stockIdByVendor: orderStokDetails._id,
+                        vendorId: orderStokDetails.requestedBy,
+                        quantity: item.quantity,
+                        price: orderStokDetails.price,
+                        waerehouseId: item.warehouseId,
+                        totalPrice: item.quantity * orderStokDetails.price,
+                        status: "pending",
+                        paymentStatus: "unpaid",
+                        warranty_type: orderStokDetails.warranty_type,
+                        warrantyPeriod: orderStokDetails.warrantyPeriod,
+                        assignedToSalesAgent: salesAgentId,
+                        assignedDate: new Date(),
+                        createdBy: salesAgentId
+
+                    })
+
+                    await final.save()
+
+                }
+
+                resolve({})
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+        })
+    },
+
+    getAllCreatedOrders: async (salesAgentId: any, { limit, page }: GetallArrgu) => {
+
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+                const query = { createdBy: new mongoose.Types.ObjectId(salesAgentId) }
+
+
+                const skip = (page - 1) * limit;
+
+
+                const pipeline: any[] = [
+                    { $match: query },
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    { $unwind: "$stockDetails" },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails",
+                        },
+                    },
+                    { $unwind: "$vendorDetails" },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails",
+                        },
+                    },
+                    { $unwind: "$productDetails" },
+
+                    // warehouse lookup
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+
+                    // loookup user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                        }
+                    }
+
+
+
+                ];
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [orders, countResult] = await Promise.all([
+                    Order.aggregate(dataPipeline),
+                    Order.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: orders,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Orders fetched successfully",
+                });
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+
+        })
+
+    }
 
 
 }

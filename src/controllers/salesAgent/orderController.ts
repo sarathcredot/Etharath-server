@@ -13,14 +13,23 @@ export const salesAgentOrderController = {
         try {
 
             const userId = req.user._id;
+            const {
+                search,
+                page = 1,
+                limit = 10
+            } = req.query;
 
-            const orders = await salesAgentOrderService.getAllOrdersByLocation(userId)
+            const orders = await salesAgentOrderService.getAllOrdersByLocation(userId, {
+                search,
+                page: Number(page),
+                limit: Number(limit)
+            })
             handleResponse.handleSuccess(res, orders, "Orders fetched successfully", 200);
 
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, "", error.message, 500);
+            handleResponse.handleError(res, "", error, 500);
 
         }
 
@@ -31,7 +40,10 @@ export const salesAgentOrderController = {
         try {
 
             const userId = req.user._id;
-            const { search, status, page, limit } = req.query;
+            const { search,
+                status,
+                page,
+                limit } = req.query;
 
             const orders = await salesAgentOrderService.getAllMyAssignedOrders(userId, {
                 search,
@@ -89,6 +101,47 @@ export const salesAgentOrderController = {
     },
 
 
+    // create order
+
+    createOrder: async (req: any, res: Response) => {
+        try {
+            const userId = req.user._id;
+            const orderData = req.body;
+
+            const result = await salesAgentOrderService.createOrder(userId, orderData);
+
+            handleResponse.handleSuccess(res, result, "Order created successfully", 201);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+    getAllCreatedOrders: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+            const {
+                search,
+                page = 1,
+                limit = 10
+            } = req.query;
+
+            const orders = await salesAgentOrderService.getAllCreatedOrders(userId, {
+                search,
+                page: Number(page),
+                limit: Number(limit)
+            })
+            handleResponse.handleSuccess(res, orders, "Orders fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+        }
+    }
 
 
 

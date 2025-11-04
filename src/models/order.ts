@@ -91,6 +91,11 @@ const orderSchema = new Schema<IorderType>({
     },
     cancelledDate: {
         type: Date
+    },
+    createdBy: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+
     }
 
 

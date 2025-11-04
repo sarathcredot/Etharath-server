@@ -25,7 +25,8 @@ export type IorderType = {
     cancelledDate: Date,
     assignedToSalesAgent: ObjectId,
     warranty_type: string,
-    warrantyPeriod: number
+    warrantyPeriod: number,
+    createdBy: ObjectId
 }
 
 

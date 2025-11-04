@@ -9,6 +9,38 @@ import { salesAgentClaimService } from "../../services/salesAgent/claimService"
 
 export const salesAgentClaimController = {
 
+    getAllAssignedMyClaimsByLocation: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+
+
+            const {
+                search,
+                limit = 10,
+                page = 1 } = req.query;
+
+            const result = await salesAgentClaimService.getAllAssignedMyClaimsByLocation(userId, {
+
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Claims find successfully", 200);
+
+
+        } catch (error: any) {
+
+
+            handleResponse.handleError(res, "", error, 500);
+
+
+        }
+
+    },
+
 
     getAllAssignedMyClaims: async (req: any, res: Response) => {
 
@@ -34,7 +66,7 @@ export const salesAgentClaimController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, "", error.message, 500);
+            handleResponse.handleError(res, "", error, 500);
 
 
         }
@@ -88,7 +120,63 @@ export const salesAgentClaimController = {
             handleResponse.handleError(res, "", error.message, 500);
 
         }
-    }
+    },
+
+
+
+    // create claim
+
+    createCliamRequest: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+
+            const result = await salesAgentClaimService.createCliamRequest(userId, req.body)
+
+            handleResponse.handleSuccess(res, result, "Claims created successfully", 200);
+
+        } catch (error: any) {
+
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+
+    getAllCreatedClaims: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+
+
+            const {
+                search,
+                limit = 10,
+                page = 1 } = req.query;
+
+            const result = await salesAgentClaimService.getAllCreatedClaims(userId, {
+
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Claims find successfully", 200);
+
+
+        } catch (error: any) {
+
+
+            handleResponse.handleError(res, "", error, 500);
+
+
+        }
+
+    },
+
 
 
 }

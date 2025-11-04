@@ -23,7 +23,8 @@ export type IclaimType = {
     assignedToSalesAgent?: ObjectId,
     assignedDate?: Date,
     checkingRemarks: string,
-    verifiedData:Date
+    verifiedData: Date,
+    createdBy: ObjectId,
 }
 
 
