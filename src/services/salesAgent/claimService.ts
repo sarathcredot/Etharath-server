@@ -6,98 +6,89 @@ import { Order } from "../../models/order"
 import { ClaimStatus, OrderStatus } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
+import { TemporaryUser } from "../../models/temporaryUser";
+import { ProductStockVender } from "../../models/product"
+import { TemporaryOrder } from "../../models/temporaryorder"
+import { promise } from "zod";
+import { User } from "../../models/user";
 
+
+export type Icreateclaim = {
+
+    userExist: boolean,
+    userId?: mongoose.Types.ObjectId,
+    userDetails: {
+        userName: string,
+        phoneNumber: string,
+        email?: string,
+        address: string
+    }
+
+    orderExist: boolean,
+    claimProductQuantity: number,
+    orderId?: mongoose.Types.ObjectId,
+    orderDetails: {
+
+        stockId: mongoose.Types.ObjectId,
+        quantity: number,
+        orderDate: string,
+        deliveryDate: string,
+        note: string
+
+    }
+}
 
 
 
 export const salesAgentClaimService = {
 
 
-    getAllAssignedMyClaims: async (userId: any, data: GetallArrgu) => {
+    getAllAssignedMyClaimsByLocation: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
 
 
         return new Promise(async (resolve, reject) => {
+
             try {
 
-                const query: any = {
-                    salesAgentId: new mongoose.Types.ObjectId(userId)
-                };
 
-                if (data.status) {
-                    query.status = data.status;
+                const query: any = {}
+
+                const salesAgentDetails = await User.findById(salesAgentId)
+
+
+                const skip = (page - 1) * limit;
+
+                if (search) {
+                    query.claimId = { $regex: search, $options: "i" };
                 }
 
-                if (data.search) {
-                    query.claimId = { $regex: data.search, $options: "i" };
-                }
 
-                const skip = (data.page - 1) * data.limit;
-                const [claims, total] = await Promise.all([
+                const pipeline: any = [
 
-                    Claim.aggregate([
-
-                        {
-                            $match: query
-                        },
-                        {
-                            $lookup: {
-                                from: "orders",
-                                localField: "orderId",
-                                foreignField: "_id",
-                                as: "orderDetails"
-                            }
-                        },
-                        {
-                            $unwind: "$orderDetails"
-                        },
-                        {
-                            $project: {
-                                _id: 1,
-                                orderId: 1,
-                                status: 1,
-                                reason: 1,
-                                createdAt: 1,
-                                orderDetails: {
-                                    _id: "$orderDetails._id",
-                                    orderId: "$orderDetails.orderId",
-                                    vendorId: "$orderDetails.vendorId",
-                                    userId: "$orderDetails.userId",
-                                    productName: "$orderDetails.productName",
-                                    quantity: "$orderDetails.quantity"
-                                }
-                            }
-                        },
-                        { $skip: skip },
-                        { $limit: data.limit }
-                    ]),
-                    Claim.countDocuments(query)
-                ]);
-
-                resolve({
-                    result: claims,
-                    total,
-                    currentPage: data.page,
-                    totalPages: Math.ceil(total / data.limit),
-                    message: "Claims fetched successfully",
-                });
-
-            } catch (error) {
-
-                reject(error);
-            }
-        });
-    },
-
-    getClaimDetailsByID: async (claimId: any) => {
-
-        return new Promise(async (resolve, reject) => {
-            try {
-
-                const claimDetails = await Claim.aggregate([
+                    { $match: query },
 
                     {
-                        $match: { _id: new mongoose.Types.ObjectId(claimId) }
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
                     },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+                    {
+                        $match: {
+                            "kycDetails.shop_location": salesAgentDetails?.location || null,
+                            assignedToSalesAgent: { $exists: false }
+                        }
+                    },
+
+
+                    // order details
+
                     {
                         $lookup: {
                             from: "orders",
@@ -106,27 +97,497 @@ export const salesAgentClaimService = {
                             as: "orderDetails"
                         }
                     },
+
                     {
-                        $unwind: "$orderDetails"
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
                     },
+
                     {
-                        $project: {
-                            _id: 1,
-                            orderId: 1,
-                            status: 1,
-                            reason: 1,
-                            createdAt: 1,
+                        $addFields: {
                             orderDetails: {
-                                _id: "$orderDetails._id",
-                                orderNumber: "$orderDetails.orderNumber",
-                                totalAmount: "$orderDetails.totalAmount",
-                                status: "$orderDetails.status"
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
                             }
                         }
-                    }
-                ]);
+                    },
 
-                resolve(claimDetails[0]);
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+
+
+
+
+
+
+
+                ]
+
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [claims, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline),
+                    Claim.aggregate(countPipeline)
+
+                ])
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: claims,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Claims fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+
+        });
+    },
+
+
+
+    getAllAssignedMyClaims: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
+
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+                const query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId) }
+
+                const skip = (page - 1) * limit;
+
+                if (search) {
+                    query.claimId = { $regex: search, $options: "i" };
+                }
+
+                const pipeline: any = [
+
+                    { $match: query },
+
+                    // order details
+
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+
+
+
+
+
+
+
+                ]
+
+
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [claims, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline),
+                    Claim.aggregate(countPipeline)
+
+                ])
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: claims,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Claims fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+
+        });
+    },
+
+    getClaimDetailsByID: async (claimId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                const pipeline: any = [
+
+                    { $match: { _id: new mongoose.Types.ObjectId(claimId) } },
+
+                    // order details
+
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+                ]
+
+                const result = await Claim.aggregate(pipeline)
+
+                if (result.length === 0) {
+
+                    throw new Error("Claim not found")
+                }
+
+                resolve(result[0])
+
 
             } catch (error) {
 
@@ -202,10 +663,418 @@ export const salesAgentClaimService = {
                 reject(error.message);
             }
         });
+    },
+
+
+    // create claim
+
+    createCliamRequest: async (salesAgentId: any, data: Icreateclaim) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                if (data.userExist && !data.userId) {
+
+                    throw new Error("Select user for claim request")
+                }
+
+                // check  user exist or not
+
+                if (!data.userExist) {
+
+                    // create temporary user
+
+                    const tempUser = new TemporaryUser({
+                        userName: data.userDetails.userName,
+                        phoneNumber: data.userDetails.phoneNumber,
+                        email: data.userDetails.email,
+                        address: data.userDetails.address,
+                        createdBy: salesAgentId
+                    })
+
+                    const tempUserResult = await tempUser.save()
+
+                    data.userId = new mongoose.Types.ObjectId(tempUserResult._id)
+
+                }
+
+
+                // check order details 
+
+                if (data.orderExist && !data.orderId) {
+
+                    throw new Error("Select a order for claim request")
+                }
+
+                if (data.orderExist) {
+
+                    // check order details
+
+                    const orderDetails = await Order.findById(data.orderId)
+
+                    if (!orderDetails) {
+
+                        throw new Error("Selected order not found")
+                    }
+
+                    // check order delivery status
+
+                    if (orderDetails.status !== OrderStatus.DELIVERED) {
+
+                        throw new Error("Only delivered orders are eligible for claim")
+                    }
+
+                    // check this claim is already requested for this order
+
+                    const existingClaim = await Claim.findOne({ orderId: data.orderId, status: ClaimStatus.PENDING })
+
+                    if (existingClaim) {
+                        throw new Error("Claim already requested for this order")
+                    }
+
+                    // check this claim product quantity is less than or equal to order product quantity
+
+                    if (data.claimProductQuantity > orderDetails.quantity) {
+
+                        throw new Error("Claim product quantity is greater than your order product quantity")
+                    }
+
+
+                    // check claim perioud
+
+                    const currentDate = new Date();
+                    const deliveryDate = new Date(orderDetails.deliveryDate);
+                    const warrantyPeriod = orderDetails.warrantyPeriod;
+                    let warrantyExpiryDate: Date;
+
+
+                    if (orderDetails.warranty_type === "year") {
+                        // Convert years to months
+                        const totalMonths = warrantyPeriod * 12;
+                        warrantyExpiryDate = new Date(
+                            deliveryDate.getFullYear(),
+                            deliveryDate.getMonth() + totalMonths,
+                            deliveryDate.getDate()
+                        );
+                    } else {
+                        // months (fractional)
+                        warrantyExpiryDate = new Date(
+                            deliveryDate.getFullYear(),
+                            deliveryDate.getMonth() + warrantyPeriod,
+                            deliveryDate.getDate()
+                        );
+                    }
+
+
+                    const isWarrantyValid = currentDate <= warrantyExpiryDate;
+
+                    if (!isWarrantyValid) {
+
+                        throw new Error(`Warranty period has expired on ${warrantyExpiryDate}. You cannot request a claim for this order.`)
+                    }
+
+                    // create claim
+                    const claim = new Claim({
+
+                        orderId: data.orderId,
+                        assignedToSalesAgent: salesAgentId,
+                        assignedDate: new Date(),
+                        claimProductQuantity: data.claimProductQuantity,
+                        vendorId: orderDetails.vendorId,
+                        userId: data.userId,
+                        claimId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`,
+                        createdBy: salesAgentId,
+
+                    });
+                    const result = await claim.save();
+                    resolve(result);
+
+                } else {
+
+                    // check selected stock details 
+
+                    const stockDetails = await ProductStockVender.findById(data?.orderDetails?.stockId)
+
+                    if (!stockDetails) {
+
+                        throw new Error("Selected stock not found")
+                    }
+
+                    //  check stock's order quantity
+
+                    if (data.orderDetails.quantity === 0) {
+
+                        throw new Error("Enter valid order quantity")
+                    }
+
+                    // check warranty period
+
+                    const currentDate = new Date();
+                    const deliveryDate = new Date(data?.orderDetails?.deliveryDate);
+                    const warrantyPeriod = stockDetails.warrantyPeriod;
+                    let warrantyExpiryDate: Date;
+
+
+                    if (stockDetails.warranty_type === "year") {
+                        // Convert years to months
+                        const totalMonths = warrantyPeriod * 12;
+                        warrantyExpiryDate = new Date(
+                            deliveryDate.getFullYear(),
+                            deliveryDate.getMonth() + totalMonths,
+                            deliveryDate.getDate()
+                        );
+                    } else {
+                        // months (fractional)
+                        warrantyExpiryDate = new Date(
+                            deliveryDate.getFullYear(),
+                            deliveryDate.getMonth() + warrantyPeriod,
+                            deliveryDate.getDate()
+                        );
+                    }
+
+
+                    const isWarrantyValid = currentDate <= warrantyExpiryDate;
+
+                    if (!isWarrantyValid) {
+
+                        throw new Error(`Warranty period has expired on ${warrantyExpiryDate}. You cannot request a claim for this order.`)
+                    }
+
+
+                    // create temporary order
+
+
+                    const tempOrder = new TemporaryOrder({
+                        userId: data.userId,
+                        stockId: data?.orderDetails?.stockId,
+                        vendorId: stockDetails.requestedBy,
+                        quantity: data?.orderDetails?.quantity,
+                        orderDate: data?.orderDetails?.orderDate,
+                        deliveryDate: data?.orderDetails?.deliveryDate,
+                        note: data?.orderDetails?.note,
+                        createdBy: salesAgentId
+                    })
+
+                    const tempOrderResult = await tempOrder.save()
+
+                    data.orderId = new mongoose.Types.ObjectId(tempOrderResult._id)
+
+
+
+                    // create claim
+                    const claim = new Claim({
+
+                        orderId: data.orderId,
+                        assignedToSalesAgent: salesAgentId,
+                        assignedDate: new Date(),
+                        claimProductQuantity: data?.orderDetails?.quantity,
+                        vendorId: stockDetails.requestedBy,
+                        userId: data.userId,
+                        claimId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`,
+                        createdBy: salesAgentId,
+
+                    });
+                    const result = await claim.save();
+
+                    resolve(result);
+
+                }
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+    },
+
+
+    getAllCreatedClaims: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+                const query: any = { createdBy: new mongoose.Types.ObjectId(salesAgentId) }
+
+                const skip = (page - 1) * limit;
+
+                const pipeline: any = [
+
+                    { $match: query },
+
+                    // order details
+
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+
+
+
+
+
+
+
+                ]
+
+                if (search) {
+                    query.claimId = { $regex: search, $options: "i" };
+                }
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [claims, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline),
+                    Claim.aggregate(countPipeline)
+
+                ])
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: claims,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Claims fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
     }
-
-
-
 
 
 
