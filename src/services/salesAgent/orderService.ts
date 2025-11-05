@@ -8,6 +8,7 @@ import { GetallArrgu } from "../../types/product"
 import mongoose, { ObjectId } from "mongoose"
 import { Product, ProductStockVender } from "../../models/product"
 import { TemporaryUser } from "../../models/temporaryUser"
+import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
 
 
 
@@ -202,7 +203,7 @@ export const salesAgentOrderService = {
 
     },
 
-    orderSelfAssigned: (userId: any, orderId: any) => {
+    orderSelfAssigned: (salesAgentId: any, orderId: any) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -222,9 +223,39 @@ export const salesAgentOrderService = {
                     throw new Error("This order already assigned to a agent")
                 }
 
-                orderDetails.assignedToSalesAgent = userId
+                orderDetails.assignedToSalesAgent = salesAgentId
+                orderDetails.assignedDate = new Date()
 
                 const result = await orderDetails.save()
+
+                // this order by user add to sales agent preference
+
+                let agentUsersRecord = await AgentAssignedUsers.findOne({ salesAgentId: salesAgentId });
+
+                if (!agentUsersRecord) {
+                    // Create new record if not exists
+                    agentUsersRecord = new AgentAssignedUsers({
+                        salesAgentId: salesAgentId,
+                        assignedUsers: [{
+                            userId: orderDetails?.userId
+                        }]
+                    });
+                    await agentUsersRecord.save();
+
+                } else {
+
+                    //  Check if this user is already assigned
+                    const alreadyAssigned = agentUsersRecord.assignedUsers.some(
+                        (assigned: any) => assigned.userId.toString() === orderDetails?.userId.toString()
+                    );
+
+                    //  Add user if not already assigned
+                    if (!alreadyAssigned) {
+                        agentUsersRecord.assignedUsers.push({ userId: orderDetails?.userId });
+                        await agentUsersRecord.save();
+                    }
+
+                }
 
                 resolve(result)
 
@@ -233,6 +264,50 @@ export const salesAgentOrderService = {
 
                 reject(error.message)
             }
+        })
+
+    },
+
+    orderSelfDrop: async (salesAgentId: any, orderId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+
+            try {
+
+                const result = await Order.findOneAndUpdate({ _id: orderId , assignedToSalesAgent: salesAgentId },
+                    {
+                        $set: {
+                            assignedToSalesAgent: null,
+                            assignedDate: null
+                        }
+                    },
+                    {
+                        new: true
+                    }
+                )
+
+                if (!result) {
+
+                    throw new Error("Server Error")
+                }
+
+                // remove this order by user sales agent preference
+
+                await AgentAssignedUsers.updateOne({ salesAgentId },
+                    {
+                        $pull: { assignedUsers: { userId: result?.userId } }
+                    }
+                )
+
+                resolve({})
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+
         })
 
     },
@@ -510,13 +585,15 @@ export const salesAgentOrderService = {
 
     },
 
-    updateOrderStatus: (orderId: any, status: string) => {
+    updateOrderDetails: (orderId: any, data: { status: string, price: string, paymentMethod: string }) => {
         return new Promise(async (resolve, reject) => {
             try {
 
 
                 const updateFields: any = {
-                    status: status
+                    status: data.status,
+                    totalPrice: data.price,
+                    paymentMethod: data.paymentMethod
                 };
 
 
@@ -540,6 +617,7 @@ export const salesAgentOrderService = {
             }
         });
     },
+
 
 
 

@@ -11,8 +11,11 @@ router.post("/", salesAgentOrderController.createOrder)
 router.get("/assigned", salesAgentOrderController.getAllMyAssignedOrders)
 router.get("/created-orders", salesAgentOrderController.getAllCreatedOrders)
 router.get("/:orderId", salesAgentOrderController.getOrderById)
-router.patch("/:orderId/update-status", salesAgentOrderController.updateOrderStatus)
+router.patch("/:orderId/update", salesAgentOrderController.updateOrderDetails)
 router.patch("/:orderId/self-assign", salesAgentOrderController.orderSelfAssigned)
+router.patch("/:orderId/self-drop", salesAgentOrderController.orderSelfDrop)
+
+
 
 
 

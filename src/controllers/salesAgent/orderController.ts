@@ -77,6 +77,23 @@ export const salesAgentOrderController = {
         }
     },
 
+    orderSelfDrop: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+            const { orderId } = req.params
+
+            const result = await salesAgentOrderService.orderSelfDrop(userId, orderId)
+            handleResponse.handleSuccess(res, result, "Order droped successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+
+    },
 
     getOrderById: async (req: Request, res: Response) => {
         try {
@@ -88,13 +105,12 @@ export const salesAgentOrderController = {
         }
     },
 
-    updateOrderStatus: async (req: Request, res: Response) => {
+    updateOrderDetails: async (req: Request, res: Response) => {
         try {
             const { orderId } = req.params;
-            const { status, assignedTo } = req.body;
 
-            const result = await salesAgentOrderService.updateOrderStatus(orderId, status);
-            handleResponse.handleSuccess(res, result, "Order status updated successfully", 200);
+            const result = await salesAgentOrderService.updateOrderDetails(orderId, req.body);
+            handleResponse.handleSuccess(res, result, "Order details updated successfully", 200);
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
         }

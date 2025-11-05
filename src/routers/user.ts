@@ -12,6 +12,7 @@ router.use(auth)
 
 
 router.get("/", userController.getProfile)
+
 router.put("/", validation(UpdateUserSchema), userController.updateProfile)
 
 router.post("/support", userController.sendSupportRequest)

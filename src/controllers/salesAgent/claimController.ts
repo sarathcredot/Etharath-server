@@ -9,7 +9,7 @@ import { salesAgentClaimService } from "../../services/salesAgent/claimService"
 
 export const salesAgentClaimController = {
 
-    getAllAssignedMyClaimsByLocation: async (req: any, res: Response) => {
+    getAllClaimsByLocation: async (req: any, res: Response) => {
 
         try {
 
@@ -21,7 +21,7 @@ export const salesAgentClaimController = {
                 limit = 10,
                 page = 1 } = req.query;
 
-            const result = await salesAgentClaimService.getAllAssignedMyClaimsByLocation(userId, {
+            const result = await salesAgentClaimService.getAllClaimsByLocation(userId, {
 
                 search,
                 limit: Number(limit),
@@ -122,6 +122,43 @@ export const salesAgentClaimController = {
         }
     },
 
+    claimSelfAssigned: async (req: any, res: Response) => {
+
+        try {
+
+            const { claimId } = req.params;
+            const userId = req.user._id;
+
+            const result = await salesAgentClaimService.claimSelfAssigned(userId, claimId)
+
+            handleResponse.handleSuccess(res, result, "Assigned Claim fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+    claimSelfDrop: async (req: any, res: Response) => {
+
+        try {
+
+            const { claimId } = req.params;
+            const userId = req.user._id;
+
+            const result = await salesAgentClaimService.claimSelfDrop(userId, claimId)
+
+            handleResponse.handleSuccess(res, result, "Claim droped successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+
+    },
 
 
     // create claim

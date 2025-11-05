@@ -11,6 +11,8 @@ import { ProductStockVender } from "../../models/product"
 import { TemporaryOrder } from "../../models/temporaryorder"
 import { promise } from "zod";
 import { User } from "../../models/user";
+import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers";
+import { error } from "console";
 
 
 export type Icreateclaim = {
@@ -43,7 +45,7 @@ export type Icreateclaim = {
 export const salesAgentClaimService = {
 
 
-    getAllAssignedMyClaimsByLocation: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
+    getAllClaimsByLocation: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
 
 
         return new Promise(async (resolve, reject) => {
@@ -257,8 +259,6 @@ export const salesAgentClaimService = {
         });
     },
 
-
-
     getAllAssignedMyClaims: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
 
 
@@ -448,6 +448,110 @@ export const salesAgentClaimService = {
             }
 
         });
+    },
+
+    claimSelfAssigned: async (salesAgentId: any, claimId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+                const claimDetails = await Claim.findById(claimId)
+
+
+                if (!claimDetails) {
+
+                    throw new Error("Claim request not found")
+                }
+
+                claimDetails.assignedToSalesAgent = salesAgentId
+                claimDetails.assignedDate = new Date()
+
+                const result = await claimDetails.save()
+
+
+                let agentUsersRecord = await AgentAssignedUsers.findOne({ salesAgentId: salesAgentId });
+
+                if (!agentUsersRecord) {
+                    // Create new record if not exists
+                    agentUsersRecord = new AgentAssignedUsers({
+                        salesAgentId: salesAgentId,
+                        assignedUsers: [{
+                            userId: claimDetails?.userId
+                        }]
+                    });
+                    await agentUsersRecord.save();
+
+                } else {
+
+                    //  Check if this user is already assigned
+                    const alreadyAssigned = agentUsersRecord.assignedUsers.some(
+                        (assigned: any) => assigned.userId.toString() === claimDetails?.userId.toString()
+                    );
+
+                    //  Add user if not already assigned
+                    if (!alreadyAssigned) {
+                        agentUsersRecord.assignedUsers.push({ userId: claimDetails?.userId });
+                        await agentUsersRecord.save();
+                    }
+
+                }
+
+                resolve(result)
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+        })
+
+    },
+
+    claimSelfDrop: async (salesAgentId: any, claimId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await Claim.findOneAndUpdate({ _id: claimId, assignedToSalesAgent: salesAgentId },
+                    {
+                        $set: {
+                            assignedToSalesAgent: null,
+                            assignedDate: null
+                        }
+                    },
+                    {
+                        new: true
+                    }
+                )
+
+                if (!result) {
+
+                    throw new Error("Claim not found")
+                }
+
+                // remove this claim request by user sales agent preference
+
+                await AgentAssignedUsers.updateOne({ salesAgentId },
+                    {
+                        $pull: { assignedUsers: { userId: result?.userId } }
+                    }
+                )
+
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+
+        })
     },
 
     getClaimDetailsByID: async (claimId: any) => {

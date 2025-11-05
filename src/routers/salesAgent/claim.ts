@@ -6,11 +6,13 @@ import { salesAgentClaimController } from "../../controllers/salesAgent/claimCon
 
 
 
-router.get("/", salesAgentClaimController.getAllAssignedMyClaimsByLocation)
+router.get("/", salesAgentClaimController.getAllClaimsByLocation)
 router.get("/assigned", salesAgentClaimController.getAllAssignedMyClaims)
 router.post("/", salesAgentClaimController.createCliamRequest)
 router.get("/:claimId", salesAgentClaimController.getClaimDetailsByID)
-router.put("/:claimId/update-status", salesAgentClaimController.updateCliamStatus)
+router.patch("/:claimId/update-status", salesAgentClaimController.updateCliamStatus)
+router.patch("/:orderId/self-assign", salesAgentClaimController.claimSelfAssigned)
+router.patch("/:orderId/self-drop", salesAgentClaimController.claimSelfDrop)
 
 
 
