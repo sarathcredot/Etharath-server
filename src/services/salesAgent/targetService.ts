@@ -1,4 +1,6 @@
 
+import { Claim } from "../../models/claim";
+import { Order } from "../../models/order";
 import { TargetSalesAgent } from "../../models/targetSalesAgent"
 
 
@@ -78,13 +80,70 @@ export const targetService = {
                         totalAchievement,
                         status
                     }
-
-
-
-
-                    // Order and claim performance
-
                 }
+
+                // Order performance
+
+                const orderCounts = await Order.aggregate([
+                    {
+                        $match: {
+                            orderDate: { $gte: startOfMonth, $lte: endOfMonth }
+                        }
+                    },
+                    {
+                        $group: {
+                            _id: "$status",
+                            count: { $sum: 1 }
+                        }
+                    }
+                ]);
+
+                const orderResult = {
+                    pending: 0,
+                    completed: 0,
+                };
+
+                orderCounts.forEach((c) => {
+                    if (c._id === "pending") orderResult.pending = c.count;
+                    if (c._id === "completed") orderResult.completed = c.count;
+                });
+
+
+                // claim performance
+
+                const claimCounts = await Claim.aggregate([
+                    {
+                        $match: {
+                            orderDate: { $gte: startOfMonth, $lte: endOfMonth }
+                        }
+                    },
+                    {
+                        $group: {
+                            _id: "$status",
+                            count: { $sum: 1 }
+                        }
+                    }
+                ]);
+
+                const claimResult = {
+                    pending: 0,
+                    completed: 0,
+                };
+
+                claimCounts.forEach((c) => {
+                    if (c._id === "pending") claimResult.pending = c.count;
+                    if (c._id === "completed") claimResult.completed = c.count;
+                });
+
+                resolve({
+
+                    targetSummery,
+                    orderResult,
+                    claimCounts
+                })
+
+
+
 
 
             } catch (error: any) {
@@ -93,6 +152,25 @@ export const targetService = {
             }
         })
 
+    },
+
+
+    curentTargetProgressReport: (salesAgentId: any) => {
+
+        return new Promise((resolve, reject) => {
+
+            try {
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
     }
+
+
+
 
 }

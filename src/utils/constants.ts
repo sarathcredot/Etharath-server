@@ -9,6 +9,7 @@ type OrderStatusType = {
   IN_PROGRESS: 'in-progress';
   DELIVERED: 'delivered';
   CANCELLED: 'cancelled';
+  COMPLETED: 'completed';
 }
 
 // type ClaimStatusType = {
@@ -53,6 +54,7 @@ export const OrderStatus: OrderStatusType = {
   IN_PROGRESS: 'in-progress',
   DELIVERED: 'delivered',
   CANCELLED: 'cancelled',
+  COMPLETED: 'completed',
 
 
 }
@@ -70,22 +72,21 @@ export enum ClaimStatus {
 
 
 
-export enum SubscriptionRelation{
+export enum SubscriptionRelation {
 
-      ADD_STOCK="add_stock",
-      ADD_PRODUCT="add_product",
-      PURCHASE_PRODUCT="purchase_product",
+  ADD_STOCK = "add_stock",
+  ADD_PRODUCT = "add_product",
+  PURCHASE_PRODUCT = "purchase_product",
 
 
 }
 
 
-export enum StockStatus{
+export enum StockStatus {
 
-    AVAILABLE="Available",
-    UNAVAILABLE="Unavailable"
+  AVAILABLE = "Available",
+  UNAVAILABLE = "Unavailable"
 
 }
 
 
- 

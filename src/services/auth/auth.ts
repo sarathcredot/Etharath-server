@@ -197,6 +197,8 @@ export const authService = {
         })
     },
 
+   
+    
     verifyOtp: (data: { emailOrPhoneNumber: string, otp: string }) => {
 
         return new Promise(async (resolve, reject) => {
@@ -294,9 +296,9 @@ export const authService = {
                 }
 
                 // set otp
-                
+
                 //  clear this user exist otp detail before generating new otp
-                
+
                 await Otp.deleteOne({ userId: userExit._id })
 
                 const otp = genarateOtp()
