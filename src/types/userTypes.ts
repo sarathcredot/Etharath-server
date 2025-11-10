@@ -19,7 +19,9 @@ export interface IUserType extends Document {
     eidNo: string,
     eidFile: string,
     vendorTag: string,
-    active_plan: ObjectId | null
+    active_plan: ObjectId | null,
+    designation: string,
+    language: string[]
 
 }
 
@@ -62,34 +64,27 @@ export type KycType = {
 export type KycDetails = {
     createdBy: ObjectId;
     kycDetails: {
-        businessName: string;
-        tradeLicenseNumber: string;
-        licenseExpiryDate: Date;
-        emiratesId: string;
-        contactPerson: string;
-        contactNumber: string;
+        shop_name?: string;
+        business_name: string;
         email: string;
-        emirate:
-        | 'Dubai'
-        | 'Abu Dhabi'
-        | 'Sharjah'
-        | 'Ajman'
-        | 'Fujairah'
-        | 'Ras Al Khaimah'
-        | 'Umm Al Quwain';
-        vatNumber?: string;
+        phoneNumber: string;
+        location?: string;
+        business_address?: string;
+        business_area?: string;
+        business_type?: string;
+        shop_location?: string;
+        tradeLicenseNumber: string;
         documents: {
             tradeLicense: string;
-            emiratesIdCopy: string;
-            vatCertificate?: string;
         };
-        address: {
-            streetAddress: string;
-            area: string;
-            city: string;
-            poBox?: string;
-        };
-        kycStatus: 'pending' | 'approved' | 'rejected';
+        shop_address?: string;
+        city?: string;
+        post: string;
+        business_hours: string;
+        shop_contact_number: string;
+        shop_photo_logo: string;
+        geo_location: string;
+
     };
 };
 
@@ -106,14 +101,78 @@ export type VerifyType = {
 export type IcreatePriorty = {
 
     brands: [
-        {
-            brandId: string; isAuthorized: boolean
-        }
+        { brandId: ObjectId }
     ],
 
-    averageMonthlyVolume: number,
-    pymentMethod: string
+    authorised_brands: [
+        { brandId: ObjectId }
+    ],
+    typeOfTyers: string[],
+
+    pymentMethod: string,
+    averageMonthlyVolume: number
 
 }
 
 
+
+
+
+
+export type IcreateUser = {
+
+    accountDetails: {
+
+        userName: string,
+        email: string,
+        phoneNumber: string,
+        imgUrl: string,
+        designation: string,
+        language: string[],
+        role: string
+
+    },
+
+    businessDetails: {
+
+        shop_name?: string;
+        business_name: string;
+        email: string;
+        phoneNumber: string;
+        location?: string;
+        business_address?: string;
+        business_area?: string;
+        business_type?: string;
+        shop_location?: string;
+        tradeLicenseNumber: string;
+        documents: {
+            tradeLicense: string;
+        };
+        shop_address?: string;
+        city?: string;
+        post: string;
+        business_hours: string;
+        shop_contact_number: string;
+        shop_photo_logo: string;
+        geo_location: string;
+
+    },
+
+    preferencesDetails: {
+
+        brands: [
+            { brandId: ObjectId }
+        ],
+
+        authorised_brands: [
+            { brandId: ObjectId }
+        ],
+
+        typeOfTyers: string[],
+        pymentMethod: string,
+        averageMonthlyVolume: number
+
+    },
+
+
+}

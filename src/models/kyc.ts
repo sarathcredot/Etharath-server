@@ -55,17 +55,38 @@ const kycSchema = new Schema({
     },
     shop_name: {
         type: String,
-        required: true
+
     },
+    business_name: {
+        type: String,
+
+    },
+    email: {
+        type: String,
+        unique: true
+    },
+    phoneNumber: {
+        type: String
+    },
+    location: {
+        type: String
+    },
+    business_address: {
+        type: String,
+
+    },
+    business_area: {
+        type: String,
+
+    },
+
     business_type: {
         type: String,
-        required: true
 
     },
     shop_location: {
 
         type: String,
-        required: true
 
     },
     tradeLicenseNumber: {
@@ -83,12 +104,12 @@ const kycSchema = new Schema({
     shop_address: {
 
         type: String,
-        required: true
+
     },
 
     city: {
         type: String,
-        required: true
+
     },
 
     post: {
@@ -107,6 +128,11 @@ const kycSchema = new Schema({
     },
 
     shop_photo_logo: {
+
+        type: String,
+        required: true
+    },
+    geo_location: {
 
         type: String,
         required: true

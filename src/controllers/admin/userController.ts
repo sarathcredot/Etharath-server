@@ -12,6 +12,27 @@ import { priorityService } from "../../services/admin/priorityService"
 
 export const adminUserController = {
 
+    createAUser: async (req: Request, res: Response) => {
+
+
+        try {
+
+            const user = await adminUserService.createAUser(req.body);
+
+            handleResponse.handleSuccess(res, user, "User created successfully", 200);
+
+
+        } catch (error: any) {
+
+           
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+
+    },
+
+
+
 
     getAllUsers: async (req: any, res: Response) => {
         try {
@@ -21,9 +42,6 @@ export const adminUserController = {
             handleResponse.handleError(res, "", error, 500);
         }
     },
-
-
-
     getUserById: async (req: Request, res: Response) => {
         try {
             const { id } = req.params;
@@ -51,14 +69,7 @@ export const adminUserController = {
             handleResponse.handleError(res, "", error, 500);
         }
     },
-    createAuser: async (req: Request, res: Response) => {
-        try {
-            const vender = await adminUserService.createUser(req.body);
-            handleResponse.handleSuccess(res, vender, "Created successfully", 200);
-        } catch (error: any) {
-            handleResponse.handleError(res, "", error.message, 500);
-        }
-    },
+    
 
 
     getVendorAllStocks: async (req: Request, res: Response) => {
@@ -260,23 +271,7 @@ export const adminUserController = {
 
     // add user account priority brands
 
-    addPriority: async (req: any, res: Response) => {
-
-        try {
-
-
-            const { id } = req.params;
-
-            const result = await priorityService.addPriority(id, req.body);
-
-            handleResponse.handleSuccess(res, result, "Priority brands added successfully", 200);
-
-        } catch (error: any) {
-
-            handleResponse.handleError(res, "", error.message, 500);
-        }
-    },
-
+  
 
     getPriority: async (req: any, res: Response) => {
 
@@ -295,15 +290,16 @@ export const adminUserController = {
     },
 
 
-    removeBrandPriority: async (req: any, res: Response) => {
+    updatePriority: async (req: any, res: Response) => {
 
         try {
 
-            const { id, brandId } = req.params;
+            const { id } = req.params;
+            const data = req.body;
 
-            const result = await priorityService.removeBrandPriority(id, brandId);
+            const result = await priorityService.updatePriority(id, data);
 
-            handleResponse.handleSuccess(res, result, "Priority brand removed successfully", 200);
+            handleResponse.handleSuccess(res, result, "preference updated successfully", 200);
 
         } catch (error: any) {
 

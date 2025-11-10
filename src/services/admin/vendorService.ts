@@ -10,6 +10,10 @@ import { USER_ROLES } from "../../utils/constants"
 export const adminVendorServices = {
 
 
+    
+
+
+
     getVendorAllStocks: (userId: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reejct) => {

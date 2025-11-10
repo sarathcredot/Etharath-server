@@ -138,13 +138,13 @@ export const adminKycService = {
     },
 
 
-    kycVerification: async (data: { userId: ObjectId, status: string }) => {
+    kycVerification: async (data: { id: ObjectId, status: string }) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const result = await Kyc.findOneAndUpdate({ createdBy: data.userId }, {
+                const result = await Kyc.findOneAndUpdate({ createdBy: data.id }, {
 
                     $set: {
                         kycStatus: data.status

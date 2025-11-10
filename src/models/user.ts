@@ -72,7 +72,11 @@ const UserSchema = new Schema<IUserType>({
         type: Schema.Types.ObjectId,
         ref: 'SubscriptionOrder',
         default: null
-    }
+    },
+    designation: {
+        type: String
+    },
+    language: [String]
 
 }, { timestamps: true });
 

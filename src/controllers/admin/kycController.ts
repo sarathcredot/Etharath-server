@@ -28,9 +28,9 @@ export const
 
             try {
 
-                const { userId } = req.params
-                console.log("params", userId)
-                const result = await adminKycService.getUserKycDetails(userId)
+                const { id } = req.params
+                console.log("params", id)
+                const result = await adminKycService.getUserKycDetails(id)
                 handleResponse.handleSuccess(res, result, "find kyc details succssfully", 200)
 
             } catch (error: any) {
@@ -43,12 +43,12 @@ export const
 
             try {
 
-                const { userId } = req.params
+                const { id } = req.params
 
-                console.log("params", userId)
+                console.log("params", id)
 
                 const data = {
-                    createdBy: userId,
+                    createdBy: id,
                     kycDetails: req.body
                 }
                 const result = await adminKycService.createKyc(data)
@@ -64,9 +64,9 @@ export const
         updateUserKycDetails: async (req: any, res: Response) => {
 
             try {
-                const { userId } = req.params
+                const { id } = req.params
                 const data = {
-                    createdBy: userId,
+                    createdBy: id,
                     kycDetails: req.body
                 }
 
@@ -85,10 +85,10 @@ export const
 
             try {
 
-                const { userId } = req.params
+                const { id } = req.params
                 const data = {
 
-                    userId,
+                    id,
                     status: req.body.status
                 }
 
@@ -107,8 +107,8 @@ export const
 
 
             try {
-                const { userId } = req.params
-                const result = await adminKycService.deleteKyc(userId)
+                const { id } = req.params
+                const result = await adminKycService.deleteKyc(id)
                 handleResponse.handleSuccess(res, result, "kyc deleted succssfully", 200)
 
             } catch (error: any) {

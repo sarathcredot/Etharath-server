@@ -4,24 +4,46 @@
 import express from "express"
 const router = express.Router()
 import { adminUserController } from "../../controllers/admin/userController"
+import { adminKycController } from "../../controllers/admin/kycController"
+
 import { adminUpdateUserSchema } from "../../schema.ts/admin/userSchema"
 import { UserRegisterSchema, getAllUsersSchema } from "../../schema.ts/auth"
 import { validation, validationForGet } from "../../utils/validation"
 
 
 
-
+// get all users
 router.get("/", validationForGet(getAllUsersSchema), adminUserController.getAllUsers)
 
-router.get("/:id/priority", adminUserController.addPriority)
-router.post("/:id/priority", adminUserController.addPriority)
-router.put("/:id/priority-brand/:brandId", adminUserController.removeBrandPriority)
-
+// create user [vendor, retailer]
+router.post("/", adminUserController.createAUser)
 router.get("/:id", adminUserController.getUserById)
-router.put("/:id", validation(adminUpdateUserSchema), adminUserController.updateUserById)
+router.put("/:id", adminUserController.updateUserById)
 router.delete("/:id", adminUserController.deleteUserById)
 router.put("/issuspend/:id", adminUserController.isSuspendUserById)
-router.post("/", validation(UserRegisterSchema), adminUserController.createAuser)
+
+
+// kyc details
+
+router.get("/:id/kyc-details", adminKycController.getUserKycDetails)
+
+router.post("/:id/create-kyc", adminKycController.createUserKycDetails)
+
+router.put("/:id/update-kyc", adminKycController.updateUserKycDetails)
+
+router.put("/:id/verify-kyc", adminKycController.kycVerification)
+
+router.delete("/:id/kyc-delete", adminKycController.deleteUserKycDetails)
+
+
+
+
+// preference / priority management
+
+router.get("/:id/priority", adminUserController.getPriority)
+router.put("/:id/priority/", adminUserController.updatePriority)
+
+
 
 router.get("/vendor/:id/all-stocks", adminUserController.getVendorAllStocks)
 router.get("/vendor/:id/all-orders", adminUserController.getVendorAllOrders)

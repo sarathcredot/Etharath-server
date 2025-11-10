@@ -18,15 +18,24 @@ const prioritySchema = new Schema({
 
     brands: [
         {
+            _id: false,
             brandId: {
                 type: Schema.Types.ObjectId,
                 ref: 'Brand',
-                required: true
+
             },
-            isAuthorized: {
-                type: Boolean,
-                default: false
-            }
+
+        }
+    ],
+    authorised_brands: [
+        {
+            _id: false,
+            brandId: {
+                type: Schema.Types.ObjectId,
+                ref: 'Brand',
+
+            },
+
         }
     ],
 
@@ -37,7 +46,11 @@ const prioritySchema = new Schema({
     },
     pymentMethod: {
         type: String
-    }
+    },
+
+    typeOfTyers: [
+        String
+    ]
 
 
 });

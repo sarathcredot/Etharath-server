@@ -33,7 +33,7 @@ router.use(checkIsAdmin())
 
 
 router.use("/auth", authRouter)
-router.use("/kyc", adminKycRout)
+// router.use("/kyc", adminKycRout)
 router.use("/users", userControllRoute)
 router.use("/brand", brandRouter)
 router.use("/product", productRouter)
