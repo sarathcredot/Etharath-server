@@ -135,7 +135,7 @@ const kycSchema = new Schema({
     geo_location: {
 
         type: String,
-        required: true
+        
     },
 
     kycStatus: {
