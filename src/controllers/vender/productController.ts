@@ -71,10 +71,9 @@ export const vendorProductController = {
             const data: AccessRequesType = {
 
                 productId: proId,
-                location: req.body.location,
-                price: req.body.price,
                 requestedBy: req?.user?._id,
-                stock: req.body.stock,
+                price_loyal_customer: req.body.price_loyal_customer,
+                price_normal_customer: req.body.price_normal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
                 warranty_type: req.body.warranty_type
             }
@@ -231,11 +230,11 @@ export const vendorProductController = {
             const { reqId } = req.params
 
             const data = {
-                stock: req.body.stock,
+                price_normal_customer: req.price_normal_customer,
+                price_loyal_customer: req.price_loyal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
-                warranty_type: req.body.warranty_type,
-                price: req.body.price,
-                status: req.body.status
+                warranty_type: req.body.warranty_type
+
             }
 
             const result = await vendorProductService.stockEditById(reqId, data)

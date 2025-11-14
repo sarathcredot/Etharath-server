@@ -13,7 +13,7 @@ export const
 
         // create vendor
 
-        createAUser: (data: IcreateUser) => {
+        createAUser_new: (data: IcreateUser) => {
 
             return new Promise(async (resolve, reject) => {
 
@@ -83,10 +83,47 @@ export const
 
         },
 
+        createAUser: async (data: any) => {
+
+            return new Promise(async (resolve, reject) => {
+
+                try {
+
+                    const checkAccountDetialExist = await User.findOne({
+                        $or: [
+                            { email: data?.email },
+                            { phoneNumber: data?.phoneNumber }
+                        ]
+                    });
+
+                    if (checkAccountDetialExist) {
+
+                        throw new Error("User already exists with this email or phone number");
+                    }
+
+                    const createUser = new User({
+                        ...data,
+                        role: data?.role,
+                        isSuspend: false
+                    });
+
+                    const user = await createUser.save();
+
+                    resolve({})
+
+                } catch (error: any) {
+
+                    reject(error.message)
+                }
+            })
+        },
+
+
+
         getAllUsers: async (role: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const venders = await User.find({ role: role });
+                    const venders = await User.find({ role: role }).sort({ createdAt: -1 } );
                     resolve(venders);
                 } catch (error) {
                     reject(error);

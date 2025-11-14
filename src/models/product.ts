@@ -19,6 +19,9 @@ const productSchema = new Schema<IProductType>({
         ref: "Brand",
         required: true
     },
+    priority: {
+        type: Number
+    },
     category: {
 
         type: String,
@@ -115,13 +118,19 @@ const ProductStocksSchema = new Schema({
 
                 type: Schema.Types.ObjectId,
                 ref: "Warehouse",
-               
+
             },
             stock: {
 
                 type: Number,
-               
+                default: 0
+
+            },
+            status: {
+                type: Boolean,
+                default: false
             }
+
         }
     ],
 
@@ -136,7 +145,14 @@ const ProductStocksSchema = new Schema({
 
     },
 
-    price: {
+    price_normal_customer: {
+
+        type: Number,
+        default: 0
+
+    },
+
+    price_loyal_customer: {
 
         type: Number,
         default: 0

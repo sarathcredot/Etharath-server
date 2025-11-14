@@ -131,6 +131,73 @@ export const warehouseController = {
 
             handleResponse.handleError(res, "", error, 500)
         }
-    }
+    },
+
+    // get all products in a warehouse by warehouseId
+
+    getProductsByWarehouseId: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const { search, limit = 10, page = 1 } = req.query;
+
+            const result = await warehouseService.getProductsByWarehouseId(warehouseId,
+                {
+                    search,
+                    limit: Number(limit),
+                    page: Number(page)
+
+                });
+
+            handleResponse.handleSuccess(res, result, "Products fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    updateProductStockInWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const { productId, stock } = req.body
+
+            const result = await warehouseService.updateProductStockInWarehouse(warehouseId, productId, stock)
+
+            handleResponse.handleSuccess(res, result, "Products stock updated successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+    },
+
+    updateProductStatusInWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const { productId, status } = req.body
+
+            const result = await warehouseService.updateProductStatusInWarehouse(warehouseId, productId, status)
+
+            handleResponse.handleSuccess(res, result, "Products status updated successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+    },
+
+
 
 }

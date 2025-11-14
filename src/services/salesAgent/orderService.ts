@@ -228,31 +228,42 @@ export const salesAgentOrderService = {
 
                 const result = await orderDetails.save()
 
-                // this order by user add to sales agent preference
 
-                let agentUsersRecord = await AgentAssignedUsers.findOne({ salesAgentId: salesAgentId });
+                // check this user already assigned a agent 
 
-                if (!agentUsersRecord) {
-                    // Create new record if not exists
-                    agentUsersRecord = new AgentAssignedUsers({
-                        salesAgentId: salesAgentId,
-                        assignedUsers: [{
-                            userId: orderDetails?.userId
-                        }]
-                    });
-                    await agentUsersRecord.save();
+                const existing = await AgentAssignedUsers.findOne({
+                    "assignedUsers.userId": orderDetails?.userId
+                });
 
-                } else {
+                if (!existing) {
 
-                    //  Check if this user is already assigned
-                    const alreadyAssigned = agentUsersRecord.assignedUsers.some(
-                        (assigned: any) => assigned.userId.toString() === orderDetails?.userId.toString()
-                    );
+                    // this order by user add to sales agent preference
 
-                    //  Add user if not already assigned
-                    if (!alreadyAssigned) {
-                        agentUsersRecord.assignedUsers.push({ userId: orderDetails?.userId });
+                    let agentUsersRecord = await AgentAssignedUsers.findOne({ salesAgentId: salesAgentId });
+
+                    if (!agentUsersRecord) {
+                        // Create new record if not exists
+                        agentUsersRecord = new AgentAssignedUsers({
+                            salesAgentId: salesAgentId,
+                            assignedUsers: [{
+                                userId: orderDetails?.userId
+                            }]
+                        });
                         await agentUsersRecord.save();
+
+                    } else {
+
+                        //  Check if this user is already assigned
+                        const alreadyAssigned = agentUsersRecord.assignedUsers.some(
+                            (assigned: any) => assigned.userId.toString() === orderDetails?.userId.toString()
+                        );
+
+                        //  Add user if not already assigned
+                        if (!alreadyAssigned) {
+                            agentUsersRecord.assignedUsers.push({ userId: orderDetails?.userId });
+                            await agentUsersRecord.save();
+                        }
+
                     }
 
                 }
@@ -275,7 +286,7 @@ export const salesAgentOrderService = {
 
             try {
 
-                const result = await Order.findOneAndUpdate({ _id: orderId , assignedToSalesAgent: salesAgentId },
+                const result = await Order.findOneAndUpdate({ _id: orderId, assignedToSalesAgent: salesAgentId },
                     {
                         $set: {
                             assignedToSalesAgent: null,

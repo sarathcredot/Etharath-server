@@ -399,7 +399,15 @@ export const retailerProductService = {
                 const stockResult = ProductStockVender.aggregate([
 
                     ...pipeline,
-                    { $sort: { createdAt: -1 } },
+                    {
+                        $sort: {
+                            "productDetails.priority": -1,
+                            "brandDetails.priority": -1,
+                            "originDetails.origin.priority": -1,
+                            "yearOfManufacturerDetails.yearOfManufacturer.priority": -1,
+                            createdAt: -1
+                        }
+                    },
                     // { $skip: skip },
                     { $limit: limit }
 

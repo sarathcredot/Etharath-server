@@ -8,7 +8,7 @@ import { Attributes } from "../../models/attribute"
 export const attributesService = {
 
 
-    addAttribute: (data: { type: string, attribute: string }) => {
+    addAttribute: (data: { type: string, attribute: string, priority: number }) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -25,11 +25,14 @@ export const attributesService = {
                 // Prepare new attribute object
                 const newAttribute = {
                     value: data.attribute,
+                    priority: data.priority
                 };
 
                 // Push to correct array
                 const result = await Attributes.updateOne(
-                    {},
+                    {
+
+                    },
                     { $push: { [data.type]: newAttribute } },
                     { upsert: true }
                 );

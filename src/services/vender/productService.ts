@@ -5,6 +5,7 @@ import { Product, ProductStockVender } from "../../models/product"
 import { VERIFY_STATUS } from "../../utils/constants"
 import { Brand } from "../../models/brand";
 import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
+import { Warehouse } from "../../models/warehouse";
 
 
 
@@ -451,6 +452,11 @@ export const vendorProductService = {
                 })
                 const result = await final.save()
 
+
+
+
+
+
                 resolve(result)
 
 
@@ -637,6 +643,7 @@ export const vendorProductService = {
         })
     },
 
+    // add stock in product
 
     productAccessRequestByVender: (data: AccessRequesType) => {
 
@@ -655,9 +662,40 @@ export const vendorProductService = {
 
                 const result = await final.save()
 
-                resolve(result)
+                if (result) {
 
 
+                    // attach all warehouse this product 
+
+                    const warehouses = await Warehouse.find({ vendorId: data.requestedBy })
+
+                    if (warehouses && warehouses.length > 0) {
+
+                        for (const warehouse of warehouses) {
+
+                            await ProductStockVender.findByIdAndUpdate(
+                                { _id: result._id },
+                                {
+                                    $push: {
+                                        availableWarehouses: {
+                                            warehouseId: warehouse._id,
+                                            stock: 0,
+                                            status: false
+                                        }
+                                    }
+                                },
+                                { new: true }
+                            )
+                        }
+
+                    }
+
+                    resolve(result)
+
+                } else {
+
+                    throw new Error('Failed to add product stock');
+                }
 
             } catch (error: any) {
 

@@ -54,7 +54,7 @@ export const adminProductController = {
             const { search,
                 status,
                 isSuspend,
-                limit =null,
+                limit = null,
                 page = 1 } = req.query
 
 
@@ -233,10 +233,9 @@ export const adminProductController = {
             const data: AccessRequesType = {
 
                 productId: proId,
-                location: req.body.location,
-                price: req.body.price,
+                price_loyal_customer: req.body.price_loyal_customer,
+                price_normal_customer: req.body.price_normal_customer,
                 requestedBy: req.body.requestedBy,
-                stock: req.body.stock,
                 warrantyPeriod: req.body.warrantyPeriod,
                 warranty_type: req.body.warranty_type
             }
@@ -289,13 +288,12 @@ export const adminProductController = {
             const { reqId } = req.params
 
             const data = {
-                stock: req.body.stock,
-                location: req.body.location,
-                price: req.body.price,
+                price_normal_customer: req.price_normal_customer,
+                price_loyal_customer: req.price_loyal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
                 warranty_type: req.body.warranty_type
-            }
 
+            }
             const result = await adminProductService.updateProductStocksById(reqId, data)
             handleResponse.handleSuccess(res, result, "Product stock updated successfully", 200);
 

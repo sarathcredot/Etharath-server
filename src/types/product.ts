@@ -26,7 +26,8 @@ export interface IProductType extends Document {
     size: number,
     description: string,
     mrp: number,
-    features: string[]
+    features: string[],
+    priority: number
 
 
 }
@@ -44,7 +45,9 @@ export type ProductType = {
     yearOfManufacturer: string,
     width: number,
     height: number,
-    size: number
+    size: number,
+    priority: number
+
 
 
 }
@@ -65,9 +68,8 @@ export type AccessRequesType = {
 
     productId: ObjectId,
     requestedBy: ObjectId,
-    stock: number,
-    location: string,
-    price: number
+    price_normal_customer: number,
+    price_loyal_customer: number
     warrantyPeriod: number,
     warranty_type: string
 
@@ -77,11 +79,11 @@ export type AccessRequesType = {
 export type ProductStockVenderType = {
 
 
-    stock: number,
-    location?: string,
-    warrantyPeriod?: number,
-    type?: string,
-    price: number,
+    price_normal_customer: number,
+    price_loyal_customer: number
+    warrantyPeriod: number,
+    warranty_type: string
+
 
 }
 

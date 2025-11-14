@@ -10,6 +10,9 @@ const attributeItemSchema = new Schema(
             type: Boolean,
             default: true
         },
+        priority: {
+            type: Number
+        },
     },
     { _id: true }
 );

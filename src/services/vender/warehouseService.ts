@@ -15,10 +15,39 @@ export const warehouseService = {
             try {
 
                 const warehouse = new Warehouse({ ...warehouseData, vendorId });
-                const savedWarehouse = await warehouse.save();
-                resolve(savedWarehouse);
+                const savedWarehouse: any = await warehouse.save();
 
+                if (savedWarehouse) {
 
+                    // attach this warehouse details in vendor all products
+
+                    const vendorProducts = await ProductStockVender.find({ requestedBy: vendorId });
+
+                    if (vendorProducts.length > 0) {
+
+                        await Promise.all(
+                            vendorProducts.map(async (product) => {
+                                const alreadyExists = product.availableWarehouses.some(
+                                    (w: any) => w.warehouseId.toString() === savedWarehouse._id.toString()
+                                );
+                                if (!alreadyExists) {
+                                    product.availableWarehouses.push({
+                                        warehouseId: savedWarehouse._id,
+                                        stock: 0,
+                                        status: false
+                                    });
+                                    await product.save();
+                                }
+                            })
+                        );
+                    }
+
+                    resolve(savedWarehouse);
+                } else {
+
+                    throw new Error('Failed to create warehouse');
+
+                }
 
             } catch (error: any) {
 
@@ -306,6 +335,70 @@ export const warehouseService = {
                 reject(error.message);
             }
         });
-    }
+    },
+
+    // update product stock in warehouse
+
+    updateProductStockInWarehouse: async (warehouseId: any, productId: any, stock: any) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const result = await ProductStockVender.findOneAndUpdate(
+                    {
+                        productId,
+                        "availableWarehouses.warehouseId": warehouseId,
+                    },
+                    {
+                        $set: { "availableWarehouses.$.stock": stock },
+                    },
+                    { new: true }
+                );
+
+                if (!result) {
+
+                    throw new Error('Product or Warehouse not found');
+                }
+
+                resolve(result);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    // update product status in warehouse
+
+    updateProductStatusInWarehouse: async (warehouseId: any, productId: any, status: boolean) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const result = await ProductStockVender.findOneAndUpdate(
+                    {
+                        productId,
+                        "availableWarehouses.warehouseId": warehouseId,
+                    },
+                    {
+                        $set: { "availableWarehouses.$.status": status },
+                    },
+                    { new: true }
+                );
+
+                if (!result) {
+
+                    throw new Error('Product or Warehouse not found');
+                }
+
+                resolve(result);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
 
 };

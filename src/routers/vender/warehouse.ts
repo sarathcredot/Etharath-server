@@ -14,10 +14,13 @@ router.put("/:warehouseId", warehouseController.updateWarehouseById);
 router.patch("/:warehouseId/suspend", warehouseController.toggleSuspendWarehouseById);
 router.delete("/:warehouseId", warehouseController.deleteWarehouseById);
 router.put("/:warehouseId/add-product", warehouseController.attachProductToWarehouse);
-
+router.get("/:warehouseId/products", warehouseController.getProductsByWarehouseId);
+router.patch("/:warehouseId/update-stock", warehouseController.updateProductStockInWarehouse)
+router.patch("/:warehouseId/update-status", warehouseController.updateProductStatusInWarehouse)
 
 
 
 
 
 export default router
+
