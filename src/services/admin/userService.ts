@@ -24,8 +24,8 @@ export const
 
                     const checkAccountDetialExist = await User.findOne({
                         $or: [
-                            { email: data?.accountDetails?.phoneNumber },
-                            { phoneNumber: data?.accountDetails?.email }
+                            { email: data?.accountDetails?.email },
+                            { phoneNumber: data?.accountDetails?.phoneNumber }
                         ]
                     });
 

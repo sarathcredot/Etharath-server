@@ -58,6 +58,8 @@ app.use("/api/upload", fileUploadRouter)
 app.use("/api/common", commonRouetr)
 
 
+
+
 // admin routers
 app.use("/api/admin", adminRout)
 
@@ -73,5 +75,5 @@ app.use("/api/retailer", retailerRoute)
 
 
 
-export default app; 
+export default app;
 

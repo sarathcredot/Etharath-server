@@ -8,7 +8,7 @@ import { adminAuthSchema } from "../../schema.ts/admin/authSchema"
 
 
 router.post("/register",
-    validation(adminAuthSchema),
+    // validation(adminAuthSchema),
     adminAuthController.register
 )
 
