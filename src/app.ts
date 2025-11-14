@@ -12,7 +12,7 @@ import userRouter from "./routers/user"
 import vendorRout from "./routers/vender"
 import retailerRoute from "./routers/retailer"
 import salesAgent from "./routers/salesAgent"
-import fileUploadRouter from "./routers/fileuplo"
+import fileUploadRouter from "./routers/fileuploadDO"
 import commonRouetr from "./routers/common"
 
 
