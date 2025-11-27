@@ -7,13 +7,14 @@ import { ClaimStatus, OrderStatus } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
 import { error } from "console";
+import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers";
 
 
 export const retailerClaimService = {
 
 
 
-    requestClaim: async (userId:string,claimData: ClaimReqType) => {
+    requestClaim: async (userId: string, claimData: ClaimReqType) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -85,7 +86,22 @@ export const retailerClaimService = {
                     claimId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`
 
                 });
-                const result = await claim.save();
+                const result:any = await claim.save();
+
+                // check is this user assign a sales agent 
+
+                const existing = await AgentAssignedUsers.findOne({
+                    "assignedUsers.userId": userId
+                });
+
+                if (existing) {
+                    const salesAgentId = existing.salesAgentId;
+                    // order assigned sales agent
+                    result.assignedToSalesAgent = salesAgentId;
+                    await result.save();
+                }
+
+
                 resolve(result);
 
             } catch (error: any) {

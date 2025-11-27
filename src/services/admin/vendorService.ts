@@ -5,12 +5,13 @@ import { Order } from "../../models/order"
 import mongoose from "mongoose"
 import { User } from "../../models/user"
 import { USER_ROLES } from "../../utils/constants"
+import { IWarehouse, Warehouse } from "../../models/warehouse"
 
 
 export const adminVendorServices = {
 
 
-    
+
 
 
 
@@ -123,7 +124,7 @@ export const adminVendorServices = {
                     ];
                 }
 
-                const [orders, total,overview] = await Promise.all([
+                const [orders, total, overview] = await Promise.all([
 
                     Order.aggregate([
 
@@ -237,28 +238,28 @@ export const adminVendorServices = {
                     Order.countDocuments(query),
                     Order.aggregate([
                         {
-                            $match:{
-                                vendorId:new mongoose.Types.ObjectId(userId),
+                            $match: {
+                                vendorId: new mongoose.Types.ObjectId(userId),
                             }
                         },
                         {
                             $facet: {
-                            delivered: [
-                                { $match: { status: "delivered" } },
-                                { $count: "total" },
-                            ],
-                            pending: [
-                                { $match: { status: "pending" } },
-                                { $count: "total" },
-                            ],
-                            in_progress: [
-                                { $match: { status: "in-progress" } },
-                                { $count: "total" },
-                            ],
-                            cancelled: [
-                                { $match: { status: "cancelled" } },
-                                { $count: "total" },
-                            ],
+                                delivered: [
+                                    { $match: { status: "delivered" } },
+                                    { $count: "total" },
+                                ],
+                                pending: [
+                                    { $match: { status: "pending" } },
+                                    { $count: "total" },
+                                ],
+                                in_progress: [
+                                    { $match: { status: "in-progress" } },
+                                    { $count: "total" },
+                                ],
+                                cancelled: [
+                                    { $match: { status: "cancelled" } },
+                                    { $count: "total" },
+                                ],
                             },
                         },
                     ])
@@ -269,7 +270,7 @@ export const adminVendorServices = {
                 resolve({
                     result: orders,
                     total,
-                    count:overview[0],
+                    count: overview[0],
                     currentPage: data.page,
                     totalPages: Math.ceil(total / data.limit),
                     message: "Order fetched successfully",
@@ -315,7 +316,145 @@ export const adminVendorServices = {
             }
 
         })
+    },
+
+
+    getVendorAllWarehouse: (userId: any, data: GetallArrgu) => {
+
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const query: any = { vendorId: new mongoose.Types.ObjectId(userId) }
+
+                const skip = (data.page - 1) * data.limit;
+
+                if (data.search) {
+
+                    query.$or = [
+                        { shop_name: { $regex: data.search, $options: 'i' } },
+
+                    ];
+                }
+
+                const [warehouse, total] = await Promise.all([
+
+                    Warehouse.aggregate([
+                        {
+                            $match: query
+                        },
+                        {
+                            $sort: { createdAt: -1 }
+                        },
+                        {
+                            $skip: skip
+                        },
+                        {
+                            $limit: data.limit
+                        }
+
+                    ]),
+                    Warehouse.countDocuments(query)
+                ])
+
+
+
+                resolve({
+                    result: warehouse,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Warehouse fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+        })
+    },
+
+
+    getWarehouseDetailsById: async (warehouseId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await Warehouse.findById(warehouseId)
+
+                if (!result) {
+
+                    throw new Error("Warehouse not found")
+                }
+
+                resolve(result)
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+
+
+        })
+    },
+
+    createAWarehouse: async (vendorId: any, warehouseData: IWarehouse) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const warehouse = new Warehouse({ ...warehouseData, vendorId });
+                const savedWarehouse: any = await warehouse.save();
+
+                if (savedWarehouse) {
+
+                    // attach this warehouse details in vendor all products
+
+                    const vendorProducts = await ProductStockVender.find({ requestedBy: vendorId });
+
+                    if (vendorProducts.length > 0) {
+
+                        await Promise.all(
+                            vendorProducts.map(async (product) => {
+                                const alreadyExists = product.availableWarehouses.some(
+                                    (w: any) => w.warehouseId.toString() === savedWarehouse._id.toString()
+                                );
+                                if (!alreadyExists) {
+                                    product.availableWarehouses.push({
+                                        warehouseId: savedWarehouse._id,
+                                        stock: 0,
+                                        status: false
+                                    });
+                                    await product.save();
+                                }
+                            })
+                        );
+                    }
+
+                    resolve(savedWarehouse);
+                } else {
+
+                    throw new Error('Failed to create warehouse');
+
+                }
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        })
+
     }
+
 
 
 

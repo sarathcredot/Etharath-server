@@ -48,6 +48,14 @@ const orderSchema = new Schema<IorderType>({
         type: Number,
         required: true
     },
+    isDiscounted: {
+        type: Boolean,
+        default: false
+    },
+    discount: {
+        type: Number,
+        default: 0
+    },
     status: {
         type: String,
         default: "pending",

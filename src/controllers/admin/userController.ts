@@ -24,7 +24,7 @@ export const adminUserController = {
 
         } catch (error: any) {
 
-           
+
             handleResponse.handleError(res, "", error, 500);
 
         }
@@ -69,7 +69,7 @@ export const adminUserController = {
             handleResponse.handleError(res, "", error, 500);
         }
     },
-    
+
 
 
     getVendorAllStocks: async (req: Request, res: Response) => {
@@ -268,10 +268,81 @@ export const adminUserController = {
         }
     },
 
+    getVendorAllWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { id } = req.params
+
+            const {
+                search,
+                limit = 10,
+                page = 1 } = req.query
+
+            const result = await adminVendorServices.getVendorAllWarehouse(id, {
+
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Vendor all warehouses find successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+    getWarehouseDetailsById: async (req: Request, res: Response) => {
+        try {
+
+            const { warehouseId } = req.params
+
+
+            const result = await adminVendorServices.getWarehouseDetailsById(warehouseId)
+
+            handleResponse.handleSuccess(res, result, "Warehouse find successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+
+
+    },
+
+    createAWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { id } = req.params
+
+
+            const result = await adminVendorServices.createAWarehouse(id, req.body)
+
+            handleResponse.handleSuccess(res, result, "Warehouse created find successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+
+    },
+
+
+
+
+
+
+
 
     // add user account priority brands
 
-  
+
 
     getPriority: async (req: any, res: Response) => {
 

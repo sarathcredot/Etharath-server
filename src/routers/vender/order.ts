@@ -2,14 +2,16 @@
 
 import express from "express"
 const router = express.Router()
-import {vendorOrderController} from "../../controllers/vender/orderController"
+import { vendorOrderController } from "../../controllers/vender/orderController"
 
 
 
 
-router.get("/",vendorOrderController.getAllMyOrders)
+router.get("/", vendorOrderController.getAllMyOrders)
 router.get("/:orderId", vendorOrderController.getOrderById)
 router.put("/:orderId/update-status", vendorOrderController.updateOrderStatus)
+router.put("/:orderId/update-price", vendorOrderController.updateOrderPrice)
+router.put("/:orderId/add-discount", vendorOrderController.addDiscountinOrder)
 
 
 

@@ -6,6 +6,7 @@ import { Brand } from "../../models/brand";
 import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
 import { create } from "domain";
 import { Order } from "../../models/order";
+import { Warehouse } from "../../models/warehouse";
 
 
 export const adminProductService = {
@@ -16,79 +17,79 @@ export const adminProductService = {
             try {
                 let query: any = {};
 
-                 if (status) query.isVerified = status;
-               
-               
-                 if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
+                if (status) query.isVerified = status;
+
+
+                if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
 
                 if (search) {
                     const isNumeric = !isNaN(search);
                     query.$or = [
                         { productName: { $regex: search, $options: 'i' } },
                         ...(
-                        isNumeric
-                            ? [
-                                { width: Number(search) },
-                                { height: Number(search) },
-                                { size: Number(search) },
-                            ]
-                            : []
+                            isNumeric
+                                ? [
+                                    { width: Number(search) },
+                                    { height: Number(search) },
+                                    { size: Number(search) },
+                                ]
+                                : []
                         ),
                     ];
                 }
 
                 const skip = limit ? (page - 1) * limit : 0;
 
-                 // Build aggregate pipeline
+                // Build aggregate pipeline
                 const pipeline: any[] = [
                     { $match: query },
                     {
-                    $lookup: {
-                        from: "brands",
-                        localField: "brand",
-                        foreignField: "_id",
-                        as: "brand",
-                    },
-                    },
-                    {
-                    $lookup: {
-                        from: "users",
-                        localField: "createdBY",
-                        foreignField: "_id",
-                        as: "created",
-                    },
-                    },
-                    {
-                    $lookup: {
-                        from: "attributes",
-                        let: { originId: "$origin" },
-                        pipeline: [
-                        { $unwind: "$origin" },
-                        {
-                            $match: {
-                            $expr: { $eq: ["$origin._id", "$$originId"] },
-                            },
+                        $lookup: {
+                            from: "brands",
+                            localField: "brand",
+                            foreignField: "_id",
+                            as: "brand",
                         },
-                        { $project: { _id: 0, origin: 1 } },
-                        ],
-                        as: "originDetails",
-                    },
                     },
                     {
-                    $lookup: {
-                        from: "attributes",
-                        let: { yearId: "$yearOfManufacturer" },
-                        pipeline: [
-                        { $unwind: "$yearOfManufacturer" },
-                        {
-                            $match: {
-                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
-                            },
+                        $lookup: {
+                            from: "users",
+                            localField: "createdBY",
+                            foreignField: "_id",
+                            as: "created",
                         },
-                        { $project: { _id: 0, yearOfManufacturer: 1 } },
-                        ],
-                        as: "yearOfManufacturerDetails",
                     },
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { originId: "$origin" },
+                            pipeline: [
+                                { $unwind: "$origin" },
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$origin._id", "$$originId"] },
+                                    },
+                                },
+                                { $project: { _id: 0, origin: 1 } },
+                            ],
+                            as: "originDetails",
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { yearId: "$yearOfManufacturer" },
+                            pipeline: [
+                                { $unwind: "$yearOfManufacturer" },
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                                    },
+                                },
+                                { $project: { _id: 0, yearOfManufacturer: 1 } },
+                            ],
+                            as: "yearOfManufacturerDetails",
+                        },
                     },
                     { $unwind: "$yearOfManufacturerDetails" },
                     { $unwind: "$originDetails" },
@@ -175,7 +176,7 @@ export const adminProductService = {
                 //         {
                 //             $skip: skip
                 //         },
-                        
+
                 //         {
                 //             $limit: limit
                 //         }
@@ -468,6 +469,38 @@ export const adminProductService = {
                 })
 
                 const result = await final.save()
+
+                // attach this product to this vendor all warehouse
+
+                if (result) {
+
+                    const warehouses = await Warehouse.find({ vendorId: data.requestedBy })
+
+                    if (warehouses && warehouses.length > 0) {
+
+                        for (const warehouse of warehouses) {
+
+                            await ProductStockVender.findByIdAndUpdate(
+                                { _id: result._id },
+                                {
+                                    $push: {
+                                        availableWarehouses: {
+                                            warehouseId: warehouse._id,
+                                            stock: 0,
+                                            status: false
+                                        }
+                                    }
+                                },
+                                { new: true }
+                            )
+                        }
+
+                    }
+
+
+
+
+                }
 
                 resolve(result)
 

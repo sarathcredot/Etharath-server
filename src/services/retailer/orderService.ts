@@ -5,6 +5,8 @@ import { Product, ProductStockVender } from "../../models/product"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose"
 import { CartModel } from "../../models/cart"
+import { CustomerOfVendor } from "../../models/customerOfVendor"
+import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
 
 
 
@@ -40,7 +42,7 @@ export const retailerOrderService = {
                         throw new Error("you cannot place order for this stock")
                     }
 
-                  
+
                     const warehouse = orderStokDetails.availableWarehouses.find((wh: any) => wh.warehouseId.toString() === item.warehouseId.toString());
 
 
@@ -54,21 +56,42 @@ export const retailerOrderService = {
                     const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
 
 
+                    // find stock price , check is this user a loyal customer for this vendor
+
+                    const customerRecord: any = await CustomerOfVendor.findOne({
+                        vendorId: orderStokDetails.requestedBy,
+                        customerId: userId,
+
+                    });
+
+                    let finalPrice
+
+                    if (customerRecord && customerRecord.typeOfCustomer === "loyal") {
+
+                        finalPrice = orderStokDetails.price_loyal_customer
+
+                    } else {
+
+                        finalPrice = orderStokDetails.price_normal_customer
+                    }
+
+
+
                     const final = new Order({
                         orderId: orderId,
                         userId: userId,
                         stockIdByVendor: orderStokDetails._id,
                         vendorId: orderStokDetails.requestedBy,
                         quantity: item.quantity,
-                        price: orderStokDetails.price,
+                        price: finalPrice,
                         waerehouseId: item.warehouseId,
-                        totalPrice: item.quantity * orderStokDetails.price,
+                        totalPrice: item.quantity * finalPrice,
                         status: "pending",
                         paymentStatus: "unpaid",
                         warranty_type: orderStokDetails.warranty_type,
                         warrantyPeriod: orderStokDetails.warrantyPeriod
                     })
-                    await final.save()
+                    const orderResult: any = await final.save()
 
 
                     // remove stock in user cart
@@ -99,12 +122,22 @@ export const retailerOrderService = {
                     orderStokDetails.soldCount = orderStokDetails.soldCount + item?.quantity
 
                     await orderStokDetails.save()
+
+                    // check is this user assign a sales agent 
+
+                    const existing = await AgentAssignedUsers.findOne({
+                        "assignedUsers.userId": userId
+                    });
+
+                    if (existing) {
+                        const salesAgentId = existing.salesAgentId;
+                        // order assigned sales agent
+                        orderResult.assignedToSalesAgent = salesAgentId;
+                        await orderResult.save();
+                    }
                 }
 
                 resolve({})
-
-
-
             } catch (error: any) {
 
                 reject(error.message)

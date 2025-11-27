@@ -53,7 +53,7 @@ export const vendorOrderController = {
     updateOrderStatus: async (req: Request, res: Response) => {
         try {
             const { orderId } = req.params;
-            const { status , assignedTo } = req.body;
+            const { status, assignedTo } = req.body;
 
             const result = await vendorOrderService.updateOrderStatus(orderId, status, assignedTo);
             handleResponse.handleSuccess(res, result, "Order status updated successfully", 200);
@@ -61,5 +61,29 @@ export const vendorOrderController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+    updateOrderPrice: async (req: Request, res: Response) => {
+        try {
+            const { orderId } = req.params;
+            const { newPrice } = req.body;
+
+            const result = await vendorOrderService.updateOrderPrice(orderId, newPrice);
+            handleResponse.handleSuccess(res, result, "Order price updated successfully", 200);
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
+    addDiscountinOrder: (req: Request, res: Response) => {
+
+        try {
+            const { orderId } = req.params;
+            const { discount } = req.body;
+
+            const result = vendorOrderService.addDiscountinOrder(orderId, discount);
+            handleResponse.handleSuccess(res, result, "Discount added successfully", 200);
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    }
 
 }

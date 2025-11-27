@@ -11,7 +11,7 @@ export const
     adminUserService = {
 
 
-        // create vendor
+        // create user
 
         createAUser_new: (data: IcreateUser) => {
 
@@ -123,7 +123,7 @@ export const
         getAllUsers: async (role: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const venders = await User.find({ role: role }).sort({ createdAt: -1 } );
+                    const venders = await User.find({ role: role }).sort({ createdAt: -1 });
                     resolve(venders);
                 } catch (error) {
                     reject(error);

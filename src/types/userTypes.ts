@@ -21,7 +21,8 @@ export interface IUserType extends Document {
     vendorTag: string,
     active_plan: ObjectId | null,
     designation: string,
-    language: string[]
+    language: string[],
+    salesAgentTarget?: number
 
 }
 
