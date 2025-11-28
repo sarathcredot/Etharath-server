@@ -109,7 +109,7 @@ export const
 
                     const user = await createUser.save();
 
-                    resolve({})
+                    resolve(user)
 
                 } catch (error: any) {
 
@@ -123,9 +123,32 @@ export const
         getAllUsers: async (role: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
+<<<<<<< HEAD
                     const venders = await User.find({ role: role }).sort({ createdAt: -1 });
                     resolve(venders);
                 } catch (error) {
+=======
+            const users = await User.aggregate([
+                {
+                    $match: { role: role }
+                },
+                {
+                    $sort: { createdAt: -1 }
+                },
+                {
+                    $lookup: {
+                        from: "kycs",          // KYC collection name (check DB: usually 'kycs')
+                        localField: "_id",
+                        foreignField: "createdBy",
+                        as: "kycDetails"
+                    }
+                },
+                { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+            ]);
+
+        resolve(users);
+    } catch (error) {
+>>>>>>> 4760f2a25de436efc8d2053b9fe69b6abaf0bdb9
                     reject(error);
                 }
             });

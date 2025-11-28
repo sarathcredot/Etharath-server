@@ -44,7 +44,7 @@ export const priorityService = {
                 const updatedPriority = await Priority.findOneAndUpdate(
                     { userId },
                     { $set: data },
-                    { new: true }
+                    { new: true, upsert: true }
                 );
 
                 resolve(updatedPriority);

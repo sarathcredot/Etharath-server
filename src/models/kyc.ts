@@ -124,13 +124,16 @@ const kycSchema = new Schema({
 
     shop_contact_number: {
         type: String,
-        required: true
     },
 
     shop_photo_logo: {
 
         type: String,
         required: true
+    },
+    vendor_logo: {
+
+        type: String,
     },
     geo_location: {
 

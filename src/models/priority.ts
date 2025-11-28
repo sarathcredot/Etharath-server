@@ -44,7 +44,7 @@ const prioritySchema = new Schema({
         type: Number,
 
     },
-    pymentMethod: {
+    paymentMethod: {
         type: String
     },
 
