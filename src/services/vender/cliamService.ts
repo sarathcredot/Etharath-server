@@ -50,6 +50,34 @@ export const vendorCliamService = {
                             $unwind: "$orderDetails"
                         },
                         {
+                            $lookup: {
+                                from: "users",
+                                localField: "userId",
+                                foreignField: "_id",
+                                as: "userDetails",
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "temporaryusers",
+                                localField: "userId",
+                                foreignField: "_id",
+                                as: "tempUserDetails",
+                            }
+                        },
+
+                        {
+                            $addFields: {
+                                userDetails: {
+                                    $cond: {
+                                        if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                        then: { $arrayElemAt: ["$userDetails", 0] },
+                                        else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                    }
+                                }
+                            }
+                        },
+                        {
                             $project: {
                                 _id: 1,
                                 orderId: 1,
@@ -61,7 +89,9 @@ export const vendorCliamService = {
                                     orderNumber: "$orderDetails.orderNumber",
                                     totalAmount: "$orderDetails.totalAmount",
                                     status: "$orderDetails.status"
-                                }
+                                },
+                                userDetails: 1
+
                             }
                         },
                         {

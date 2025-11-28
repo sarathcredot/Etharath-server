@@ -35,6 +35,8 @@ export type UserReqType = {
     role: string;
     password?: string;
     imgUrl?: string;
+    salesAgentTarget?: number;
+
 }
 
 

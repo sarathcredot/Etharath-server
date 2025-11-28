@@ -15,6 +15,10 @@ import salesAgent from "./routers/salesAgent"
 import fileUploadRouter from "./routers/fileuplo"
 import commonRouetr from "./routers/common"
 
+// cron job 
+
+import "../src/cron/salesAgentTargetCron"
+
 
 // Load environment variables
 dotenv.config();
@@ -73,5 +77,5 @@ app.use("/api/retailer", retailerRoute)
 
 
 
-export default app; 
+export default app;
 

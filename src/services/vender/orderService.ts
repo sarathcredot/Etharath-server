@@ -173,9 +173,28 @@ export const vendorOrderService = {
                             localField: "userId",
                             foreignField: "_id",
                             as: "userDetails",
-                        },
+                        }
                     },
-                    { $unwind: "$userDetails" },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
 
                     // Brand details
                     {
