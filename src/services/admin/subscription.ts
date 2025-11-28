@@ -475,7 +475,7 @@ export const adminSubscriptionService = {
 
                     let amount = 0;
 
-                    if (durationType === "yearly") {
+                    if (durationType === "year") {
 
                         const yearlyPrice = planDetails.price_monthly * 12;
                         const discount = yearlyPrice * (planDetails.yearly_off / 100);
