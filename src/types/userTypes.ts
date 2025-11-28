@@ -83,6 +83,7 @@ export type KycDetails = {
         business_hours: string;
         shop_contact_number: string;
         shop_photo_logo: string;
+        vendor_logo: string;
         geo_location: string;
 
     };

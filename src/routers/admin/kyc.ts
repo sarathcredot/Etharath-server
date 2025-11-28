@@ -13,7 +13,7 @@ router.get("/", adminKycController.getAllKyc)
 
 router.get("/:userId/kyc-details", adminKycController.getUserKycDetails)
 
-router.post("/:userId/create-kyc", validation(kycDetailsSchema), adminKycController.createUserKycDetails)
+router.post("/:id/create-kyc", validation(kycDetailsSchema), adminKycController.createUserKycDetails)
 
 
 router.put("/:userId/update-kyc", validation(kycDetailsSchema), adminKycController.updateUserKycDetails)
