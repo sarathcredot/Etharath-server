@@ -94,7 +94,7 @@ export const adminSubscriptionController = {
         try {
 
             const { planId } = req.params
-            console.log({planId},req.body)
+            console.log({ planId }, req.body)
             const result = await adminSubscriptionService.UpdatePlanDetailsById(planId, req.body)
 
             handleResponse.handleSuccess(res, result, "Subscription plan updated successfully", 200);
@@ -245,6 +245,24 @@ export const adminSubscriptionController = {
         } catch (error: any) {
 
             handleResponse.handleError(res, 500, error);
+
+        }
+    },
+
+    subscribeAPlanForUser: async (req: Request, res: Response) => {
+
+        try {
+
+
+            const { userId, planId, durationType } = req.body
+
+            const result = await adminSubscriptionService.subscribeAPlanForUser(userId, planId, durationType)
+
+            handleResponse.handleSuccess(res, result, "successfully purchased a plan", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
 
         }
     }

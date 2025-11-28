@@ -8,6 +8,8 @@ import { adminSubscriptionController } from "../../controllers/admin/subscriptio
 
 router.get("/", adminSubscriptionController.getAllSubscriptionPurchaseTransactions)
 
+router.put("/purchase-plan", adminSubscriptionController.subscribeAPlanForUser)
+
 router.get("/:planId", adminSubscriptionController.getPlanUnderAllActiveOrders)
 
 router.get("/:planId/order/:orderId", adminSubscriptionController.getSubScriptionOrderDetailsById)
