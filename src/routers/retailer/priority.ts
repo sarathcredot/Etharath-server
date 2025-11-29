@@ -5,11 +5,10 @@ import express from "express"
 const router = express.Router()
 
 
+router.get("/", priorityController.getPriority)
+router.post("/", priorityController.addPriority)
+router.put("/:brandId/update", priorityController.updatePriority)
 
-
-// router.get("/", priorityController.getPriority)
-// router.post("/", priorityController.addPriority)
-// router.put("/:brandId/update", priorityController.removeBrandPriority)
 
 
 

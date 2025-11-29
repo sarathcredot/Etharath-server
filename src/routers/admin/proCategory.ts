@@ -8,8 +8,8 @@ import { proCategoryController } from "../../controllers/admin/proCategoryContro
 
 
 router.get("/", proCategoryController.getAllCategory)
-router.post("/", proCategoryController.addCategory)
-router.delete("/", proCategoryController.deleteCategory)
+router.post("/", proCategoryController.createProductCategory)
+
 
 
 

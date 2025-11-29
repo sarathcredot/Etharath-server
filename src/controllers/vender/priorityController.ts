@@ -6,55 +6,56 @@ import { Request, Response } from 'express';
 
 export const priorityController = {
 
-    // addPriority: async (req: any, res: Response) => {
+    addPriority: async (req: any, res: Response) => {
 
-    //     try {
+        try {
 
-    //         const userId = req.user._id;
-           
+            const userId = req.user._id;
 
-    //         const result = await priorityService.addPriority(userId, req.body);
 
-    //         handleResponse.handleSuccess(res, result, "Priority brands added successfully", 200);
+            const result = await priorityService.addPriority(userId, req.body);
 
-    //     } catch (error: any) {
+            handleResponse.handleSuccess(res, result, "Priority brands added successfully", 200);
 
-    //         handleResponse.handleError(res, "", error.message, 500);
-    //     }
-    // },
+        } catch (error: any) {
 
-    // getPriority: async (req: any, res: Response) => {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
 
-    //     try {
+    getPriority: async (req: any, res: Response) => {
 
-    //         const userId = req.user._id;
+        try {
 
-    //         const result = await priorityService.getPriority(userId);
+            const userId = req.user._id;
 
-    //         handleResponse.handleSuccess(res, result, "Priority brands retrieved successfully", 200);
+            const result = await priorityService.getPriority(userId);
 
-    //     } catch (error: any) {
+            handleResponse.handleSuccess(res, result, "Priority brands retrieved successfully", 200);
 
-    //         handleResponse.handleError(res, "", error.message, 500);
-    //     }
-    // },
+        } catch (error: any) {
 
-    // removeBrandPriority: async (req: any, res: Response) => {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
 
-    //     try {
+    updatePriority: async (req: any, res: Response) => {
 
-    //         const userId = req.user._id;
-    //         const { brandId } = req.params;
+        try {
 
-    //         const result = await priorityService.removeBrandPriority(userId, brandId);
+            const userId = req.user._id;
+            const data = req.body;
 
-    //         handleResponse.handleSuccess(res, result, "Priority brand removed successfully", 200);
 
-    //     } catch (error: any) {
+            const result = await priorityService.updatePriority(userId, data);
 
-    //         handleResponse.handleError(res, "", error.message, 500);
-    //     }
-    // }
+            handleResponse.handleSuccess(res, result, "Priority brand updated successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    }
 
 }
 

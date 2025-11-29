@@ -10,13 +10,14 @@ import { proCategoryService } from "../../services/admin/proCategoryService"
 export const proCategoryController = {
 
 
-    addCategory: async (req: Request, res: Response) => {
+    createProductCategory: async (req: Request, res: Response) => {
 
         try {
 
-            const { proCategory } = req.body
-            const result = await proCategoryService.addCategory(proCategory)
-            handleResponse.handleSuccess(res, result, "Category added successfully", 200);
+
+            const result = await proCategoryService.createProductCategory(req.body);
+
+            handleResponse.handleSuccess(res, result, "Product category created successfully", 200);
 
         } catch (error: any) {
 
@@ -28,31 +29,13 @@ export const proCategoryController = {
     getAllCategory: async (req: Request, res: Response) => {
 
         try {
+            const result = await proCategoryService.getAllCategory();
 
-            const result = await proCategoryService.getAllCategorys()
-            handleResponse.handleSuccess(res, result, "Find categorys  successfully", 200);
-
-        } catch (error: any) {
-
-            handleResponse.handleError(res, "", error, 500);
-
-
-        }
-    },
-
-    deleteCategory: async (req: Request, res: Response) => {
-
-        try {
-
-            const { proCategory } = req.body
-            const result = await proCategoryService.deleteCategory(proCategory)
-            handleResponse.handleSuccess(res, result, "Category deleted successfully", 200);
-
+            handleResponse.handleSuccess(res, result, "Product categories fetched successfully", 200);
 
         } catch (error: any) {
 
             handleResponse.handleError(res, "", error, 500);
-
 
         }
     }

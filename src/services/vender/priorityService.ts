@@ -60,15 +60,55 @@ export const priorityService = {
 
                 resolve(priorityData);
 
-
-
-
             } catch (error: any) {
 
                 reject(error.message)
             }
         })
-    }
+    },
+
+    getPriority: (userId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const priority = await Priority.findOne({ userId })
+
+                    .populate("brands.brandId", "name")
+                    .populate("authorised_brands.brandId", "name");
+
+                resolve(priority);
+
+            } catch (error) {
+
+                reject(error);
+            }
+        });
+    },
+
+    updatePriority: async (userId: any, data: IcreatePriorty) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const updatedPriority = await Priority.findOneAndUpdate(
+                    { userId },
+                    { $set: data },
+                    { new: true, }
+                );
+
+                resolve(updatedPriority);
+
+            } catch (error) {
+
+                reject(error);
+            }
+        });
+    },
+
+
 
 
 
