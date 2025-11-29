@@ -74,7 +74,7 @@ const subOrdersSchema = new Schema({
 
     },
 
-    rial_end_date: {
+    trial_end_date: {
 
         type: Date
 
@@ -99,7 +99,7 @@ const subOrdersSchema = new Schema({
         transactionId: String,
         paidOn: Date
     },
-    invice: {
+    invoice: {
         type: String
     },
     invoice_id: {
