@@ -60,3 +60,21 @@ export const uploadFile = async (file: any) => {
     })
 
 }
+
+export const uploadMultipleFiles = async (files: any[]) => {
+    return new Promise(async (resolve, reject) => {
+        try {
+            const urls = [];
+
+            for (const file of files) {
+                const url = await uploadFile(file); // reuse single upload service
+                urls.push(url);
+            }
+
+            resolve(urls);
+        } catch (error: any) {
+            console.log("MULTI_UPLOAD_SERVICE_ERROR:", error.message);
+            reject(error.message);
+        }
+    });
+};
