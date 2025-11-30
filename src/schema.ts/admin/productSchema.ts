@@ -19,12 +19,13 @@ export const productSchema = z.object({
         .positive("Width must be greater than 0"),
 
     height: z
-        .number()
-        .positive("Height must be greater than 0"),
+        .any()
+        // .positive("Height must be greater than 0")
+        .optional(),
 
     size: z
-        .number()
-        .min(1, "Size is required")
+        .string()
+        
 
 
 
