@@ -62,7 +62,7 @@ const productSchema = new Schema<IProductType>({
     },
     size: {
 
-        type: Number,
+        type: String,
         // required: true
 
     },

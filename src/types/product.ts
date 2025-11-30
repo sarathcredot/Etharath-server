@@ -23,7 +23,7 @@ export interface IProductType extends Document {
     yearOfManufacturer: ObjectId,
     width: number,
     height: number,
-    size: number,
+    size: string,
     description: string,
     mrp: number,
     features: string[],
