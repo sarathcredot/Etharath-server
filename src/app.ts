@@ -15,6 +15,10 @@ import salesAgent from "./routers/salesAgent"
 import fileUploadRouter from "./routers/fileuploadDO"
 import commonRouetr from "./routers/common"
 
+// cron job 
+
+import "../src/cron/salesAgentTargetCron"
+
 
 // Load environment variables
 dotenv.config();

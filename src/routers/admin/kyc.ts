@@ -11,18 +11,18 @@ import { validation } from "../../utils/validation"
 
 router.get("/", adminKycController.getAllKyc)
 
-router.get("/:userId/kyc-details", adminKycController.getUserKycDetails)
+router.get("/:id/kyc-details", adminKycController.getUserKycDetails)
 
-router.post("/:userId/create-kyc", validation(kycDetailsSchema), adminKycController.createUserKycDetails)
-
-
-router.put("/:userId/update-kyc", validation(kycDetailsSchema), adminKycController.updateUserKycDetails)
+router.post("/:id/create-kyc", validation(kycDetailsSchema), adminKycController.createUserKycDetails)
 
 
-router.put("/:userId/verify-kyc", adminKycController.kycVerification)
+router.put("/:id/update-kyc", validation(kycDetailsSchema), adminKycController.updateUserKycDetails)
 
 
-router.delete("/:userId/kyc-delete", adminKycController.deleteUserKycDetails)
+router.put("/:id/verify-kyc", adminKycController.kycVerification)
+
+
+router.delete("/:id/kyc-delete", adminKycController.deleteUserKycDetails)
 
 
 

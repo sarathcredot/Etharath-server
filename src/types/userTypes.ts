@@ -21,7 +21,8 @@ export interface IUserType extends Document {
     vendorTag: string,
     active_plan: ObjectId | null,
     designation: string,
-    language: string[]
+    language: string[],
+    salesAgentTarget?: number
 
 }
 
@@ -34,6 +35,8 @@ export type UserReqType = {
     role: string;
     password?: string;
     imgUrl?: string;
+    salesAgentTarget?: number;
+
 }
 
 
@@ -83,6 +86,7 @@ export type KycDetails = {
         business_hours: string;
         shop_contact_number: string;
         shop_photo_logo: string;
+        vendor_logo: string;
         geo_location: string;
 
     };

@@ -76,7 +76,12 @@ const UserSchema = new Schema<IUserType>({
     designation: {
         type: String
     },
-    language: [String]
+    language: [String],
+    salesAgentTarget: {
+        type: Number,
+        default: 0
+    }
+
 
 }, { timestamps: true });
 

@@ -7,10 +7,13 @@ import { Schema, ObjectId, model } from "mongoose"
 
 const proCategorySchem = new Schema({
 
-    values: [
+    categoryName: {
+        type: String,
+        required: true
+    },
+    fields: [
         {
-            type: String,
-            required: true
+            type: String
         }
     ]
 })

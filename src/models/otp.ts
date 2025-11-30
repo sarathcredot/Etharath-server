@@ -14,6 +14,9 @@ const otpSchema = new Schema({
         type: String,
         required: true,
     },
+    emailOrPhoneNumber:{
+        type: String,
+    },
     expiresAt: {
 
         type: Date,

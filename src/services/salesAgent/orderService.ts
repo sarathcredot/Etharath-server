@@ -303,13 +303,13 @@ export const salesAgentOrderService = {
                     throw new Error("Server Error")
                 }
 
-                // remove this order by user sales agent preference
+                // // remove this order by user sales agent preference
 
-                await AgentAssignedUsers.updateOne({ salesAgentId },
-                    {
-                        $pull: { assignedUsers: { userId: result?.userId } }
-                    }
-                )
+                // await AgentAssignedUsers.updateOne({ salesAgentId },
+                //     {
+                //         $pull: { assignedUsers: { userId: result?.userId } }
+                //     }
+                // )
 
                 resolve({})
 

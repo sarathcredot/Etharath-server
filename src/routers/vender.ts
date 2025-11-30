@@ -13,6 +13,7 @@ import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive"
 import { vendorSubscriptionValidator } from "../middlewares/vendorSubscripstion"
 import vendorWarhouseRouter from "../routers/vender/warehouse"
 import priorityRouter from "./vender/priority"
+import customerRouter from "./vender/customer"
 
 
 
@@ -38,6 +39,7 @@ router.use("/subscription", vendorSubscriptionRouter)
 router.use("/dashboard", vendorDashboardRouter)
 router.use("/warehouse", vendorWarhouseRouter);
 router.use("/priority", priorityRouter);
+router.use("/customer", customerRouter);
 
 
 

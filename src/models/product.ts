@@ -52,18 +52,18 @@ const productSchema = new Schema<IProductType>({
     },
     width: {
         type: Number,
-        required: true
+        // required: true
 
     },
     height: {
         type: Number,
-        required: true
+        // required: true
 
     },
     size: {
 
         type: Number,
-        required: true
+        // required: true
 
     },
     description: {

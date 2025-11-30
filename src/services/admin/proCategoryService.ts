@@ -2,85 +2,58 @@
 
 import { ProCategory } from "../../models/productCategory"
 
-
+type ICategoryData = [
+    {
+        categoryName: string;
+        fields: string[];
+    }
+];
 
 export const proCategoryService = {
 
-
-    addCategory: (data: string) => {
+    createProductCategory: (data: ICategoryData) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                //  check this category is exist
+                data.forEach(async (category) => {
 
-                const existCategory = await ProCategory.findOne({ values: data })
-                if (existCategory) {
+                    const newCategory = new ProCategory({
+                        categoryName: category.categoryName,
+                        fields: category.fields
+                    });
+                    await newCategory.save();
+                });
 
-                    throw new Error("This product category already exists ")
-                }
 
-                const result = await ProCategory.updateOne({},
-                    {
-                        $push: {
-                            values: data
-                        }
-                    },
-                    { upsert: true }
-                )
+                resolve({});
 
-                resolve(result)
+            } catch (error) {
 
-            } catch (error: any) {
-
-                reject(error.message)
+                reject(error);
             }
-        })
+        });
     },
 
-    getAllCategorys: () => {
-
+    getAllCategory: () => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const result = await ProCategory.find()
+                const categories = await ProCategory.find();
 
-                resolve(result)
+                resolve(categories);
 
-            } catch (error: any) {
+            } catch (error) {
 
-                reject(error.message)
+                reject(error);
             }
-        })
-
+        });
     },
 
-    deleteCategory: (data: string) => {
 
-        return new Promise(async (resolve, reject) => {
-
-            try {
-
-                const result = await ProCategory.updateOne({},
-                    {
-                        $pull: {
-                            values: data
-                        }
-                    },
-                    { upsert: true }
-                )
-
-                resolve(result)
-
-            } catch (error: any) {
-
-                reject(error.message)
-            }
-        })
-    }
 }
 
 

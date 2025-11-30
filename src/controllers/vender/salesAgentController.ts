@@ -20,27 +20,27 @@ export const vendorSalesAgentController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, 500, error.message);
+            handleResponse.handleError(res, "", error.message, 500);
         }
 
     },
 
-    createSalesAgent: async (req:any, res: Response) => {
+    createSalesAgent: async (req: any, res: Response) => {
 
         const data = req.body;
         const vendorId = req.user?.id;
 
-        console.log({data})
+        console.log({ data })
 
         try {
 
-            const result = await vendorSalesAgentService.createSalesAgent(vendorId,data);
+            const result = await vendorSalesAgentService.createSalesAgent(vendorId, data);
 
             handleResponse.handleSuccess(res, result, "Sales agent created successfully", 200);
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, 500, error.message);
+            handleResponse.handleError(res, "", error.message, 500);
         }
 
 
@@ -50,8 +50,8 @@ export const vendorSalesAgentController = {
     },
 
     getSalesAgentById: async (req: Request, res: Response) => {
-        
-        const {agentId} = req.params;
+
+        const { agentId } = req.params;
 
         try {
 
@@ -61,7 +61,7 @@ export const vendorSalesAgentController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, 500, error.message);
+            handleResponse.handleError(res, "", error.message, 500);
         }
 
     },
@@ -79,10 +79,132 @@ export const vendorSalesAgentController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, 500, error.message);
+            handleResponse.handleError(res, "", error.message, 500);
         }
 
-    }
+    },
+
+    updateSalesAgentTarget: async (req: Request, res: Response) => {
+
+        try {
+
+            const { agentId } = req.params
+            const { newTarget } = req.body
+
+
+            const result: any = await vendorSalesAgentService.updateSalesAgentTarget(agentId, newTarget)
+
+            handleResponse.handleSuccess(res, result, "Target updated", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+    getSalesAgentTarget: async (req: Request, res: Response) => {
+
+        try {
+
+            const { agentId } = req.params
+            const { month, year } = req.query
+
+
+            const result: any = await vendorSalesAgentService.getSalesAgentTarget(agentId, month, year)
+
+            handleResponse.handleSuccess(res, result, result.msg, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+    getAllAssignedOrdersbySalesAgent: async (req: Request, res: Response) => {
+        try {
+
+            const { agentId } = req.params
+            const {
+                search,
+                status,
+                page,
+                limit
+
+            } = req.query
+
+            const result = await vendorSalesAgentService.getAllAssignedOrdersbySalesAgent(agentId, {
+                search,
+                status,
+                page: Number(page),
+                limit: Number(limit)
+            })
+
+            handleResponse.handleSuccess(res, result, "Orders fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+    getAllAssignedClaimsBySalesAgent: async (req: Request, res: Response) => {
+        try {
+
+            const { agentId } = req.params
+            const {
+                search,
+                status,
+                page,
+                limit
+
+            } = req.query
+
+            const result = await vendorSalesAgentService.getAllAssignedClaimsBySalesAgent(agentId, {
+                search,
+                status,
+                page: Number(page),
+                limit: Number(limit)
+            })
+
+            handleResponse.handleSuccess(res, result, "Claims fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+    getallAssignedCustomersBySalesAgent: async (req: Request, res: Response) => {
+        try {
+
+            const { agentId } = req.params
+            const {
+                search,
+                page,
+                limit
+
+            } = req.query
+
+            const result = await vendorSalesAgentService.getallAssignedCustomersBySalesAgent(agentId, {
+                search,
+                page: Number(page),
+                limit: Number(limit)
+            })
+
+            handleResponse.handleSuccess(res, result, "Customers fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+
 }
 
 

@@ -48,6 +48,10 @@ router.put("/:id/priority/", adminUserController.updatePriority)
 router.get("/vendor/:id/all-stocks", adminUserController.getVendorAllStocks)
 router.get("/vendor/:id/all-orders", adminUserController.getVendorAllOrders)
 router.get("/vendor/:id/sales-agents", adminUserController.getVendorUnderAllSalesAgent)
+router.get("/vendor/:id/warehouse", adminUserController.getVendorAllWarehouse)
+router.post("/vendor/:id/warehouse", adminUserController.createAWarehouse)
+router.get("/vendor/:id/warehouse/:warehouseId", adminUserController.getWarehouseDetailsById)
+
 
 router.get("/retailer/:id/all-orders", adminUserController.getRetailerAllOrders)
 

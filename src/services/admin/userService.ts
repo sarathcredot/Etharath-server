@@ -11,7 +11,7 @@ export const
     adminUserService = {
 
 
-        // create vendor
+        // create user
 
         createAUser_new: (data: IcreateUser) => {
 
@@ -109,7 +109,7 @@ export const
 
                     const user = await createUser.save();
 
-                    resolve({})
+                    resolve(user)
 
                 } catch (error: any) {
 
@@ -123,9 +123,26 @@ export const
         getAllUsers: async (role: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const venders = await User.find({ role: role }).sort({ createdAt: -1 } );
-                    resolve(venders);
-                } catch (error) {
+            const users = await User.aggregate([
+                {
+                    $match: { role: role }
+                },
+                {
+                    $sort: { createdAt: -1 }
+                },
+                {
+                    $lookup: {
+                        from: "kycs",          // KYC collection name (check DB: usually 'kycs')
+                        localField: "_id",
+                        foreignField: "createdBy",
+                        as: "kycDetails"
+                    }
+                },
+                { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+            ]);
+
+        resolve(users);
+    } catch (error) {
                     reject(error);
                 }
             });

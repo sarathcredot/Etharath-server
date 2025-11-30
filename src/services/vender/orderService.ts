@@ -173,9 +173,28 @@ export const vendorOrderService = {
                             localField: "userId",
                             foreignField: "_id",
                             as: "userDetails",
-                        },
+                        }
                     },
-                    { $unwind: "$userDetails" },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
 
                     // Brand details
                     {
@@ -371,7 +390,73 @@ export const vendorOrderService = {
 
             }
         });
-    }
+    },
+
+    updateOrderPrice: (orderId: any, newPrice: number) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                if (newPrice <= 0) {
+                    throw new Error("Invalid price")
+                }
+
+                const orderRecord = await Order.findById(orderId)
+
+                if (!orderRecord) {
+                    throw new Error("Order not found")
+                }
+
+                orderRecord.price = newPrice
+                orderRecord.totalPrice = newPrice * orderRecord.quantity
+
+                await orderRecord.save()
+
+                resolve(orderRecord)
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        }
+        )
+    },
+
+    addDiscountinOrder: (orderId: any, discount: number) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                if (discount < 0 || discount > 100) {
+                    throw new Error("Invalid discount value")
+                }
+
+                const orderRecord = await Order.findById(orderId)
+
+                if (!orderRecord) {
+                    throw new Error("Order not found")
+                }
+
+                const discountAmount = (orderRecord.totalPrice * discount) / 100;
+                const newPrice = orderRecord.totalPrice - discountAmount;
+
+                orderRecord.totalPrice = Number(newPrice.toFixed(2));
+                orderRecord.isDiscounted = true;
+                orderRecord.discount = discount;
+
+                await orderRecord.save();
+
+                resolve(orderRecord)
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        }
+        )
+    },
 
 
 }
