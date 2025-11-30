@@ -1,30 +1,32 @@
 
 import nodemailer from "nodemailer"
+import dotenv from 'dotenv';
 
+dotenv.config();
 
 export const sendEmail = async ({ to, subject, otp }: { to: string, subject: string, otp: string }) => {
 
 
-    return new Promise(async (resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
 
-        try {
+    try {
 
-            // 1. Create a transporter
-            const transporter = nodemailer.createTransport({
-                service: "gmail",
-                auth: {
-                    user: process.env.EMAIL,
-                    pass: process.env.EMAIL_PASSWORD,
-                },
-            });
+      // 1. Create a transporter
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: process.env.EMAIL,
+          pass: process.env.EMAIL_PASSWORD,
+        },
+      });
 
 
-            const mailOptions = {
-                from: `"Etarath" <${process.env.EMAIL}>`,
-                to: to,
-                subject: subject,
-                // text: text,
-                html: `
+      const mailOptions = {
+        from: `"Etarath" <${process.env.EMAIL}>`,
+        to: to,
+        subject: subject,
+        // text: text,
+        html: `
   <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
     <h2 style="color: #1a73e8; text-align: center; margin-bottom: 20px;">Password Reset Verification</h2>
     <p style="font-size: 15px; line-height: 1.6;">
@@ -54,18 +56,18 @@ export const sendEmail = async ({ to, subject, otp }: { to: string, subject: str
   </div>
 `
 
-            };
+      };
 
 
-            const info = await transporter.sendMail(mailOptions);
-            console.log("✅ Email sent successfully!");
-            console.log("📨 Message ID:", info.messageId);
+      const info = await transporter.sendMail(mailOptions);
+      console.log("✅ Email sent successfully!");
+      console.log("📨 Message ID:", info.messageId);
 
-            resolve({})
+      resolve({})
 
-        } catch (error: any) {
+    } catch (error: any) {
 
-            reject(error.message)
-        }
-    })
+      reject(error.message)
+    }
+  })
 }
