@@ -5,7 +5,7 @@ import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import { genarateOtp } from "../../utils/otp"
 import { VERIFY_STATUS, USER_ROLES } from "../../utils/constants"
-import { sendEmail } from "../../services/emailService"
+import { emailService } from "../../services/emailService"
 import { text } from "stream/consumers"
 
 
@@ -197,8 +197,8 @@ export const authService = {
         })
     },
 
-   
-    
+
+
     verifyOtp: (data: { emailOrPhoneNumber: string, otp: string }) => {
 
         return new Promise(async (resolve, reject) => {
@@ -309,8 +309,9 @@ export const authService = {
                 const otpData = await final.save()
 
                 // send otp in email
+                console.log("sending otp email for forget password ", userExit)
 
-                await sendEmail({
+                await emailService.sendOtpEmail({
                     to: userExit.email,
                     subject: "Reset your password",
                     otp: otpData.otp
@@ -319,7 +320,7 @@ export const authService = {
                 resolve("OTP sent to your registered mobile number")
 
             } catch (error: any) {
-
+                console.log("error in forget password service ", error)
                 reject(error.message)
             }
         })

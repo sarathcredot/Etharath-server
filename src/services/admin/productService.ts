@@ -317,6 +317,18 @@ export const adminProductService = {
                             $match: query
                         },
                         {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "requestedBy",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+                        {
                             $lookup: {
                                 from: "users",
                                 localField: "requestedBy",
@@ -329,6 +341,7 @@ export const adminProductService = {
                         {
                             $unwind: "$requestedBy"
                         },
+                        
                         {
                             $lookup: {
                                 from: "products",
