@@ -17,8 +17,7 @@ import commonRouetr from "./routers/common"
 
 // cron job 
 
-import "../src/cron/salesAgentTargetCron"
-
+import "./cron/salesAgentTargetCron";
 
 // Load environment variables
 dotenv.config();
