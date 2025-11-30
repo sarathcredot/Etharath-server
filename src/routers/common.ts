@@ -95,4 +95,51 @@ router.get("/attributes", async (req: Request, res: Response) => {
     }
 })
 
+router.post("/request-otp", async (req: Request, res: Response) => {
+
+    try {
+
+        const { emailOrPhoneNumber, type } = req.body
+
+        if (!emailOrPhoneNumber) {
+            throw new Error("Email or Phone number is required");
+        }
+
+        if (!type) {
+            throw new Error("Type is required");
+        }
+
+        await commonService.phoneNumerAndEmailOtpRequest(emailOrPhoneNumber, type)
+
+        handleResponse.handleSuccess(res, {}, "OTP sent successfully", 200);
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+    }
+})
+
+router.post("/verify-otp", async (req: Request, res: Response) => {
+
+    try {
+
+        const { emailOrPhoneNumber, otp } = req.body
+
+        if (!emailOrPhoneNumber) {
+            throw new Error("Email or Phone number is required");
+        }
+
+        if (!otp) {
+            throw new Error("OTP is required");
+        }
+
+        await commonService.phoneNumerAndEmailOtpverify(emailOrPhoneNumber, otp)
+
+        handleResponse.handleSuccess(res, {}, "OTP verified successfully", 200);
+
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+    }
+})
+
 export default router;
