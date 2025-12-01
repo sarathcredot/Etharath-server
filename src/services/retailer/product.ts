@@ -327,9 +327,22 @@ export const retailerProductService = {
                         $match: {
                             "warehouseDetails.issuspended": { $ne: true }
                         }
-                    }
+                    },
 
-                ]
+                    {
+                        $lookup: {
+                            from: "offers",
+                            localField: "ProductOffer",
+                            foreignField: "_id",
+                            as: "productOfferDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productOfferDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                ];
 
                 if (search) {
                     pipeline.push({
@@ -598,6 +611,19 @@ export const retailerProductService = {
                         },
                     },
                     { $unwind: "$productDetails" },
+
+                    {
+                        $lookup: {
+                            from: "offers",
+                            localField: "ProductOffer",
+                            foreignField: "_id",
+                            as: "productOfferDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productOfferDetails", preserveNullAndEmptyArrays: true }
+                    },
 
                     // brand lookup
                     {

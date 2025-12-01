@@ -192,6 +192,10 @@ const ProductStocksSchema = new Schema({
         type: Boolean,
         default: false
 
+    },
+    ProductOffer: {
+        type: Schema.Types.ObjectId,
+        ref: "ProductOffer",
     }
 },
 

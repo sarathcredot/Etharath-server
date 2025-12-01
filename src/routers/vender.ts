@@ -14,6 +14,7 @@ import { vendorSubscriptionValidator } from "../middlewares/vendorSubscripstion"
 import vendorWarhouseRouter from "../routers/vender/warehouse"
 import priorityRouter from "./vender/priority"
 import customerRouter from "./vender/customer"
+import offerRouter from "./vender/productOffer"
 
 
 
@@ -40,6 +41,7 @@ router.use("/dashboard", vendorDashboardRouter)
 router.use("/warehouse", vendorWarhouseRouter);
 router.use("/priority", priorityRouter);
 router.use("/customer", customerRouter);
+router.use("/offer", offerRouter);
 
 
 
