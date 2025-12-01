@@ -9,6 +9,9 @@ import mime from "mime-types";
 import csvParser from "csv-parser";
 import { rejects } from "assert";
 import { ImageTem } from "../../models/bulkImageUploding"
+import { Attributes } from "../../models/attribute"
+import { Product } from "../../models/product";
+import { any } from "zod";
 
 
 dotenv.config();
@@ -189,7 +192,7 @@ export const buikImportService = {
                                     imageUrl: img1,
                                     imageUrl2: img2,
                                     priority: Number(row.priority),
-                                    isActive: row.isActive === "true"
+                                    // isActive: row.isActive === "true"
                                 });
                             }
 
@@ -315,7 +318,157 @@ export const buikImportService = {
                 reject(error)
             }
         })
+    },
+
+    importAttributes: (filePath: string) => {
+        return new Promise(async (resolve, reject) => {
+
+            try {
+                const rows: any[] = [];
+
+                fs.createReadStream(filePath)
+                    .pipe(csvParser())
+                    .on("data", (row) => rows.push(row))
+                    .on("end", async () => {
+                        // Prepare arrays
+                        const originArr: any[] = [];
+                        const yomArr: any[] = [];
+
+                        for (const r of rows) {
+
+                            // Validate data
+                            if (!r.origin_value || !r.yom_value) {
+                                console.log("Skipping row: missing required fields", r);
+                                continue;
+                            }
+
+                            // Push origin
+                            originArr.push({
+                                value: r.origin_value.trim(),
+                                // status: r.origin_status === "true",
+                                priority: Number(r.origin_priority) || 0
+                            });
+
+                            // Push yearOfManufacturer
+                            yomArr.push({
+                                value: r.yom_value.trim(),
+                                // status: r.yom_status === "true",
+                                priority: Number(r.yom_priority) || 0
+                            });
+                        }
+
+                        // Save into DB (single document)
+                        await Attributes.create({
+                            origin: originArr,
+                            yearOfManufacturer: yomArr
+                        });
+
+                        // Delete file
+                        fs.unlinkSync(filePath);
+
+                        resolve({
+                            insertedOrigin: originArr.length,
+                            insertedYOM: yomArr.length
+                        });
+                    });
+
+            } catch (error) {
+                reject(error);
+            }
+        });
+    },
+
+    ImportProducts: (csvPath: string) => {
+        return new Promise(async (resolve, reject) => {
+
+            const results: any[] = [];
+
+            try {
+                // STEP 1: Read CSV
+                fs.createReadStream(csvPath)
+                    .pipe(csvParser())
+                    .on("data", (row) => results.push(row))
+                    .on("end", async () => {
+
+                        for (const row of results) {
+
+                            // ----------- VALIDATION ----------
+                            if (!row.productName) continue;
+                            if (!row.brand) continue;
+                            if (!row.origin) continue;
+                            if (!row.yearOfManufacturer) continue;
+
+                            // --------- FIND BRAND ----------
+                            const brand = await Brand.findOne({ name: row.brand.trim() });
+                            if (!brand) continue;
+
+                            // -------- FIND ORIGIN ----------
+                            const origin: any = await Attributes.findOne({
+                                "origin.value": row.origin.trim()
+                            });
+
+                            if (!origin) continue;
+
+                            const originId = origin.origin.find(
+                                (o: any) => o.value === row.origin.trim()
+                            )._id;
+
+                            // -------- FIND YEAR OF MANUFACTURER ----------
+                            const yom: any = await Attributes.findOne({
+                                "yearOfManufacturer.value": row.yearOfManufacturer.trim()
+                            });
+
+                            if (!yom) continue;
+
+                            const yomId = yom.yearOfManufacturer.find(
+                                (y: any) => y.value === row.yearOfManufacturer.trim()
+                            )._id;
+
+                            // -------- FIND IMAGES ----------
+                            const images: string[] = [];
+
+                            for (let key of ["image1", "image2", "image3" , "image4"]) {
+                                if (row[key]) {
+                                    const imgDoc: any = await ImageTem.findOne({ originalName: row[key].trim() });
+                                    if (imgDoc) images.push(imgDoc.url);
+                                }
+                            }
+
+                            // -------- FEATURES ----------
+                            const features = row.features
+                                ? row.features.split(",").map((f: string) => f.trim())
+                                : [];
+
+                            // -------- CREATE PRODUCT ----------
+                            await Product.create({
+                                productName: row.productName.trim(),
+                                brand: brand._id,
+                                priority: Number(row.priority) || 0,
+                                category: row.category?.trim(),
+                                imageUrl: images,
+                                // mrp: Number(row.mrp) || 0,
+                                origin: originId,
+                                yearOfManufacturer: yomId,
+                                width: Number(row.width) || undefined,
+                                height: Number(row.height) || undefined,
+                                size: row.size?.trim(),
+                                description: row.description?.trim(),
+                                features,
+                                createdBY: null
+                            });
+
+                        }
+
+                        fs.unlinkSync(csvPath);
+                        resolve({});
+                    })
+            } catch (err) {
+                reject(err);
+            }
+        });
     }
+
+
 
 
 } 

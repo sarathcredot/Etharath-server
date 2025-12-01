@@ -44,6 +44,10 @@ router.post("/images", uploadZip.single("zipFile"), buikImportController.importI
 
 router.post("/brands", upload.single("file"), buikImportController.importBrandsData)
 
+router.post("/attributes", upload.single("file"), buikImportController.importAttributes)
+
+router.post("/products", upload.single("file"), buikImportController.ImportProducts)
+
 
 
 

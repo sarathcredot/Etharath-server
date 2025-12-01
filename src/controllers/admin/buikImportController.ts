@@ -53,7 +53,7 @@ export const buikImportController = {
         try {
 
             if (!req.file) {
-                throw new Error("ZIP file required")
+                throw new Error("file required")
             }
 
             const result = await buikImportService.importBrandsData(req.file.path)
@@ -67,7 +67,51 @@ export const buikImportController = {
 
         }
 
-    }
+    },
+
+    importAttributes: async (req: any, res: Response) => {
+
+        try {
+
+            if (!req.file) {
+                throw new Error("file required")
+            }
+
+            const result = await buikImportService.importAttributes(req.file.path)
+
+            handleResponse.handleSuccess(res, result, "Attributes Created successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+
+        }
+
+    },
+
+
+    ImportProducts: async (req: any, res: Response) => {
+
+        try {
+
+            if (!req.file) {
+                throw new Error("file required")
+            }
+
+            const result = await buikImportService.ImportProducts(req.file.path)
+
+            handleResponse.handleSuccess(res, result, "Products Created successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+
+        }
+
+    },
+
 
 
 } 
