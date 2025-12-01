@@ -83,7 +83,7 @@ export const emailService = {
   },
 
 
-  sendNotificationEmail: ({ to, subject, message }: { to: string, subject: string, message: string }) => {
+  sendNotificationEmail: ({ to, subject, html }: { to: any, subject: any, html: any }) => {
 
     return new Promise(async (resolve, reject) => {
 
@@ -93,7 +93,7 @@ export const emailService = {
           from: `"Etarath" <${process.env.EMAIL}>`,
           to: to,
           subject: subject,
-          text: message,
+          html: html
         };
         const info = await transporter.sendMail(mailOptions);
         console.log("✅ Email sent successfully!");
