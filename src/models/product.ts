@@ -86,7 +86,7 @@ const productSchema = new Schema<IProductType>({
     createdBY: {
 
         type: Schema.Types.ObjectId,
-        required: true,
+        // required: true,
 
     },
 },
