@@ -158,17 +158,17 @@ export const buikImportService = {
 
                                 if (!row.name) throw new Error("Brand name is required");
 
-                                if (!row.imageUrl || !row.imageUrl2)
+                                if (!row.imageUrl)
                                     throw new Error(`Images missing for brand ${row.name}`);
 
                                 if (isNaN(Number(row.priority)))
                                     throw new Error(`Invalid priority for brand ${row.name}`);
 
-                                if (row.isActive !== "true" && row.isActive !== "false")
-                                    throw new Error(`Invalid isActive value for brand ${row.name}`);
+                                // if (row.isActive !== "true" && row.isActive !== "false")
+                                //     throw new Error(`Invalid isActive value for brand ${row.name}`);
 
                                 let img1: any = ""
-                                let img2: any = ""
+                                // let img2: any = ""
 
                                 if (row?.imageUrl) {
                                     const doc1 = await ImageTem.findOneAndDelete({
@@ -179,18 +179,18 @@ export const buikImportService = {
                                 }
 
                                 // --- Find & Delete img2 ---
-                                if (row?.imageUrl2) {
-                                    const doc2 = await ImageTem.findOneAndDelete({
-                                        originalName: row.imageUrl2.trim()
-                                    });
+                                // if (row?.imageUrl2) {
+                                //     const doc2 = await ImageTem.findOneAndDelete({
+                                //         originalName: row.imageUrl2.trim()
+                                //     });
 
-                                    if (doc2) img2 = doc2.url;
-                                }
+                                //     if (doc2) img2 = doc2.url;
+                                // }
                                 // save into DB
                                 await Brand.create({
                                     name: row.name,
                                     imageUrl: img1,
-                                    imageUrl2: img2,
+                                    // imageUrl2: img2,
                                     priority: Number(row.priority),
                                     // isActive: row.isActive === "true"
                                 });
@@ -337,7 +337,7 @@ export const buikImportService = {
                         for (const r of rows) {
 
                             // Validate data
-                            if (!r.origin_value || !r.yom_value) {
+                            if (!r.origin_value || !r.year_value) {
                                 console.log("Skipping row: missing required fields", r);
                                 continue;
                             }
@@ -351,17 +351,43 @@ export const buikImportService = {
 
                             // Push yearOfManufacturer
                             yomArr.push({
-                                value: r.yom_value.trim(),
+                                value: r.year_value.trim(),
                                 // status: r.yom_status === "true",
-                                priority: Number(r.yom_priority) || 0
+                                priority: Number(r.year_priority) || 0
                             });
                         }
 
-                        // Save into DB (single document)
-                        await Attributes.create({
-                            origin: originArr,
-                            yearOfManufacturer: yomArr
-                        });
+
+
+                        // Insert attributes with DE-DUPLICATION
+                        const updateData: any = {};
+
+                        if (originArr.length > 0) {
+                            updateData.origin = {
+                                $each: originArr
+                            };
+                        }
+
+                        if (yomArr.length > 0) {
+                            updateData.yearOfManufacturer = {
+                                $each: yomArr
+                            };
+                        }
+
+                        // Use addToSet to avoid duplicates
+                        const result = await Attributes.updateOne(
+                            {},
+                            {
+                                $addToSet: updateData
+                            },
+                            { upsert: true }
+                        );
+
+                        // // Save into DB (single document)
+                        // await Attributes.create({
+                        //     origin: originArr,
+                        //     yearOfManufacturer: yomArr
+                        // });
 
                         // Delete file
                         fs.unlinkSync(filePath);
@@ -427,9 +453,9 @@ export const buikImportService = {
                             // -------- FIND IMAGES ----------
                             const images: string[] = [];
 
-                            for (let key of ["image1", "image2", "image3" , "image4"]) {
+                            for (let key of ["image1", "image2", "image3", "image4"]) {
                                 if (row[key]) {
-                                    const imgDoc: any = await ImageTem.findOne({ originalName: row[key].trim() });
+                                    const imgDoc: any = await ImageTem.findOneAndDelete({ originalName: row[key].trim() });
                                     if (imgDoc) images.push(imgDoc.url);
                                 }
                             }

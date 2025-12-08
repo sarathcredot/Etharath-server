@@ -16,7 +16,7 @@ const BrandSchema = new Schema<IBrand>(
   {
     name: { type: String, required: true, trim: true },
     imageUrl: { type: String, required: true },
-    imageUrl2: { type: String, required: true },
+    imageUrl2: { type: String,  },
     isActive: { type: Boolean, default: true },
     priority: { type: Number, required: true },
 

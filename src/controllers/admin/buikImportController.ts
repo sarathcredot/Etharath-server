@@ -37,7 +37,7 @@ export const buikImportController = {
                 throw new Error("Invalid ZIP file format");
             }
 
-            const result = await buikImportService.importImages(req.files)
+            const result = await buikImportService.importImages(req.file)
 
             handleResponse.handleSuccess(res, result, "Images uploaded successfully", 200);
 
