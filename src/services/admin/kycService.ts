@@ -83,6 +83,19 @@ export const adminKycService = {
                     throw new Error("already attached kyc details")
                 }
 
+
+                // chekc this emial already exist
+
+                const emailExist = await Kyc.findOne({ email: data?.kycDetails?.email })
+
+                if (emailExist) {
+
+                    throw new Error("This email already exist in KYC")
+
+                }
+
+
+
                 const final = new Kyc({
                     createdBy: data.createdBy,
                     ...data.kycDetails,
