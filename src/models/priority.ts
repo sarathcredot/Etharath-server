@@ -50,7 +50,10 @@ const prioritySchema = new Schema({
 
     typeOfTyers: [
         String
-    ]
+    ],
+    creidtDays: {
+        type: String
+    }
 
 
 });

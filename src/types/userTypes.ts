@@ -22,7 +22,8 @@ export interface IUserType extends Document {
     active_plan: ObjectId | null,
     designation: string,
     language: string[],
-    salesAgentTarget?: number
+    salesAgentTarget?: number,
+    eidExpiryDate: any
 
 }
 
