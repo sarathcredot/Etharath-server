@@ -98,8 +98,9 @@ export const emailService = {
         const info = await transporter.sendMail(mailOptions);
         console.log("✅ Email sent successfully!");
         console.log("📨 Message ID:", info.messageId);
+        resolve(info);
       } catch (error: any) {
-        reject(error.message);
+        reject(error);
       }
     });
   },
