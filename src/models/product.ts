@@ -86,7 +86,7 @@ const productSchema = new Schema<IProductType>({
     createdBY: {
 
         type: Schema.Types.ObjectId,
-        required: true,
+        // required: true,
 
     },
 },
@@ -192,6 +192,10 @@ const ProductStocksSchema = new Schema({
         type: Boolean,
         default: false
 
+    },
+    ProductOffer: {
+        type: Schema.Types.ObjectId,
+        ref: "ProductOffer",
     }
 },
 

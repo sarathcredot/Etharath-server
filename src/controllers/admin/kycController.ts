@@ -18,6 +18,8 @@ export const
 
             } catch (error: any) {
 
+                
+
                 handleResponse.handleError(res, "", error, 500)
 
             }
@@ -40,7 +42,7 @@ export const
 
         },
         createUserKycDetails: async (req: any, res: Response) => {
-
+            console.log('req.body = ', req.body,req.params);
             try {
 
                 const { id } = req.params
@@ -51,13 +53,15 @@ export const
                     createdBy: id,
                     kycDetails: req.body
                 }
+
+                console.log('data = ', data);
                 const result = await adminKycService.createKyc(data)
 
                 handleResponse.handleSuccess(res, result, "create kyc succssfully", 200)
 
             } catch (error: any) {
-
-                handleResponse.handleError(res, "", error, 500)
+                console.log('error = ', error);
+                handleResponse.handleError(res, "", error, 400)
             }
 
         },

@@ -94,6 +94,14 @@ const kycSchema = new Schema({
         required: true,
         unique: true
     },
+    tradeLicenseRegistrationDate: {
+        type: Date,
+        required: true
+    },
+    tradeLicenseExpiryDate: {
+        type: Date,
+        required: true
+    },
     documents: {
         tradeLicense: {
             type: String,
@@ -138,7 +146,7 @@ const kycSchema = new Schema({
     geo_location: {
 
         type: String,
-        
+
     },
 
     kycStatus: {

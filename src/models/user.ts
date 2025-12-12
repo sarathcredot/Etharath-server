@@ -65,6 +65,9 @@ const UserSchema = new Schema<IUserType>({
         type: String,
         default: ""
     },
+    eidExpiryDate: {
+        type: Date,
+    },
     vendorTag: {
         type: String
     },

@@ -13,7 +13,7 @@ import { priorityService } from "../../services/admin/priorityService"
 export const adminUserController = {
 
     createAUser: async (req: Request, res: Response) => {
-
+        console.log('req.body = ', req.body);
 
         try {
 
@@ -23,7 +23,7 @@ export const adminUserController = {
 
 
         } catch (error: any) {
-
+            console.log('error = ', error);
 
             handleResponse.handleError(res, "", error, 500);
 
