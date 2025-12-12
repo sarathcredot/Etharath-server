@@ -94,6 +94,13 @@ export const adminKycService = {
 
                 }
 
+                const tradeLicenseNumberExist = await Kyc.findOne({ tradeLicenseNumber: data?.kycDetails?.tradeLicenseNumber })
+
+                if (tradeLicenseNumberExist) {
+
+                    throw new Error("This TradeLicenseNumber already exist in KYC")
+
+                }
 
 
                 const final = new Kyc({
