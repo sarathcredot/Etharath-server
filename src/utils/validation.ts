@@ -25,6 +25,7 @@ import { Request, Response, NextFunction } from 'express';
 import { handleResponse } from './responseHandler';
 
 export const validation = (schema: z.ZodTypeAny) => (req: Request, res: Response, next: NextFunction) => {
+    console.log("value", req.body)
     try {
         console.log("value", req.body)
         schema.parse(req.body);
@@ -43,6 +44,7 @@ export const validation = (schema: z.ZodTypeAny) => (req: Request, res: Response
 
             return handleResponse.handleError(res, "validation error", errorMessage, 400);
         }
+        console.log('unknown validation error = ', error);
         next(error);
     }
 };

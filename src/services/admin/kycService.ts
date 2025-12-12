@@ -86,7 +86,7 @@ export const adminKycService = {
                 const final = new Kyc({
                     createdBy: data.createdBy,
                     ...data.kycDetails,
-                    kycStatus: "approved"
+                    // kycStatus: "approved"
                 })
 
                 const result = await final.save()
@@ -94,7 +94,7 @@ export const adminKycService = {
                 const userDetails = await User.findOneAndUpdate({ _id: data.createdBy }, {
 
                     $set: {
-                        isVerified: 'approved'
+                        isVerified: 'pending'
                     }
                 },
                     { new: true }
