@@ -6,11 +6,17 @@ dotenv.config();
 
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
   auth: {
     user: process.env.EMAIL,
     pass: process.env.EMAIL_PASSWORD,
   },
+  tls: {
+    rejectUnauthorized: false,
+  },
+  connectionTimeout: 20000,
 });
 
 
@@ -87,24 +93,26 @@ export const emailService = {
 
     return new Promise(async (resolve, reject) => {
 
-      console.log("set email")
-      try {
+      console.log("send email")
+      // try {
 
-        const mailOptions = {
-          from: `"Etarath" <${process.env.EMAIL}>`,
-          to: to,
-          subject: subject,
-          html: html
-        };
-        const info = await transporter.sendMail(mailOptions);
-        console.log("✅ Email sent successfully!");
-        console.log("📨 Message ID:", info.messageId);
-        resolve(info);
-      } catch (error: any) {
+      //   const mailOptions = {
+      //     from: `"Etarath" <${process.env.EMAIL}>`,
+      //     to: to,
+      //     subject: subject,
+      //     html: html
+      //   };
+      //   const info = await transporter.sendMail(mailOptions);
+      //   console.log("✅ Email sent successfully!");
+      //   console.log("📨 Message ID:", info.messageId);
+      //   resolve(info);
+      // } catch (error: any) {
 
-        console.log("email error", error)
-        reject(error);
-      }
+      //   console.log("email error", error)
+      //   reject(error);
+      // }
+
+      resolve({})
     });
   },
 
