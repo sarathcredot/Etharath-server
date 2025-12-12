@@ -74,6 +74,7 @@ export const adminKycService = {
 
         return new Promise(async (resolve, reject) => {
 
+            console.log("create kyc")
             try {
 
                 const checkExistKyc = await Kyc.findOne({ createdBy: data.createdBy })
@@ -82,6 +83,7 @@ export const adminKycService = {
 
                     throw new Error("already attached kyc details")
                 }
+
 
 
                 // chekc this emial already exist
@@ -121,6 +123,8 @@ export const adminKycService = {
                 )
 
                 // sent notification email to user about kyc approved
+
+                console.log("kyc created set email")
 
                 await emailService.sendNotificationEmail({
                     to: userDetails?.email,

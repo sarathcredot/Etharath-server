@@ -110,6 +110,8 @@ export const
 
                     const user = await createUser.save();
 
+                    console.log("user created")
+
                     await emailService.sendNotificationEmail({
                         to: user?.email,
                         subject: "Welcome to Etarath – Your Account  Has Been Successfully Created",

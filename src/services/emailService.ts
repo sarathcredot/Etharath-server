@@ -87,6 +87,7 @@ export const emailService = {
 
     return new Promise(async (resolve, reject) => {
 
+      console.log("set email")
       try {
 
         const mailOptions = {
@@ -100,6 +101,8 @@ export const emailService = {
         console.log("📨 Message ID:", info.messageId);
         resolve(info);
       } catch (error: any) {
+
+        console.log("email error", error)
         reject(error);
       }
     });
