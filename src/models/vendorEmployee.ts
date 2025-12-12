@@ -54,17 +54,19 @@ const vendorEmployeeSchema = new Schema({
     imgUrl: {
         type: String,
     },
+    role: {
+        type: String,
+        default: "vendor_employee"
+    },
 
     accType: {
         type: String,
         enum: ['SUPER', 'SUB'],
         required: true,
     },
-    role: {
-        type: Schema.Types.ObjectId,
-        ref: "VendorEmployeeRole",
-
-    },
+    access: [
+        { type: String, }
+    ],
     isSuspend: {
         type: Boolean,
         default: false

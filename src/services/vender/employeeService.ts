@@ -2,6 +2,7 @@
 import { get } from "http"
 import { Role, VendorEmployee } from "../../models/vendorEmployee"
 import { GetallArrgu } from "../../types/product"
+import mongoose, { ObjectId } from "mongoose"
 
 
 
@@ -13,7 +14,9 @@ type EmployeeData = {
     phoneNumber: string,
     imgUrl?: string,
     accType: 'SUPER' | 'SUB',
-    role?: any
+    access?: string[],
+    wareHouse: boolean,
+    allowWareHouse: ObjectId[]
 
 }
 
@@ -29,13 +32,13 @@ type EmployeeRoleData = {
 
 export const vendorEmployeeService = {
 
-    getAllEmployees: async (data: GetallArrgu) => {
+    getAllEmployees: async (vendorId: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const query: any = {}
+                const query: any = { vendorId: new mongoose.Types.ObjectId(vendorId) }
 
                 if (data.search) {
 
@@ -50,20 +53,20 @@ export const vendorEmployeeService = {
 
                 const pipeline = [
                     { $match: query },
-                    {
-                        $lookup: {
-                            from: 'vendoremployeeroles',
-                            localField: 'role',
-                            foreignField: '_id',
-                            as: 'VendorEmployeeRole'
-                        }
-                    },
-                    {
-                        $unwind: {
-                            path: '$VendorEmployeeRole',
-                            preserveNullAndEmptyArrays: true
-                        }
-                    }
+                    // {
+                    //     $lookup: {
+                    //         from: 'vendoremployeeroles',
+                    //         localField: 'role',
+                    //         foreignField: '_id',
+                    //         as: 'VendorEmployeeRole'
+                    //     }
+                    // },
+                    // {
+                    //     $unwind: {
+                    //         path: '$VendorEmployeeRole',
+                    //         preserveNullAndEmptyArrays: true
+                    //     }
+                    // }
                 ]
                 const dataPipeline = [
                     ...pipeline,
@@ -141,7 +144,7 @@ export const vendorEmployeeService = {
 
             try {
 
-                const employee = await VendorEmployee.findById(employeeId).populate('VendorEmployeeRole')
+                const employee = await VendorEmployee.findById(employeeId)
 
                 if (!employee) {
 
