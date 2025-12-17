@@ -46,6 +46,7 @@ export type UserRole = {
     VENDER: "vendor";
     RETAILER: "retailer";
     SALES_EXECUTIVE: "sales_executive";
+    VENDOR_EMPLOYEE:"vendor_employee";
 }
 
 

@@ -28,7 +28,8 @@ const ROLES: UserRole = {
   ADMIN: "admin",
   VENDER: "vendor",
   RETAILER: "retailer",
-  SALES_EXECUTIVE: "sales_executive"
+  SALES_EXECUTIVE: "sales_executive",
+  VENDOR_EMPLOYEE:"vendor_employee"
 }
 
 export const USER_ROLES = ROLES

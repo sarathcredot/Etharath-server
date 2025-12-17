@@ -4,6 +4,7 @@ import { handleResponse } from "../../utils/responseHandler"
 import { Request, Response } from 'express';
 import { vendorProductService } from "../../services/vender/productService"
 import { AccessRequesType } from "../../types/product"
+import { USER_ROLES } from "../../utils/constants";
 
 
 
@@ -68,10 +69,21 @@ export const vendorProductController = {
 
             const { proId } = req.params
 
+            let createdId
+
+            if (req?.user?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                createdId = req?.user?.vendorId
+
+            } else {
+
+                createdId = req?.user?._id
+            }
+
             const data: AccessRequesType = {
 
                 productId: proId,
-                requestedBy: req?.user?._id,
+                requestedBy: createdId,
                 price_loyal_customer: req.body.price_loyal_customer,
                 price_normal_customer: req.body.price_normal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
@@ -96,7 +108,7 @@ export const vendorProductController = {
         try {
 
 
-            const result = await vendorProductService.addOwnProduct(req?.user?._id, req.body)
+            const result = await vendorProductService.addOwnProduct(req?.user, req.body)
 
             handleResponse.handleSuccess(res, result, "Product added successfully", 200);
 
@@ -116,7 +128,7 @@ export const vendorProductController = {
 
             const { search, limit = 10, page = 1 } = req.query;
 
-            const result = await vendorProductService.getOwnProducts(userId, {
+            const result = await vendorProductService.getOwnProducts(req?.user, {
                 search,
                 limit: Number(limit),
                 page: Number(page)
@@ -138,9 +150,9 @@ export const vendorProductController = {
         try {
 
             const { proId } = req.params;
-            const userId = req?.user?._id;
+            // const userId = req?.user?._id;
 
-            const result = await vendorProductService.updateOwnProduct(userId, proId, req.body);
+            const result = await vendorProductService.updateOwnProduct(req?.user, proId, req.body);
 
             handleResponse.handleSuccess(res, result, "Own product updated successfully", 200);
 
@@ -163,7 +175,7 @@ export const vendorProductController = {
                 limit = 10,
                 page = 1 } = req.query
 
-            const result = await vendorProductService.getAllMyProduct(req.user._id, {
+            const result = await vendorProductService.getAllMyProduct(req?.user, {
                 search,
                 status,
                 isSuspend,
@@ -247,8 +259,6 @@ export const vendorProductController = {
         }
 
     },
-
-
 
     deleteProductStock: async (req: any, res: Response) => {
 

@@ -15,7 +15,7 @@ router.get("/", vendorProductController.getAllProducts)
 
 router.post("/own-products", verifyAccountKyc, vendorProductController.addOwnProduct)
 
-router.get("/own-products", vendorProductController.getOwnProducts)
+router.get("/own-products", vendorProductController.getOwnProducts) 
 
 router.patch("/own-products/:proId", verifyAccountKyc, vendorProductController.updateOwnProduct)
 

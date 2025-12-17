@@ -65,13 +65,71 @@ export const VendorEmployeeController = {
         }
     },
 
-    getEmployeeDetailsById: async(req: Request, res: Response) => {
+    getEmployeeDetailsById: async (req: Request, res: Response) => {
 
         try {
 
             const { employeeId } = req.params
 
-           
+            const result = await vendorEmployeeService.getEmployeeDetailsById(employeeId)
+
+            handleResponse.handleSuccess(res, result, "Employee details find successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+    updateEmployeeDetailsById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { employeeId } = req.params
+
+            const result = await vendorEmployeeService.updateEmployeeDetailsById(employeeId, req.body)
+
+            handleResponse.handleSuccess(res, result, "Employee details update successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+    isSuspended: async (req: Request, res: Response) => {
+
+        try {
+
+            const { employeeId } = req.params
+            const { status } = req.body
+
+            const result = await vendorEmployeeService.isSuspended(employeeId, status)
+
+            handleResponse.handleSuccess(res, result, `${status ? "Employee account is suspended" : "Employee account is active"}`, 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+
+    },
+
+    deleteEmployee: async (req: Request, res: Response) => {
+
+        try {
+
+            const { employeeId } = req.params
+
+            const result = await vendorEmployeeService.deleteEmployee(employeeId)
+
+            handleResponse.handleSuccess(res, result, "Employee account deleted successfully", 200);
+
 
         } catch (error: any) {
 
@@ -79,5 +137,8 @@ export const VendorEmployeeController = {
 
         }
     }
+
+
+
 
 }

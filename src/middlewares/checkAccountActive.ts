@@ -5,6 +5,7 @@ import { Request, Response } from "express"
 import { handleResponse } from "../utils/responseHandler"
 import { User } from "../models/user"
 import { VERIFY_STATUS, USER_ROLES } from "../utils/constants"
+import { VendorEmployee } from "../models/vendorEmployee"
 
 
 export const verifyAccountKyc = async (req: any, res: Response, next: any) => {
@@ -45,7 +46,12 @@ export const verifyAccountIsSuspended = async (req: any, res: Response, next: an
         const userId = req.user._id;
 
 
-        const userData: any = await User.findById({ _id: userId })
+        const user: any = await User.findById({ _id: userId })
+        const employee: any = await VendorEmployee.findById({ _id: userId })
+
+        const userData = user || employee
+
+
 
         if (userData.isSuspend) {
 
