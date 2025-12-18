@@ -16,26 +16,26 @@ export const retailerSubscriptionValidator = (relation: string) => {
 
         try {
 
-            const userId = req.user._id;
-            const userDetails: any = await User.findById(userId);
+            // const userId = req.user._id;
+            // const userDetails: any = await User.findById(userId);
 
 
-            if (!userDetails.active_plan) {
-                return handleResponse.handleError(res, "", "Please purchase a plan", 403);
-            }
+            // if (!userDetails.active_plan) {
+            //     return handleResponse.handleError(res, "", "Please purchase a plan", 403);
+            // }
 
-            const subOrder = await SubOrder.findById(userDetails.active_plan);
+            // const subOrder = await SubOrder.findById(userDetails.active_plan);
 
-            if (!subOrder) {
-                return handleResponse.handleError(res, "", "Plan not found", 404);
-            }
+            // if (!subOrder) {
+            //     return handleResponse.handleError(res, "", "Plan not found", 404);
+            // }
 
-            const today = new Date();
-            const planEndDate = new Date(subOrder.plan_end_date);
+            // const today = new Date();
+            // const planEndDate = new Date(subOrder.plan_end_date);
 
-            if (planEndDate <= today) {
-                return handleResponse.handleError(res, "", "Your plan has expired", 403);
-            }
+            // if (planEndDate <= today) {
+            //     return handleResponse.handleError(res, "", "Your plan has expired", 403);
+            // }
 
             next();
         
