@@ -298,7 +298,7 @@ export const adminSubscriptionService = {
 
             try {
 
-                const result = await SubOrder.findById(orderId).populate("userId")
+                const result = await SubOrder.findById(orderId).populate("userId").populate("planId")
 
                 if (!result) {
 
