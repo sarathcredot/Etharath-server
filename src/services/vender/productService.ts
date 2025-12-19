@@ -866,7 +866,7 @@ export const vendorProductService = {
                 let allowedWarehouses: any[] = [];
 
                 // chekc this api access vendor employee
-                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.wareHouse) {
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.wareHouse===true) {
 
                     // fetch warehouses for this vendor so we can restrict availableWarehouses in aggregation
                     // const warehouses = await Warehouse.find({ vendorId: createdId }, { _id: 1 });

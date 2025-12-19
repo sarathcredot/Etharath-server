@@ -4,7 +4,7 @@ import { Order } from "../../models/order"
 import { OrderType } from "../../types/order"
 import { Product, ProductStockVender } from "../../models/product"
 import { GetallArrgu, } from "../../types/product"
-import { VERIFY_STATUS } from "../../utils/constants"
+import { USER_ROLES, VERIFY_STATUS } from "../../utils/constants"
 import mongoose from "mongoose";
 
 
@@ -131,12 +131,33 @@ export const vendorOrderService = {
 
     // },
 
-    getAllMyOrders: (userId: any, { search, status, page, limit }: GetallArrgu) => {
+    getAllMyOrders: (userData: any, { search, status, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
+
+                let id
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    id = userData?.vendorId
+                } else {
+
+                    id = userData?._id
+                }
+
                 const baseMatch: any = {
-                    vendorId: new mongoose.Types.ObjectId(String(userId)),
+                    vendorId: new mongoose.Types.ObjectId(String(id)),
                 };
+
+                // chekc this api access vendor employee and find his allow warehouse orders only 
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.wareHouse === true) {
+                    baseMatch.waerehouseId = {
+                        $in: (userData?.allowWareHouse || []).map(
+                            (wid: any) => new mongoose.Types.ObjectId(String(wid))
+                        ),
+                    };
+                }
 
                 if (status) baseMatch.status = status;
 
@@ -223,6 +244,7 @@ export const vendorOrderService = {
                         },
                     },
                 ];
+
 
                 // Multi-field search
                 if (search) {
