@@ -230,8 +230,8 @@ export const vendorProductController = {
             const { reqId } = req.params
 
             const data = {
-                price_normal_customer: req.price_normal_customer,
-                price_loyal_customer: req.price_loyal_customer,
+                price_normal_customer: req.body.price_normal_customer,
+                price_loyal_customer: req.body.price_loyal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
                 warranty_type: req.body.warranty_type
 
