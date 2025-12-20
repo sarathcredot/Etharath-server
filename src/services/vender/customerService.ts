@@ -2,6 +2,7 @@
 
 import { CustomerOfVendor } from "../../models/customerOfVendor"
 import { GetallArrgu } from "../../types/product"
+import { USER_ROLES } from "../../utils/constants";
 
 
 
@@ -10,10 +11,21 @@ import { GetallArrgu } from "../../types/product"
 export const vendorCustomerService = {
 
 
-    addCustomer: async (vendorId: string, customerId: string, typeOfCustomer: string) => {
+    addCustomer: async (userData: any, customerId: string, typeOfCustomer: string) => {
 
         return new Promise(async (resolve, reject) => {
             try {
+
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
 
                 const existingRecord = await CustomerOfVendor.findOne({
                     vendorId,
@@ -40,10 +52,24 @@ export const vendorCustomerService = {
             }
         });
     },
-    
-    getCustomersByVendor: async (vendorId: string, data: GetallArrgu) => {
+
+    getCustomersByVendor: async (userData: any, data: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
+
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
+
+
+
                 const query: any = { vendorId };
                 const skip = (data.page - 1) * data.limit;
 

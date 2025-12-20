@@ -11,10 +11,10 @@ export const vendorClaimController = {
 
     getAllClaimRequests: async (req: any, res: Response) => {
         try {
-            const userId = req.user._id; // Assuming user ID is stored in req.user
+            // const userId = req.user._id; // Assuming user ID is stored in req.user
             const { search, status, limit = 10, page = 1 } = req.query;
 
-            const result = await vendorCliamService.getAllClaimRequests(userId, {
+            const result = await vendorCliamService.getAllClaimRequests(req?.user, {
                 search,
                 status,
                 limit: Number(limit),

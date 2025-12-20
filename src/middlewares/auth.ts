@@ -4,6 +4,7 @@ import { Request, Response } from "express"
 import { handleResponse } from "../utils/responseHandler"
 import { User } from "../models/user"
 import { verify } from "jsonwebtoken"
+import { VendorEmployee } from "../models/vendorEmployee"
 
 
 export const auth = async (req: any, res: Response, next: any) => {
@@ -18,7 +19,12 @@ export const auth = async (req: any, res: Response, next: any) => {
         }
 
         const decoded: any = verify(token, process.env.JWT_SECRET || "");
-        const user = await User.findOne({ _id: decoded.userId });
+
+        const userData = await User.findOne({ _id: decoded.userId });
+
+        const employeeData = await VendorEmployee.findOne({ _id: decoded.userId });
+
+        const user = userData || employeeData
 
 
 

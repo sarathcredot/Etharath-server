@@ -13,9 +13,9 @@ export const dashboardController = {
 
         try {
 
-            const userId = req.user._id;
+            // const userId = req.user._id;
 
-            const result = await dashboardService.getAllCountData(userId)
+            const result = await dashboardService.getAllCountData(req?.user)
 
             handleResponse.handleSuccess(res, result, "Data fetched successfully", 200);
 
@@ -33,10 +33,10 @@ export const dashboardController = {
 
         try {
 
-            const userId = req.user._id; // Assuming user ID is stored in req.user
-            const { filter='month' } = req.query
+            // const userId = req.user._id; // Assuming user ID is stored in req.user
+            const { filter = 'month' } = req.query
 
-            const result = await dashboardService.getOrderDataForGraphical(userId, String(filter))
+            const result = await dashboardService.getOrderDataForGraphical(req?.user, String(filter))
 
             handleResponse.handleSuccess(res, result, "Data fetched successfully", 200);
 
@@ -53,9 +53,9 @@ export const dashboardController = {
 
         try {
 
-            const userId = req.user._id;
+            // const userId = req.user._id;
 
-            const result = await dashboardService.getTopSellingStockByVendor(userId)
+            const result = await dashboardService.getTopSellingStockByVendor(req?.user)
 
             handleResponse.handleSuccess(res, result, "Data fetched successfully", 200);
 
@@ -72,9 +72,9 @@ export const dashboardController = {
 
         try {
 
-            const userId = req.user._id;
+            // const userId = req.user._id;
 
-            const result = await dashboardService.getSalesExecutiveData(userId)
+            const result = await dashboardService.getSalesExecutiveData(req?.user)
 
             handleResponse.handleSuccess(res, result, "Data fetched successfully", 200);
 

@@ -21,7 +21,7 @@ export const vendorOrderController = {
 
             } = req.query
 
-            const result = await vendorOrderService.getAllMyOrders(req.user._id, {
+            const result = await vendorOrderService.getAllMyOrders(req.user, {
                 search,
                 status,
                 limit: Number(limit),

@@ -7,6 +7,7 @@ import { genarateOtp } from "../../utils/otp"
 import { VERIFY_STATUS, USER_ROLES } from "../../utils/constants"
 import { emailService } from "../../services/emailService"
 import { text } from "stream/consumers"
+import { VendorEmployee } from "../../models/vendorEmployee"
 
 
 
@@ -68,12 +69,23 @@ export const authService = {
 
             try {
 
-                const userExit = await User.findOne({
+
+
+                const query = {
                     $or: [
                         { email: data.emailOrPhoneNumber },
                         { phoneNumber: data.emailOrPhoneNumber }
                     ]
-                })
+                };
+
+                // Check User model
+                const user = await User.findOne(query);
+
+                // Check VendorEmployee model
+                const vendorEmployee = await VendorEmployee.findOne(query);
+
+
+                const userExit: any = user || vendorEmployee;
 
 
                 if (!userExit) {
@@ -207,12 +219,22 @@ export const authService = {
 
             try {
 
-                const userExit = await User.findOne({
+                const query = {
                     $or: [
                         { email: data.emailOrPhoneNumber },
                         { phoneNumber: data.emailOrPhoneNumber }
                     ]
-                })
+                };
+
+                // Check User model
+                const user = await User.findOne(query);
+
+                // Check VendorEmployee model
+                const vendorEmployee = await VendorEmployee.findOne(query);
+
+
+                const userExit: any = user || vendorEmployee;
+
 
 
                 if (!userExit) {
@@ -247,7 +269,8 @@ export const authService = {
                         userName: userExit.userName,
                         email: userExit.email,
                         role: userExit.role,
-
+                        accType: userExit?.accType || "",
+                        access: userExit?.access || []
                     },
                     process.env.JWT_SECRET as string,
                     { expiresIn: '7d' }

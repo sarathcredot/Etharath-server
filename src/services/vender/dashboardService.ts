@@ -12,11 +12,24 @@ import { USER_ROLES } from "../../utils/constants"
 export const dashboardService = {
 
 
-    getAllCountData: (vendorId: any) => {
+    getAllCountData: (userData: any) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
+
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
+
+
 
                 const now = new Date();
 
@@ -258,13 +271,24 @@ export const dashboardService = {
 
     },
 
-    getOrderDataForGraphical: (vendorId: any, filter: string) => {
+    getOrderDataForGraphical: (userData: any, filter: string) => {
 
         return new Promise(async (resolve, reject) => {
             try {
                 const now = new Date();
                 let groupId: any;
                 let startDate: Date;
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
+
 
                 switch (filter) {
                     case "day":
@@ -321,7 +345,7 @@ export const dashboardService = {
                             // Re-map so 0=Monday, 6=Sunday
                             formattedResult[index] = item.count;
 
-                            console.log('item = ',item,{index})
+                            console.log('item = ', item, { index })
                         });
                         break;
 
@@ -333,7 +357,7 @@ export const dashboardService = {
                         break;
 
                     case "year":
-                        formattedResult = Array(now.getFullYear()-2025).fill(0);
+                        formattedResult = Array(now.getFullYear() - 2025).fill(0);
                         result.forEach(item => {
                             formattedResult[item._id.year - startDate.getFullYear()] = item.count;
                         });
@@ -347,11 +371,22 @@ export const dashboardService = {
         });
     },
 
-    getTopSellingStockByVendor: (vendorId: any) => {
+    getTopSellingStockByVendor: (userData: any) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
+
 
                 const [topSelleingProduct] = await Promise.all([
 
@@ -428,11 +463,21 @@ export const dashboardService = {
         })
     },
 
-    getSalesExecutiveData: (vendorId: any) => {
+    getSalesExecutiveData: (userData: any) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
 
 
                 const result = await User.aggregate([

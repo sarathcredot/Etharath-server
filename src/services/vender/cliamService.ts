@@ -3,7 +3,7 @@
 import { Claim } from "../../models/claim";
 import { ClaimReqType } from "../../types/claim";
 import { Order } from "../../models/order"
-import { ClaimStatus, OrderStatus } from "../../utils/constants"
+import { ClaimStatus, OrderStatus, USER_ROLES } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
 
@@ -13,13 +13,25 @@ import mongoose from "mongoose";
 export const vendorCliamService = {
 
 
-    getAllClaimRequests: async (userId: any, data: GetallArrgu) => {
+    getAllClaimRequests: async (userData: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
             try {
 
+
+                let id
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    id = userData?.vendorId
+                } else {
+
+                    id = userData?._id
+                }
+
+
                 const query: any = {
-                    vendorId: new mongoose.Types.ObjectId(userId)
+                    vendorId: new mongoose.Types.ObjectId(id)
                 };
 
                 if (data.status) {
@@ -30,83 +42,115 @@ export const vendorCliamService = {
                     query.claimId = { $regex: data.search, $options: "i" };
                 }
 
+                // chekc this api access vendor employee and find his allow warehouse orders only 
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
+                    query.waerehouseId = {
+                        $in: (userData?.allowWareHouse || []).map(
+                            (wid: any) => new mongoose.Types.ObjectId(String(wid))
+                        ),
+                    };
+                }
+
                 const skip = (data.page - 1) * data.limit;
-                const [cliams, total] = await Promise.all([
 
-                    Claim.aggregate([
+                let pipeline = [
 
-                        {
-                            $match: query
-                        },
-                        {
-                            $lookup: {
-                                from: "orders",
-                                localField: "orderId",
-                                foreignField: "_id",
-                                as: "orderDetails"
-                            }
-                        },
-                        {
-                            $unwind: "$orderDetails"
-                        },
-                        {
-                            $lookup: {
-                                from: "users",
-                                localField: "userId",
-                                foreignField: "_id",
-                                as: "userDetails",
-                            }
-                        },
-                        {
-                            $lookup: {
-                                from: "temporaryusers",
-                                localField: "userId",
-                                foreignField: "_id",
-                                as: "tempUserDetails",
-                            }
-                        },
+                    {
+                        $match: query
+                    },
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+                    {
+                        $unwind: "$orderDetails"
+                    },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
 
-                        {
-                            $addFields: {
-                                userDetails: {
-                                    $cond: {
-                                        if: { $gt: [{ $size: "$userDetails" }, 0] },
-                                        then: { $arrayElemAt: ["$userDetails", 0] },
-                                        else: { $arrayElemAt: ["$tempUserDetails", 0] }
-                                    }
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
                                 }
                             }
-                        },
-                        {
-                            $project: {
-                                _id: 1,
-                                orderId: 1,
-                                status: 1,
-                                reason: 1,
-                                createdAt: 1,
-                                orderDetails: {
-                                    _id: "$orderDetails._id",
-                                    orderNumber: "$orderDetails.orderNumber",
-                                    totalAmount: "$orderDetails.totalAmount",
-                                    status: "$orderDetails.status"
-                                },
-                                userDetails: 1
-
-                            }
-                        },
-                        {
-                            $sort: { createdAt: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: data.limit
                         }
-                    ]),
+                    },
+                    {
+                        $project: {
+                            _id: 1,
+                            orderId: 1,
+                            status: 1,
+                            reason: 1,
+                            createdAt: 1,
+                            orderDetails: {
+                                _id: "$orderDetails._id",
+                                orderNumber: "$orderDetails.orderNumber",
+                                totalAmount: "$orderDetails.totalAmount",
+                                status: "$orderDetails.status"
+                            },
+                            userDetails: 1
 
-                    Claim.countDocuments(query)
+                        }
+                    },
+                    {
+                        $sort: { createdAt: -1 }
+                    },
+                    {
+                        $skip: skip
+                    },
+                    {
+                        $limit: data.limit
+                    }
+                ]
+
+                // Sort + paginate
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit },
+                ];
+
+                // Count pipeline
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+
+
+                const [cliams, total] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline as any),
+
+                    Claim.countDocuments(countPipeline)
                 ])
+
+
+
 
                 resolve({
 

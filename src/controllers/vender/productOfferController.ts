@@ -12,11 +12,11 @@ import { productOfferServices } from "../../services/vender/productOfferServices
 export const productOfferController = {
 
     createOffer: async (req: any, res: Response) => {
-        const userId = req.user?.id;
+        // const userId = req.user?.id;
         const offerData = req.body;
 
         try {
-            const newOffer = await productOfferServices.createOffer(userId, offerData);
+            const newOffer = await productOfferServices.createOffer(req?.user, offerData);
 
             handleResponse.handleSuccess(res, newOffer, "Offer created successfully", 201);
 
@@ -28,11 +28,11 @@ export const productOfferController = {
     },
 
     getAllOffers: async (req: any, res: Response) => {
-        const userId = req.user?.id;
+        // const userId = req.user?.id;
         const { search, status, limit = 10, page = 1 } = req.query;
 
         try {
-            const offers = await productOfferServices.getAllOffers(userId, {
+            const offers = await productOfferServices.getAllOffers(req?.user, {
                 search,
                 status,
                 limit: Number(limit),

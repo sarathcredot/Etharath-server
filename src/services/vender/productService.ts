@@ -2,10 +2,13 @@
 
 import { ProductType, GetallArrgu, AccessRequesType, ProductStockVenderType } from "../../types/product"
 import { Product, ProductStockVender } from "../../models/product"
-import { VERIFY_STATUS } from "../../utils/constants"
+import { USER_ROLES, VERIFY_STATUS } from "../../utils/constants"
 import { Brand } from "../../models/brand";
 import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
 import { Warehouse } from "../../models/warehouse";
+import { User } from "../../models/user";
+import { VendorEmployee } from "../../models/vendorEmployee";
+import e from "express";
 
 
 
@@ -430,7 +433,8 @@ export const vendorProductService = {
     },
 
 
-    addOwnProduct: (id: any, data: ProductType) => {
+
+    addOwnProduct: (userData: any, data: ProductType) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -443,12 +447,23 @@ export const vendorProductService = {
                     throw new Error("this selected brand not active")
                 }
 
+                let createdId
 
+
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    createdId = userData?.vendorId
+
+                } else {
+
+                    createdId = userData?._id
+                }
 
                 const final = new Product({
                     ...data,
                     isVerified: VERIFY_STATUS.PENDING,
-                    createdBY: id
+                    createdBY: createdId
                 })
                 const result = await final.save()
 
@@ -468,120 +483,131 @@ export const vendorProductService = {
         })
     },
 
+    // get all i am created product
 
-    getOwnProducts: (id: any, data: GetallArrgu) => {
+    getOwnProducts: (userData: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reejct) => {
-
-
-
 
             try {
 
 
 
-                let query: any = { createdBY: new mongoose.Types.ObjectId(id) };
+                const getProductData = async (id: any) => {
+                    let query: any = { createdBY: new mongoose.Types.ObjectId(id) };
 
-                if (data.search) {
-                    query.$or = [
-                        { productName: { $regex: data.search, $options: "i" } },
-                        { category: { $regex: data.search, $options: "i" } },
+                    if (data.search) {
+                        query.$or = [
+                            { productName: { $regex: data.search, $options: "i" } },
+                            { category: { $regex: data.search, $options: "i" } },
+                        ];
+                    }
+
+                    const pipeline: any[] = [
+                        { $match: query },
+
+                        // Lookup brand
+                        {
+                            $lookup: {
+                                from: "brands",
+                                localField: "brand",
+                                foreignField: "_id",
+                                as: "brand",
+                            },
+                        },
+                        { $unwind: "$brand" },
+
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { originId: "$origin" },
+                                pipeline: [
+                                    { $unwind: "$origin" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$origin._id", "$$originId"] }
+                                        }
+                                    },
+                                    {
+                                        $project: {
+                                            _id: 0,
+                                            origin: "$origin"
+                                        }
+                                    }
+                                ],
+                                as: "originDetails"
+                            }
+                        },
+
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { yearId: "$yearOfManufacturer" },
+                                pipeline: [
+                                    { $unwind: "$yearOfManufacturer" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                                        }
+                                    },
+                                    {
+                                        $project: {
+                                            _id: 0,
+                                            yearOfManufacturer: "$yearOfManufacturer"
+                                        }
+                                    }
+                                ],
+                                as: "yearOfManufacturerDetails"
+                            }
+                        },
+                        { $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true } },
+                        { $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true } },
+
+
+
                     ];
+
+                    const skip = (data.page - 1) * data.limit;
+
+                    // Fetch paginated products
+                    const productsPromise = Product.aggregate([
+                        ...pipeline,
+                        { $sort: { createdAt: -1 } },
+                        { $skip: skip },
+                        { $limit: data.limit }
+                    ]);
+
+                    // Fetch total count after all filters
+                    const countPromise = Product.aggregate([
+                        ...pipeline,
+                        { $count: "total" }
+                    ]);
+
+                    const [products, countResult] = await Promise.all([productsPromise, countPromise]);
+                    const total = countResult[0]?.total || 0;
+
+                    resolve({
+                        result: products,
+                        total,
+                        currentPage: data.page,
+                        totalPages: Math.ceil(total / data.limit),
+                        message: "Products fetched successfully",
+                    });
+
+
+
+
                 }
 
-                const pipeline: any[] = [
-                    { $match: query },
 
-                    // Lookup brand
-                    {
-                        $lookup: {
-                            from: "brands",
-                            localField: "brand",
-                            foreignField: "_id",
-                            as: "brand",
-                        },
-                    },
-                    { $unwind: "$brand" },
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
 
-                    {
-                        $lookup: {
-                            from: "attributes",
-                            let: { originId: "$origin" },
-                            pipeline: [
-                                { $unwind: "$origin" },
-                                {
-                                    $match: {
-                                        $expr: { $eq: ["$origin._id", "$$originId"] }
-                                    }
-                                },
-                                {
-                                    $project: {
-                                        _id: 0,
-                                        origin: "$origin"
-                                    }
-                                }
-                            ],
-                            as: "originDetails"
-                        }
-                    },
+                    getProductData(userData.venderId)
 
-                    {
-                        $lookup: {
-                            from: "attributes",
-                            let: { yearId: "$yearOfManufacturer" },
-                            pipeline: [
-                                { $unwind: "$yearOfManufacturer" },
-                                {
-                                    $match: {
-                                        $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
-                                    }
-                                },
-                                {
-                                    $project: {
-                                        _id: 0,
-                                        yearOfManufacturer: "$yearOfManufacturer"
-                                    }
-                                }
-                            ],
-                            as: "yearOfManufacturerDetails"
-                        }
-                    },
-                    { $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true } },
-                    { $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true } },
+                } else {
 
-
-
-                ];
-
-                const skip = (data.page - 1) * data.limit;
-
-                // Fetch paginated products
-                const productsPromise = Product.aggregate([
-                    ...pipeline,
-                    { $sort: { createdAt: -1 } },
-                    { $skip: skip },
-                    { $limit: data.limit }
-                ]);
-
-                // Fetch total count after all filters
-                const countPromise = Product.aggregate([
-                    ...pipeline,
-                    { $count: "total" }
-                ]);
-
-                const [products, countResult] = await Promise.all([productsPromise, countPromise]);
-                const total = countResult[0]?.total || 0;
-
-                resolve({
-                    result: products,
-                    total,
-                    currentPage: data.page,
-                    totalPages: Math.ceil(total / data.limit),
-                    message: "Products fetched successfully",
-                });
-
-
-
+                    getProductData(userData?._id)
+                }
 
 
 
@@ -592,7 +618,7 @@ export const vendorProductService = {
         })
     },
 
-    updateOwnProduct: (id: any, proId: any, data: ProductType) => {
+    updateOwnProduct: (userData: any, proId: any, data: ProductType) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -605,7 +631,21 @@ export const vendorProductService = {
                     throw new Error("product not found")
                 }
 
-                if (productData.createdBY.toString() !== id.toString()) {
+                let createdId
+
+
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    createdId = userData?.vendorId
+
+                } else {
+
+                    createdId = userData?._id
+                }
+
+
+                if (productData.createdBY.toString() !== createdId.toString()) {
                     throw new Error("you are not authorized to update this product")
                 }
 
@@ -705,13 +745,25 @@ export const vendorProductService = {
 
     },
 
-    getAllMyProduct: (userId: any, data: GetallArrgu) => {
+    // find all my stock in products
+
+    getAllMyProduct: (userData: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reejct) => {
 
             try {
 
-                const query: any = { requestedBy: new mongoose.Types.ObjectId(userId) }
+                let createdId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    createdId = userData?.vendorId
+                } else {
+
+                    createdId = userData?._id
+                }
+
+                const query: any = { requestedBy: new mongoose.Types.ObjectId(createdId) }
 
                 if (data.search) {
 
@@ -729,53 +781,150 @@ export const vendorProductService = {
 
                 const skip = (data.page - 1) * data.limit;
 
+
+                // let pipeline = [
+
+                //     {
+                //         $match: query
+                //     },
+
+                //     {
+                //         $lookup: {
+                //             from: "products",
+                //             localField: "productId",
+                //             foreignField: "_id",
+                //             as: "product"
+
+                //         }
+                //     },
+
+                //     {
+                //         $unwind: "$product"
+                //     },
+                //     {
+                //         $lookup: {
+                //             from: "brands",
+                //             localField: "product.brand",
+                //             foreignField: "_id",
+                //             as: "brand"
+
+                //         }
+                //     },
+                //     {
+                //         $unwind: "$brand"
+                //     },
+
+                // ]
+
+                // if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                //     pipeline.push(
+                //         {
+                //             $addFields: {
+                //                 availableWarehouses: {
+                //                     $filter: {
+                //                         input: "$availableWarehouses",
+                //                         as: "wh",
+                //                         cond: {
+                //                             $in: ["$$wh.warehouseId", allowedWarehouses]
+                //                         }
+                //                     }
+                //                 }
+                //             }
+                //         }
+                //     )
+                // }
+
+
+
+                let pipeline: any[] = [
+                    {
+                        $match: query
+                    },
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "productId",
+                            foreignField: "_id",
+                            as: "product"
+                        }
+                    },
+                    { $unwind: "$product" },
+
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "product.brand",
+                            foreignField: "_id",
+                            as: "brand"
+                        }
+                    },
+                    { $unwind: "$brand" }
+                ];
+
+                let allowedWarehouses: any[] = [];
+
+                // chekc this api access vendor employee
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
+
+                    // fetch warehouses for this vendor so we can restrict availableWarehouses in aggregation
+                    // const warehouses = await Warehouse.find({ vendorId: createdId }, { _id: 1 });
+                    allowedWarehouses = userData?.allowedWarehouses
+                    pipeline.push(
+                        // 🔹 Filter allowed warehouses
+                        {
+                            $addFields: {
+                                availableWarehouses: {
+                                    $filter: {
+                                        input: "$availableWarehouses",
+                                        as: "wh",
+                                        cond: {
+                                            $in: ["$$wh.warehouseId", allowedWarehouses]
+                                        }
+                                    }
+                                }
+                            }
+                        },
+
+                        // 🔹 Remove products with no accessible stock
+                        {
+                            $match: {
+                                "availableWarehouses.0": { $exists: true }
+                            }
+                        }
+                    );
+                }
+
+
+
+                const dataPipeline = [
+                    ...pipeline,
+                    {
+                        $sort: { createdAt: -1 }
+                    },
+                    {
+                        $skip: skip
+                    },
+                    {
+                        $limit: data.limit
+                    }
+                ]
+
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+
+
+
+
                 const [products, total] = await Promise.all([
 
-                    ProductStockVender.aggregate([
+                    ProductStockVender.aggregate(dataPipeline as any),
 
-                        {
-                            $match: query
-                        },
-
-                        {
-                            $lookup: {
-                                from: "products",
-                                localField: "productId",
-                                foreignField: "_id",
-                                as: "product"
-
-                            }
-                        },
-
-                        {
-                            $unwind: "$product"
-                        },
-                        {
-                            $lookup: {
-                                from: "brands",
-                                localField: "product.brand",
-                                foreignField: "_id",
-                                as: "brand"
-
-                            }
-                        },
-                        {
-                            $unwind: "$brand"
-                        },
-                        {
-                            $sort: { createdAt: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: data.limit
-                        }
-                    ]),
-
-                    ProductStockVender.countDocuments(query)
-
-
+                    ProductStockVender.countDocuments(countPipeline)
                 ])
 
 
