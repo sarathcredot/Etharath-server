@@ -151,7 +151,7 @@ export const vendorOrderService = {
 
                 // chekc this api access vendor employee and find his allow warehouse orders only 
 
-                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.wareHouse === true) {
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
                     baseMatch.waerehouseId = {
                         $in: (userData?.allowWareHouse || []).map(
                             (wid: any) => new mongoose.Types.ObjectId(String(wid))

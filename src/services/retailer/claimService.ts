@@ -82,11 +82,12 @@ export const retailerClaimService = {
 
                     ...claimData,
                     vendorId: orderDetails.vendorId,
+                    waerehouseId: orderDetails.waerehouseId,
                     userId: userId,
                     claimId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`
 
                 });
-                const result:any = await claim.save();
+                const result: any = await claim.save();
 
                 // check is this user assign a sales agent 
 

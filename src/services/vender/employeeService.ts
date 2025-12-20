@@ -15,7 +15,6 @@ type EmployeeData = {
     imgUrl?: string,
     accType: 'SUPER' | 'SUB',
     access?: string[],
-    wareHouse: boolean,
     allowWareHouse: ObjectId[]
 
 }

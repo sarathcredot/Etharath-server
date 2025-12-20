@@ -8,7 +8,7 @@ import vendorCliamRouter from "./vender/claim"
 import vendorSubscriptionRouter from "./vender/subscription"
 import vendorDashboardRouter from "./vender/dashboard"
 import { auth } from "../middlewares/auth"
-import { checkIsVendorAndEmployee } from "../middlewares/checkIsVender"
+import { checkIsVendorAndEmployee, checkIsVendor } from "../middlewares/checkIsVender"
 import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive"
 import { vendorSubscriptionValidator } from "../middlewares/vendorSubscripstion"
 import vendorWarhouseRouter from "../routers/vender/warehouse"
@@ -43,7 +43,7 @@ router.use("/warehouse", vendorWarhouseRouter);
 router.use("/priority", priorityRouter);
 router.use("/customer", customerRouter);
 router.use("/offer", offerRouter);
-router.use("/employee", employeeRouter)
+router.use("/employee", checkIsVendor(), employeeRouter)
 
 
 

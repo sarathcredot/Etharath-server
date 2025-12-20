@@ -7,6 +7,7 @@ import { GetallArrgu } from "../../types/product";
 import { lookup } from "dns";
 import mongoose from "mongoose";
 import de from "zod/v4/locales/de.cjs";
+import { USER_ROLES } from "../../utils/constants";
 
 
 type OfferType = {
@@ -28,11 +29,23 @@ type OfferType = {
 export const productOfferServices = {
 
 
-    createOffer: async (userId: any, data: OfferType) => {
+    createOffer: async (userData: any, data: OfferType) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
+
+
+                let userId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    userId = userData?.vendorId
+                } else {
+
+                    userId = userData?._id
+                }
+
 
                 if (data.offerType === "buy-get") {
 
@@ -119,11 +132,22 @@ export const productOfferServices = {
         });
     },
 
-    getAllOffers: async (userId: any, data: GetallArrgu) => {
+    getAllOffers: async (userData: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
+
+                let userId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    userId = userData?.vendorId
+                } else {
+
+                    userId = userData?._id
+                }
+
 
                 const query: any = { createdBy: new mongoose.Types.ObjectId(userId), deleted: false };
 

@@ -24,8 +24,14 @@ const claimSchema = new Schema<IclaimType>({
     vendorId: {
         type: Schema.Types.ObjectId,
         ref: "User",
-        required: true
+        
     },
+    waerehouseId: {
+        type: Schema.Types.ObjectId,
+        ref: "Warehouse",
+       
+    },
+
     claimProductQuantity: {
         type: Number,
         required: true
@@ -37,7 +43,7 @@ const claimSchema = new Schema<IclaimType>({
     userAttchedImgUrls: {
 
         type: [String],
-        
+
 
     },
     status: {

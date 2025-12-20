@@ -13,13 +13,24 @@ import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
 
 export const vendorSalesAgentService = {
 
-    getSalesAgents: async (vendorId: any) => {
+    getSalesAgents: async (userData: any) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const result = await User.find({ salesAgentOwner: vendorId })
+                let id
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    id = userData?.vendorId
+                } else {
+
+                    id = userData?._id
+                }
+
+
+                const result = await User.find({ salesAgentOwner: id })
 
                 resolve(result)
 
@@ -30,7 +41,7 @@ export const vendorSalesAgentService = {
         })
     },
 
-    createSalesAgent: async (vendorId: any, data: UserReqType) => {
+    createSalesAgent: async (userData: any, data: UserReqType) => {
 
 
         return new Promise(async (resolve, reject) => {
@@ -42,6 +53,16 @@ export const vendorSalesAgentService = {
                 // if (data.role !== USER_ROLES.SALES_EXECUTIVE) {
                 //     throw new Error("Invalid role selected ");
                 // }
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
 
                 const existUser: any = await User.findOne({
                     $or: [

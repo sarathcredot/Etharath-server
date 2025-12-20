@@ -67,11 +67,12 @@ const vendorEmployeeSchema = new Schema({
     access: [
         { type: String, }
     ],
-    wareHouse: {
-        type: Boolean
+    isSelectedWareHouse: {
+        type: Boolean,
+        default: false
     },
     allowWareHouse: [
-        { type: Schema.Types.ObjectId}
+        { type: Schema.Types.ObjectId }
     ],
 
     isSuspend: {

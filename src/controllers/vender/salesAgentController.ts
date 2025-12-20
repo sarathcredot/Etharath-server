@@ -10,11 +10,11 @@ export const vendorSalesAgentController = {
 
     getSalesAgents: async (req: any, res: Response) => {
 
-        const vendorId = req.user?.id;
+        // const vendorId = req.user?.id;
 
         try {
 
-            const result = await vendorSalesAgentService.getSalesAgents(vendorId);
+            const result = await vendorSalesAgentService.getSalesAgents(req?.user);
 
             handleResponse.handleSuccess(res, result, "Sales agents fetched successfully", 200);
 
@@ -28,13 +28,13 @@ export const vendorSalesAgentController = {
     createSalesAgent: async (req: any, res: Response) => {
 
         const data = req.body;
-        const vendorId = req.user?.id;
+        // const vendorId = req.user?.id;
 
         console.log({ data })
 
         try {
 
-            const result = await vendorSalesAgentService.createSalesAgent(vendorId, data);
+            const result = await vendorSalesAgentService.createSalesAgent(req?.user, data);
 
             handleResponse.handleSuccess(res, result, "Sales agent created successfully", 200);
 

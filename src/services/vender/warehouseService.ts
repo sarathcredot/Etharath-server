@@ -4,15 +4,44 @@
 import { Warehouse, IWarehouse } from "../../models/warehouse";
 import { ProductStockVender } from "../../models/product"
 import { GetallArrgu, } from "../../types/product"
+import { USER_ROLES } from "../../utils/constants";
+import mongoose from "mongoose";
 
 
 export const warehouseService = {
 
     // create a new warehouse
-    createWarehouse: async (vendorId: any, warehouseData: IWarehouse) => {
+    createWarehouse: async (userData: any, warehouseData: IWarehouse) => {
 
         return new Promise(async (resolve, reject) => {
             try {
+
+
+                let vendorId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+                } else {
+
+                    vendorId = userData?._id
+                }
+
+                // check this api access vendor employe
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    const checkAccess = userData?.access?.includes("warehouse")
+
+
+                    if (!checkAccess || userData?.allowWareHouse?.length !== 0) {
+
+                        throw new Error("You can't create warehouse")
+                    }
+                }
+
+
+
 
                 const warehouse = new Warehouse({ ...warehouseData, vendorId });
                 const savedWarehouse: any = await warehouse.save();
@@ -57,11 +86,46 @@ export const warehouseService = {
     },
 
     // get all warehouses by vendorId
-    getWarehousesByVendorId: async (vendorId: any) => {
+    getWarehousesByVendorId: async (userData: any) => {
         return new Promise(async (resolve, reject) => {
             try {
 
-                const warehouses = await Warehouse.find({ vendorId: vendorId });
+                let vendorId
+
+                const query: any = { vendorId: vendorId }
+
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    vendorId = userData?.vendorId
+
+                    const checkAccess = userData?.access?.includes("warehouse")
+
+                    if (!checkAccess) {
+
+                        throw new Error("You can't access this api")
+                    }
+
+                    if (userData?.allowWareHouse?.length !== 0) {
+
+                        query._id = {
+                            $in: (userData?.allowWareHouse || []).map(
+                                (wid: any) => new mongoose.Types.ObjectId(String(wid))
+                            ),
+                        };
+                    }
+
+
+                } else {
+
+                    vendorId = userData?._id
+                }
+
+
+
+
+
+                const warehouses = await Warehouse.find(query);
                 resolve(warehouses);
 
             } catch (error: any) {

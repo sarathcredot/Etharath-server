@@ -8,11 +8,11 @@ import { Request, Response } from 'express';
 
 export const vendorCustomerController = {
 
-    addCustomer: async (req: Request, res: Response) => {
+    addCustomer: async (req: any, res: Response) => {
 
         try {
-            const { vendorId, customerId, typeOfCustomer } = req.body;
-            const result = await vendorCustomerService.addCustomer(vendorId, customerId, typeOfCustomer);
+            const { customerId, typeOfCustomer } = req.body;
+            const result = await vendorCustomerService.addCustomer(req?.user, customerId, typeOfCustomer);
             handleResponse.handleSuccess(res, result, "Customer added successfully", 201);
 
 
@@ -22,11 +22,11 @@ export const vendorCustomerController = {
         }
     },
 
-    getCustomersByVendor: async (req: Request, res: Response) => {
+    getCustomersByVendor: async (req: any, res: Response) => {
 
         try {
 
-            const vendorId = req.params.vendorId;
+            // const vendorId = req.params.vendorId;
             const { page = 1, limit = 10, search } = req.query;
 
             const data = {
@@ -35,7 +35,7 @@ export const vendorCustomerController = {
                 limit: Number(limit)
             };
 
-            const result = await vendorCustomerService.getCustomersByVendor(vendorId, data);
+            const result = await vendorCustomerService.getCustomersByVendor(req?.user, data);
 
             handleResponse.handleSuccess(res, result, "Customers fetched successfully", 200);
 

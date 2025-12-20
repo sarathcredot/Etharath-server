@@ -886,6 +886,7 @@ export const salesAgentClaimService = {
                         assignedDate: new Date(),
                         claimProductQuantity: data.claimProductQuantity,
                         vendorId: orderDetails.vendorId,
+                        waerehouseId: orderDetails.waerehouseId,
                         userId: data.userId,
                         claimId: `CLM-${Math.floor(100000 + Math.random() * 900000)}`,
                         createdBy: salesAgentId,

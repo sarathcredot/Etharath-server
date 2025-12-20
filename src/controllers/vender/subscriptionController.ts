@@ -14,10 +14,10 @@ export const subcriptionController = {
 
         try {
 
-            const userId = req?.user?._id
+            // const userId = req?.user?._id
             const { planId, duration } = req.body
 
-            const result = await subscriptionService.purchaseSubscriptionPlan(userId, planId, duration)
+            const result = await subscriptionService.purchaseSubscriptionPlan(req?.user, planId, duration)
 
             handleResponse.handleSuccess(res, result, "You have successfully purchased plan", 200);
 
@@ -32,10 +32,10 @@ export const subcriptionController = {
 
         try {
 
-            const userId = req?.user?._id
+            // const userId = req?.user?._id
             const { search } = req.query
 
-            const result = await subscriptionService.getAllSubscriptionOrders(userId, search)
+            const result = await subscriptionService.getAllSubscriptionOrders(req?.user, search)
             handleResponse.handleSuccess(res, result, " Find your all subscription orders successfully", 200);
 
 

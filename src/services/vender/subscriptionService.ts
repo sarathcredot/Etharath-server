@@ -3,6 +3,7 @@ import { SubOrder } from "../../models/subscriptionOrdes"
 import { SubscriptionPlan } from "../../models/subscription"
 import { User } from "../../models/user"
 import mongoose from "mongoose"
+import { USER_ROLES } from "../../utils/constants"
 
 
 
@@ -10,7 +11,7 @@ import mongoose from "mongoose"
 
 export const subscriptionService = {
 
-    purchaseSubscriptionPlan: (userId: any, planId: any, durationType: string) => {
+    purchaseSubscriptionPlan: (userData: any, planId: any, durationType: string) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -25,7 +26,22 @@ export const subscriptionService = {
                     throw new Error("This subcription plan not found ")
                 }
 
+                let userId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    userId = userData?.vendorId
+               
+                } else {
+
+                    userId = userData?._id
+                }
+
+
+
                 // check have any active plans in user account 
+
+
 
                 const userDetails = await User.findById(userId)
 
@@ -253,13 +269,25 @@ export const subscriptionService = {
         })
     },
 
-    getAllSubscriptionOrders: (userId: any, search: any) => {
+    getAllSubscriptionOrders: (userData: any, search: any) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const query: any = { userId: new mongoose.Types.ObjectId(userId) }
+                let id
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    id = userData?.vendorId
+                } else {
+
+                    id = userData?._id
+                }
+
+
+
+                const query: any = { userId: new mongoose.Types.ObjectId(id) }
 
                 if (search) {
 

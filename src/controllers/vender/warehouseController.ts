@@ -16,9 +16,9 @@ export const warehouseController = {
         try {
 
             const warehouseData = req.body;
-            const userId = req?.user?._id;
+            // const userId = req?.user?._id;
 
-            const result = await warehouseService.createWarehouse(userId, warehouseData);
+            const result = await warehouseService.createWarehouse(req?.user, warehouseData);
 
             handleResponse.handleSuccess(res, result, "Warehouse created successfully", 201);
 
@@ -33,9 +33,9 @@ export const warehouseController = {
 
         try {
 
-            const userId = req?.user?._id;
+            // const userId = req?.user?._id;
 
-            const result = await warehouseService.getWarehousesByVendorId(userId);
+            const result = await warehouseService.getWarehousesByVendorId(req?.user);
 
             handleResponse.handleSuccess(res, result, "Warehouses fetched successfully", 200);
 
