@@ -26,7 +26,7 @@ export const retailerClaimService = {
 
                 if (orderDetails?.status !== OrderStatus.DELIVERED) {
 
-                    throw new Error("you cant't request claim for this order, because this order is not delivered yet")
+                    throw new Error("You cant't request claim for this order, because this order is not delivered yet")
                 }
 
                 // check this claim is already requested for this order
@@ -42,6 +42,20 @@ export const retailerClaimService = {
                 if (claimData.claimProductQuantity > orderDetails.quantity) {
 
                     throw new Error("Claim product quantity is greater than your order product quantity")
+                }
+
+                // check is user upload images
+
+                if (claimData.userAttchedOfficialImgs.length === 0) {
+
+                    throw new Error("Please attach the required images")
+
+                }
+
+                if (claimData.userAttchedDefectiveImgs.length === 0) {
+
+                    throw new Error("Please attach the required images")
+
                 }
 
                 // check claim perioud
@@ -99,6 +113,7 @@ export const retailerClaimService = {
                     const salesAgentId = existing.salesAgentId;
                     // order assigned sales agent
                     result.assignedToSalesAgent = salesAgentId;
+                    result.status=ClaimStatus.IN_PROGRESS
                     await result.save();
                 }
 

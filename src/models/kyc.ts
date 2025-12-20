@@ -102,10 +102,7 @@ const kycSchema = new Schema({
         type: Date,
         required: true
     },
-<<<<<<< HEAD
-=======
 
->>>>>>> multy_vendor
     documents: {
         tradeLicense: {
             type: String,

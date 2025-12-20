@@ -13,8 +13,11 @@ export type IclaimType = {
     reason: string,
     status: string,
     claimProductQuantity: number,
-    userAttchedImgUrls: string[],
-    salesAgentAttchedImgUrls?: string[],
+    userAttchedOfficialImgs: string[],
+    userAttchedDefectiveImgs: string[],
+    salesAgentAttchedOfficialImgs?: string[],
+    salesAgentAttchedDefectiveImgs?: string[],
+
     requestedDate: Date,
     approvedDate: Date,
     rejectedDate: Date
@@ -35,7 +38,9 @@ export type ClaimReqType = {
     orderId: ObjectId,
     reason: string,
     claimProductQuantity: number,
-    userAttchedImgUrls: string[],
+    userAttchedOfficialImgs: string[],
+    userAttchedDefectiveImgs: string[]
+
 }
 
 
@@ -43,7 +48,8 @@ export type ClaimReqType = {
 export type UpdateClaimStstus = {
 
     status: string,
-    salesAgentAttchedImgUrls?: string[],
+    salesAgentAttchedOfficialImgs?: string[],
+    salesAgentAttchedDefectiveImgs?: string[],
     checkingRemarks: {
         type: String,
 

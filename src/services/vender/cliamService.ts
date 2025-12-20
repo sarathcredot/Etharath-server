@@ -227,7 +227,7 @@ export const vendorCliamService = {
                     throw new Error("add remark")
                 }
 
-                const updateData: any = { status: data.status };
+                const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks };
 
 
 
@@ -237,9 +237,6 @@ export const vendorCliamService = {
 
                         throw new Error("please assign to a sales agent")
                     }
-
-
-                    updateData.checkingRemarks = data.checkingRemarks
                     updateData.assignedToSalesAgent = data.assignedto
                     updateData.assignedDate = new Date()
                 }
@@ -247,7 +244,6 @@ export const vendorCliamService = {
 
 
                 if (data.status === ClaimStatus.REJECTED) {
-
 
 
                     updateData.rejectedDate = new Date();
@@ -276,8 +272,6 @@ export const vendorCliamService = {
 
                     updateData.salesAgentAttchedImgUrls = data.attachedImgs
                     updateData.verifiedData = new Date()
-
-
                 }
 
                 if (data.status === ClaimStatus.COMPLETED) {

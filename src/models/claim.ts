@@ -24,12 +24,12 @@ const claimSchema = new Schema<IclaimType>({
     vendorId: {
         type: Schema.Types.ObjectId,
         ref: "User",
-        
+
     },
     waerehouseId: {
         type: Schema.Types.ObjectId,
         ref: "Warehouse",
-       
+
     },
 
     claimProductQuantity: {
@@ -40,12 +40,22 @@ const claimSchema = new Schema<IclaimType>({
         type: String,
         required: true
     },
-    userAttchedImgUrls: {
+    userAttchedOfficialImgs: [
 
-        type: [String],
+        {
+            type: String
+        },
 
 
-    },
+    ],
+    userAttchedDefectiveImgs: [
+
+        {
+            type: String
+        },
+
+
+    ],
     status: {
         type: String,
         default: "pending",
@@ -77,10 +87,22 @@ const claimSchema = new Schema<IclaimType>({
         ref: "User"
 
     },
-    salesAgentAttchedImgUrls: {
-        type: [String],
+    salesAgentAttchedOfficialImgs: [
 
-    },
+        {
+            type: String
+        },
+
+
+    ],
+    salesAgentAttchedDefectiveImgs: [
+
+        {
+            type: String
+        },
+
+
+    ],
     assignedDate: {
         type: Date
     },

@@ -466,6 +466,7 @@ export const salesAgentClaimService = {
                 }
 
                 claimDetails.assignedToSalesAgent = salesAgentId
+                claimDetails.status = ClaimStatus.IN_PROGRESS
                 claimDetails.assignedDate = new Date()
 
                 const result = await claimDetails.save()
@@ -521,7 +522,8 @@ export const salesAgentClaimService = {
                     {
                         $set: {
                             assignedToSalesAgent: null,
-                            assignedDate: null
+                            assignedDate: null,
+                            status: ClaimStatus.PENDING
                         }
                     },
                     {
@@ -713,30 +715,31 @@ export const salesAgentClaimService = {
                     throw new Error("Claim not found");
                 }
 
+                if (!data.status) {
+                    throw new Error("Please select status")
+                }
+
                 if (!data.checkingRemarks) {
 
                     throw new Error("add remark")
                 }
 
-
                 const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks };
 
-                if (data.status !== ClaimStatus.CANCELLED && data.salesAgentAttchedImgUrls?.length === 0) {
+                if (claimData.status !== ClaimStatus.CANCELLED && claimData.status !== ClaimStatus.COMPLETED) {
 
-                    throw new Error("please attach stock images")
+                    if (claimData.salesAgentAttchedDefectiveImgs?.length === 0 || claimData.salesAgentAttchedOfficialImgs?.length === 0) {
+
+                        throw new Error("Please attach required images")
+                    }
                 }
+
 
                 if (data.status === ClaimStatus.VERIFIED) {
 
-                    if (data.salesAgentAttchedImgUrls?.length === 0) {
-
-                        throw new Error("add stock images")
-                    }
-
-                    updateData.salesAgentAttchedImgUrls = data.salesAgentAttchedImgUrls
+                    updateData.salesAgentAttchedDefectiveImgs = data.salesAgentAttchedDefectiveImgs
+                    updateData.salesAgentAttchedOfficialImgs = data.salesAgentAttchedOfficialImgs
                     updateData.verifiedData = new Date()
-
-
                 }
 
                 if (data.status === ClaimStatus.COMPLETED) {
@@ -748,6 +751,16 @@ export const salesAgentClaimService = {
 
                     updateData.completedDate = new Date()
                 }
+
+
+                if (claimData.status === ClaimStatus.REJECTED) {
+
+                    updateData.salesAgentAttchedDefectiveImgs = data.salesAgentAttchedDefectiveImgs
+                    updateData.salesAgentAttchedOfficialImgs = data.salesAgentAttchedOfficialImgs
+                    updateData.rejectedDate = new Date()
+
+                }
+
 
                 if (data.status === ClaimStatus.CANCELLED) {
 
@@ -884,6 +897,7 @@ export const salesAgentClaimService = {
                         orderId: data.orderId,
                         assignedToSalesAgent: salesAgentId,
                         assignedDate: new Date(),
+                        status: ClaimStatus.IN_PROGRESS,
                         claimProductQuantity: data.claimProductQuantity,
                         vendorId: orderDetails.vendorId,
                         waerehouseId: orderDetails.waerehouseId,
@@ -972,6 +986,7 @@ export const salesAgentClaimService = {
 
                         orderId: data.orderId,
                         assignedToSalesAgent: salesAgentId,
+                        status: ClaimStatus.IN_PROGRESS,
                         assignedDate: new Date(),
                         claimProductQuantity: data?.orderDetails?.quantity,
                         vendorId: stockDetails.requestedBy,
