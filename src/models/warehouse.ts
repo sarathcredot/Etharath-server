@@ -11,6 +11,7 @@ export type IWarehouse = Document & {
     shop_name: string;
     shop_photo_logo: string;
     location: string;
+    address: string;
     issuspended?: boolean;
 
 }
@@ -33,8 +34,12 @@ const warehouseSchema = new Schema<IWarehouse>({
         type: String,
         required: true
     },
-
+        
     location: {
+        type: String,
+        required: true
+    },
+    address: {
         type: String,
         required: true
     },
