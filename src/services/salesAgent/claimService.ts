@@ -725,7 +725,7 @@ export const salesAgentClaimService = {
                     throw new Error("add remark")
                 }
 
-                const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks };
+                const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks, balanceThreshold: data?.balanceThreshold };
 
                 if (claimData.status !== ClaimStatus.CANCELLED && claimData.status !== ClaimStatus.COMPLETED) {
 

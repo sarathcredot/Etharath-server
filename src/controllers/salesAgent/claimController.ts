@@ -102,15 +102,18 @@ export const salesAgentClaimController = {
 
 
 
-            const data = {
-                status: req.body.status,
-                salesAgentAttchedImgUrls: req.body.salesAgentAttchedImgUrls,
-                checkingRemarks: req.body.checkingRemarks
-
-            }
+            // const data = {
+            //     status: req.body.status,
+            //     salesAgentAttchedImgUrls: req.body.salesAgentAttchedImgUrls,
+            //     checkingRemarks: req.body.checkingRemarks,
 
 
-            const result = await salesAgentClaimService.updateCliamStatus(claimId, data)
+
+
+            // }
+
+
+            const result = await salesAgentClaimService.updateCliamStatus(claimId, req.body)
 
             handleResponse.handleSuccess(res, result);
 

@@ -17,7 +17,7 @@ export type IclaimType = {
     userAttchedDefectiveImgs: string[],
     salesAgentAttchedOfficialImgs?: string[],
     salesAgentAttchedDefectiveImgs?: string[],
-
+    balanceThreshold: number,
     requestedDate: Date,
     approvedDate: Date,
     rejectedDate: Date
@@ -53,5 +53,6 @@ export type UpdateClaimStstus = {
     checkingRemarks: {
         type: String,
 
-    }
+    },
+    balanceThreshold:number
 }

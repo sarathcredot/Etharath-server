@@ -61,6 +61,9 @@ const claimSchema = new Schema<IclaimType>({
         default: "pending",
         enum: ["pending", "in-progress", "cancelled", "verified", "approved", "rejected", "completed"]
     },
+    balanceThreshold: {
+        type: Number
+    },
     requestedDate: {
         type: Date,
         default: Date.now
