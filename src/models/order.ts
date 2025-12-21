@@ -91,6 +91,9 @@ const orderSchema = new Schema<IorderType>({
         ref: "User"
 
     },
+    agentNote:{
+        type:String
+    },
     assignedDate: {
         type: Date
     },

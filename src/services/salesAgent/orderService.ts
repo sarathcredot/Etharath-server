@@ -596,30 +596,95 @@ export const salesAgentOrderService = {
 
     },
 
-    updateOrderDetails: (orderId: any, data: { status: string, price: string, paymentMethod: string }) => {
+    updateOrderDetails: (orderId: any, data: { status: string, price: string, paymentMethod: string, discount: number, note: string }) => {
         return new Promise(async (resolve, reject) => {
             try {
 
 
+                const orderData = await Order.findById(orderId);
+
+                if (!orderData) {
+                    throw new Error("Order not found");
+                }
+
                 const updateFields: any = {
                     status: data.status,
-                    totalPrice: data.price,
-                    paymentMethod: data.paymentMethod
+                    paymentMethod: data.paymentMethod,
+                    agentNote: data.note
                 };
 
+                // base price
+                let totalPrice:any = data.price ?? orderData.totalPrice;
 
-                const updatedOrder = await Order.findByIdAndUpdate(orderId, {
-
-                    $set: updateFields
-                },
-                    {
-                        new: true,
+                // discount logic
+                if (data.discount !== undefined) {
+                    if (data.discount < 0 || data.discount > 100) {
+                        throw new Error("Invalid discount value");
                     }
+
+                    const discountAmount = (totalPrice * data.discount) / 100;
+                    totalPrice = Number((totalPrice - discountAmount).toFixed(2));
+
+                    updateFields.isDiscounted = true;
+                    updateFields.discount = data.discount;
+                }
+
+                updateFields.totalPrice = totalPrice;
+
+                const updatedOrder = await Order.findByIdAndUpdate(
+                    orderId,
+                    { $set: updateFields },
+                    { new: true }
                 );
+
                 if (!updatedOrder) {
                     throw new Error("Order not found");
                 }
+
                 resolve(updatedOrder);
+
+
+
+
+
+
+                // const orderData = await Order.findById(orderId)
+
+                // if (!orderData) {
+
+                //     throw new Error("Order not found")
+                // }
+
+                // const updateFields: any = {
+                //     status: data.status,
+                //     totalPrice: data.price,
+                //     paymentMethod: data.paymentMethod,
+                //     agentNote: data.note
+                // };
+
+                // if (data.discount) {
+                //     if (data.discount < 0 || data.discount > 100) {
+                //         throw new Error("Invalid discount value")
+                //     } else {
+
+                //         const discountAmount = (updateFields.totalPrice * data.discount) / 100;
+                //         const newPrice = updateFields.totalPrice - discountAmount;
+
+                //         updateFields.totalPrice = Number(newPrice.toFixed(2));
+                //         updateFields.isDiscounted = true;
+                //         updateFields.discount = data.discount;
+
+                //     }
+                // }
+
+                // const updatedOrder = await orderData.updateOne({ ...updateFields })
+
+                // if (!updatedOrder) {
+                //     throw new Error("Order not found");
+                // }
+                // resolve(updatedOrder);
+
+
 
             } catch (error: any) {
 

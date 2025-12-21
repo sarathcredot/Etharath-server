@@ -466,7 +466,7 @@ export const salesAgentClaimService = {
                 }
 
                 claimDetails.assignedToSalesAgent = salesAgentId
-                claimDetails.status = ClaimStatus.IN_PROGRESS
+                // claimDetails.status = ClaimStatus.IN_PROGRESS
                 claimDetails.assignedDate = new Date()
 
                 const result = await claimDetails.save()
@@ -504,6 +504,7 @@ export const salesAgentClaimService = {
 
 
             } catch (error: any) {
+                console.log(error)
 
                 reject(error.message)
 
@@ -523,7 +524,7 @@ export const salesAgentClaimService = {
                         $set: {
                             assignedToSalesAgent: null,
                             assignedDate: null,
-                            status: ClaimStatus.PENDING
+                            // status: ClaimStatus.PENDING
                         }
                     },
                     {
@@ -897,7 +898,7 @@ export const salesAgentClaimService = {
                         orderId: data.orderId,
                         assignedToSalesAgent: salesAgentId,
                         assignedDate: new Date(),
-                        status: ClaimStatus.IN_PROGRESS,
+                        // status: ClaimStatus.IN_PROGRESS,
                         claimProductQuantity: data.claimProductQuantity,
                         vendorId: orderDetails.vendorId,
                         waerehouseId: orderDetails.waerehouseId,
@@ -986,7 +987,7 @@ export const salesAgentClaimService = {
 
                         orderId: data.orderId,
                         assignedToSalesAgent: salesAgentId,
-                        status: ClaimStatus.IN_PROGRESS,
+                        // status: ClaimStatus.IN_PROGRESS,
                         assignedDate: new Date(),
                         claimProductQuantity: data?.orderDetails?.quantity,
                         vendorId: stockDetails.requestedBy,

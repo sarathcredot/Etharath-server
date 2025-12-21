@@ -26,6 +26,7 @@ export type IorderType = {
     deliveryDate: Date,
     cancelledDate: Date,
     assignedToSalesAgent: ObjectId,
+    agentNote:string
     warranty_type: string,
     warrantyPeriod: number,
     createdBy: ObjectId

@@ -5,7 +5,7 @@ import { dashboardController } from "../../controllers/salesAgent/dashboardContr
 
 
 
-router.get("/", dashboardController.getTotalPendingOrderClaimProductCount)
+router.get("/", dashboardController.getDashboardData)
 
 
 

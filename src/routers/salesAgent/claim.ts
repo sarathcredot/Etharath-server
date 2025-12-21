@@ -11,8 +11,8 @@ router.get("/assigned", salesAgentClaimController.getAllAssignedMyClaims)
 router.post("/", salesAgentClaimController.createCliamRequest)
 router.get("/:claimId", salesAgentClaimController.getClaimDetailsByID)
 router.patch("/:claimId/update-status", salesAgentClaimController.updateCliamStatus)
-router.patch("/:orderId/self-assign", salesAgentClaimController.claimSelfAssigned)
-router.patch("/:orderId/self-drop", salesAgentClaimController.claimSelfDrop)
+router.patch("/:claimId/self-assign", salesAgentClaimController.claimSelfAssigned)
+router.patch("/:claimId/self-drop", salesAgentClaimController.claimSelfDrop)
 
 
 

@@ -135,7 +135,7 @@ export const salesAgentClaimController = {
 
         } catch (error: any) {
 
-            handleResponse.handleError(res, "", error.message, 500);
+            handleResponse.handleError(res, "", error, 500);
 
         }
     },

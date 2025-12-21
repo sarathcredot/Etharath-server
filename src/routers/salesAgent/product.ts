@@ -9,8 +9,8 @@ import { salesAgentProductController } from "../../controllers/salesAgent/produc
 
 
 router.get("/", salesAgentProductController.getAllProducts)
-router.get("/:proId", salesAgentProductController.getProductsByID)
-router.get("/:proId/product-stocks", salesAgentProductController.productStockDetailsById)
+router.get("/:proId", salesAgentProductController.getStockById)
+// router.get("/:proId/product-stocks", salesAgentProductController.productStockDetailsById)
 
 
 
