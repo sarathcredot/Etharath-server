@@ -91,7 +91,7 @@ export const warehouseController = {
 
             const result = await warehouseService.toggleSuspendWarehouseById(warehouseId, isSuspended);
 
-            handleResponse.handleSuccess(res, result, `${isSuspended ? "Warehouse suspended successfully" : "Warehouse unsuspended successfully"}`, 200);
+            handleResponse.handleSuccess(res, result, `${isSuspended ? "Warehouse blocked successfully" : "Warehouse activated successfully"}`, 200);
 
         } catch (error: any) {
 
