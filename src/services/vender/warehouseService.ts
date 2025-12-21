@@ -97,7 +97,7 @@ export const warehouseService = {
 
                 if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
 
-                    vendorId = userData?.vendorId
+                    query.vendorId = userData?.vendorId
 
                     const checkAccess = userData?.access?.includes("warehouse")
 
@@ -118,7 +118,7 @@ export const warehouseService = {
 
                 } else {
 
-                    vendorId = userData?._id
+                    query.vendorId = userData?._id
                 }
 
 
@@ -300,7 +300,7 @@ export const warehouseService = {
 
                     { $unwind: "$availableWarehouses" },
 
-                    { $match: { "availableWarehouses.warehouseId": warehouseId } },
+                    { $match: { "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId) } },
                     {
                         $lookup: {
                             from: "products",
@@ -383,16 +383,20 @@ export const warehouseService = {
                     { $count: "total" },
                 ];
 
-                const [products, total] = await Promise.all([
+                const [products, countResult] = await Promise.all([
                     ProductStockVender.aggregate(dataPipeline as any),
                     ProductStockVender.aggregate(countPipeline as any)
+                ]);
 
-                ])
+                const total = countResult?.[0]?.total || 0;
 
-
-
-
-                resolve({});
+                resolve({
+                    result: products,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Products fetched successfully",
+                });
 
             } catch (error: any) {
 

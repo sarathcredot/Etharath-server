@@ -184,7 +184,7 @@ export const retailerProductService = {
 
                 let query: any = { status: StockStatus.AVAILABLE, isSuspend: false };
 
-                const pipeline: any[] = [
+                const pipelineOld: any[] = [
 
                     { $match: query },
 
@@ -342,6 +342,253 @@ export const retailerProductService = {
                         $unwind: { path: "$productOfferDetails", preserveNullAndEmptyArrays: true }
                     },
 
+                ];
+
+
+                const pipeline: any[] = [
+                    { $match: query },
+
+                    // ================= PRODUCT LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "products",
+                            let: { productId: "$productId" },
+                            pipeline: [
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$_id", "$$productId"] },
+                                        isSuspend: false
+                                    }
+                                }
+                            ],
+                            as: "productDetails"
+                        }
+                    },
+                    { $unwind: "$productDetails" },
+
+                    // ================= BRAND LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "productDetails.brand",
+                            foreignField: "_id",
+                            as: "brandDetails"
+                        }
+                    },
+                    { $unwind: "$brandDetails" },
+
+                    // ================= ORIGIN LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { originId: "$productDetails.origin" },
+                            pipeline: [
+                                { $unwind: "$origin" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$origin._id", "$$originId"] },
+                                                { $eq: ["$origin.status", true] }
+                                            ]
+                                        }
+                                    }
+                                },
+                                { $project: { _id: 0, origin: 1 } }
+                            ],
+                            as: "originDetails"
+                        }
+                    },
+
+                    // ================= YEAR LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { yearId: "$productDetails.yearOfManufacturer" },
+                            pipeline: [
+                                { $unwind: "$yearOfManufacturer" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                                                { $eq: ["$yearOfManufacturer.status", true] }
+                                            ]
+                                        }
+                                    }
+                                },
+                                { $project: { _id: 0, yearOfManufacturer: 1 } }
+                            ],
+                            as: "yearOfManufacturerDetails"
+                        }
+                    },
+
+                    { $unwind: "$originDetails" },
+                    { $unwind: "$yearOfManufacturerDetails" },
+
+                    // ================= VENDOR LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "requestedBy",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+                    { $unwind: "$vendorDetails" },
+
+                    // ================= KYC LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            let: { vendorId: "$vendorDetails._id" },
+                            pipeline: [
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$createdBy", "$$vendorId"] }
+                                    }
+                                },
+                                {
+                                    $project: {
+                                        _id: 0,
+                                        shop_location: 1,
+                                        shop_name: 1,
+                                        shop_photo_logo: 1,
+                                        city: 1,
+                                        post: 1,
+                                        shop_address: 1
+                                    }
+                                }
+                            ],
+                            as: "kycDetails"
+                        }
+                    },
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+
+                    // ================= WAREHOUSE UNWIND =================
+                    {
+                        $unwind: "$availableWarehouses"
+                    },
+
+                    // ================= WAREHOUSE LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails"
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true
+                        }
+                    },
+
+                    // ================= WAREHOUSE FILTER =================
+                    {
+                        $match: {
+                            "warehouseDetails.issuspended": { $ne: true }
+                        }
+                    },
+
+                    // ================= OFFER LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "offers",
+                            localField: "ProductOffer",
+                            foreignField: "_id",
+                            as: "productOfferDetails"
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$productOfferDetails",
+                            preserveNullAndEmptyArrays: true
+                        }
+                    },
+
+                    // ================= FIX: BUILD WAREHOUSE OBJECT =================
+                    {
+                        $addFields: {
+                            availableWarehouse: {
+                                warehouseId: "$availableWarehouses.warehouseId",
+                                stock: "$availableWarehouses.stock",
+                                status: "$availableWarehouses.status",
+                                warehouseDetails: "$warehouseDetails"
+                            }
+                        }
+                    },
+
+                    // ================= FIX: GROUP BACK =================
+                    {
+                        $group: {
+                            _id: "$_id",
+
+                            productId: { $first: "$productId" },
+                            requestedBy: { $first: "$requestedBy" },
+
+                            stock: { $first: "$stock" },
+                            location: { $first: "$location" },
+                            price_normal_customer: { $first: "$price_normal_customer" },
+                            price_loyal_customer: { $first: "$price_loyal_customer" },
+                            soldCount: { $first: "$soldCount" },
+
+                            warranty_type: { $first: "$warranty_type" },
+                            warrantyPeriod: { $first: "$warrantyPeriod" },
+                            description: { $first: "$description" },
+
+                            status: { $first: "$status" },
+                            isSuspend: { $first: "$isSuspend" },
+                            ProductOffer: { $first: "$ProductOffer" },
+
+                            productDetails: { $first: "$productDetails" },
+                            brandDetails: { $first: "$brandDetails" },
+                            originDetails: { $first: "$originDetails" },
+                            yearOfManufacturerDetails: { $first: "$yearOfManufacturerDetails" },
+                            vendorDetails: { $first: "$vendorDetails" },
+                            kycDetails: { $first: "$kycDetails" },
+                            productOfferDetails: { $first: "$productOfferDetails" },
+
+                            availableWarehouses: {
+                                $push: "$availableWarehouse"
+                            }
+                        }
+                    },
+
+                    // ================= CLEAN NULL WAREHOUSES =================
+                    {
+                        $project: {
+                            availableWarehouses: {
+                                $filter: {
+                                    input: "$availableWarehouses",
+                                    as: "wh",
+                                    cond: { $ne: ["$$wh.warehouseId", null] }
+                                }
+                            },
+                            productId: 1,
+                            requestedBy: 1,
+                            stock: 1,
+                            location: 1,
+                            price_normal_customer: 1,
+                            price_loyal_customer: 1,
+                            soldCount: 1,
+                            warranty_type: 1,
+                            warrantyPeriod: 1,
+                            description: 1,
+                            status: 1,
+                            isSuspend: 1,
+                            ProductOffer: 1,
+                            productDetails: 1,
+                            brandDetails: 1,
+                            originDetails: 1,
+                            yearOfManufacturerDetails: 1,
+                            vendorDetails: 1,
+                            kycDetails: 1,
+                            productOfferDetails: 1
+                        }
+                    }
                 ];
 
                 if (search) {
