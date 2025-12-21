@@ -8,6 +8,8 @@ import { VERIFY_STATUS, USER_ROLES } from "../../utils/constants"
 import { emailService } from "../../services/emailService"
 import { text } from "stream/consumers"
 import { VendorEmployee } from "../../models/vendorEmployee"
+import { Kyc } from "../../models/kyc"
+import { error } from "console"
 
 
 
@@ -69,8 +71,6 @@ export const authService = {
 
             try {
 
-
-
                 const query = {
                     $or: [
                         { email: data.emailOrPhoneNumber },
@@ -78,14 +78,26 @@ export const authService = {
                     ]
                 };
 
-                // Check User model
-                const user = await User.findOne(query);
+                if (!data.role) {
 
-                // Check VendorEmployee model
-                const vendorEmployee = await VendorEmployee.findOne(query);
+                    throw new Error("Role is required")
+                }
 
 
-                const userExit: any = user || vendorEmployee;
+                let userExit: any = ""
+
+
+                if (data.role === USER_ROLES.VENDER || data.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    const user = await Kyc.findOne(query)
+                    const vendorEmployee = await VendorEmployee.findOne(query);
+                    userExit = user || vendorEmployee;
+
+
+                } else {
+
+                    userExit = await User.findOne(query)
+                }
 
 
                 if (!userExit) {
