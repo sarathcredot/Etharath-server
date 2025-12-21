@@ -123,9 +123,7 @@ export const warehouseService = {
 
 
 
-
-
-                const warehouses = await Warehouse.find(query);
+                const warehouses = await Warehouse.find(query).sort({ createdAt: -1 });
                 resolve(warehouses);
 
             } catch (error: any) {
@@ -184,7 +182,7 @@ export const warehouseService = {
 
                 const suspendedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId,
 
-                    { $set: { suspended: isSuspended } },
+                    { $set: { issuspended: isSuspended } },
 
                     { new: true });
 
