@@ -122,7 +122,6 @@ export const warehouseService = {
                 }
 
 
-                query.vendorId = vendorId;
 
                 const warehouses = await Warehouse.find(query).sort({ createdAt: -1 });
                 resolve(warehouses);
