@@ -3,7 +3,7 @@ import { request } from "http"
 import { Claim } from "../../models/claim";
 import { ClaimReqType } from "../../types/claim";
 import { Order } from "../../models/order"
-import { ClaimStatus, OrderStatus } from "../../utils/constants"
+import { AgentKnowStatus, ClaimStatus, OrderStatus } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
 import { error } from "console";
@@ -114,6 +114,7 @@ export const retailerClaimService = {
                     // order assigned sales agent
                     result.assignedToSalesAgent = salesAgentId;
                     // result.status=ClaimStatus.IN_PROGRESS
+                    result.agentStatus = AgentKnowStatus.ASSIGNED
                     await result.save();
                 }
 

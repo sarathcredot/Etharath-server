@@ -9,6 +9,8 @@ import mongoose, { ObjectId } from "mongoose"
 import { Product, ProductStockVender } from "../../models/product"
 import { TemporaryUser } from "../../models/temporaryUser"
 import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
+import { CustomerOfVendor } from "../../models/customerOfVendor"
+import { AgentKnowStatus } from "../../utils/constants"
 
 
 
@@ -42,10 +44,11 @@ export const salesAgentOrderService = {
 
             try {
 
-                const query: any = {}
 
-                const salesAgentDetails = await User.findById(salesAgentId)
 
+                const salesAgentDetails: any = await User.findById(salesAgentId)
+
+                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner)}
 
                 const skip = (page - 1) * limit;
 
@@ -225,6 +228,7 @@ export const salesAgentOrderService = {
 
                 orderDetails.assignedToSalesAgent = salesAgentId
                 orderDetails.assignedDate = new Date()
+                orderDetails.agentStatus = AgentKnowStatus.DUPDATED
 
                 const result = await orderDetails.save()
 
@@ -290,7 +294,9 @@ export const salesAgentOrderService = {
                     {
                         $set: {
                             assignedToSalesAgent: null,
-                            assignedDate: null
+                            assignedDate: null,
+                            agentStatus: AgentKnowStatus.DROPPED
+
                         }
                     },
                     {
@@ -610,11 +616,12 @@ export const salesAgentOrderService = {
                 const updateFields: any = {
                     status: data.status,
                     paymentMethod: data.paymentMethod,
-                    agentNote: data.note
+                    agentNote: data.note,
+                    agentStatus: AgentKnowStatus.DUPDATED
                 };
 
                 // base price
-                let totalPrice:any = data.price ?? orderData.totalPrice;
+                let totalPrice: any = data.price ?? orderData.totalPrice;
 
                 // discount logic
                 if (data.discount !== undefined) {
@@ -762,6 +769,38 @@ export const salesAgentOrderService = {
 
                     const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
 
+                    let totalPrice
+                    let price
+
+                    if (!data.userExist) {
+
+                        totalPrice = item.quantity * orderStokDetails?.price_normal_customer
+                        price = orderStokDetails?.price_normal_customer
+
+                    } else {
+
+                        // chekc is  this user this product vendor loyal coustomer or not
+
+                        const customerRecord: any = await CustomerOfVendor.findOne({
+                            vendorId: orderStokDetails.requestedBy,
+                            customerId: data.userId,
+
+                        });
+                        if (customerRecord && customerRecord.typeOfCustomer === "loyal") {
+
+                            totalPrice = item.quantity * orderStokDetails?.price_loyal_customer
+                            price = orderStokDetails?.price_loyal_customer
+
+
+                        } else {
+
+                            totalPrice = item.quantity * orderStokDetails?.price_normal_customer
+                            price = orderStokDetails?.price_normal_customer
+
+                        }
+
+
+                    }
 
                     const final = new Order({
                         orderId: orderId,
@@ -769,14 +808,15 @@ export const salesAgentOrderService = {
                         stockIdByVendor: orderStokDetails._id,
                         vendorId: orderStokDetails.requestedBy,
                         quantity: item.quantity,
-                        price: orderStokDetails.price,
+                        price: price,
                         waerehouseId: item.warehouseId,
-                        totalPrice: item.quantity * orderStokDetails.price,
+                        totalPrice: totalPrice,
                         status: "pending",
                         paymentStatus: "unpaid",
                         warranty_type: orderStokDetails.warranty_type,
                         warrantyPeriod: orderStokDetails.warrantyPeriod,
                         assignedToSalesAgent: salesAgentId,
+                        agentStatus: AgentKnowStatus.ASSIGNED,
                         assignedDate: new Date(),
                         createdBy: salesAgentId
 

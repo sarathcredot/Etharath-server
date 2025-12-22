@@ -6,19 +6,22 @@ import { Product, ProductStockVender } from "../../models/product"
 import { StockStatus, VERIFY_STATUS } from "../../utils/constants"
 import { Brand } from "../../models/brand";
 import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
+import { User } from "../../models/user";
 
 
 
 export const salesAgentProductService = {
 
-    getAllProduct: ({ search, page, limit, filter }: GetallArrgu) => {
+    getAllProduct: (salesAgentId: any,{ search, page, limit, filter }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
+                const salesAgentDetails: any = await User.findById(salesAgentId)
 
-                let query: any = { status: StockStatus.AVAILABLE, isSuspend: false };
+
+                let query: any = { requestedBy: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner), status: StockStatus.AVAILABLE, isSuspend: false };
 
                 const pipelineOld: any[] = [
 

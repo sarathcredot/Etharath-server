@@ -12,11 +12,12 @@ export const salesAgentProductController = {
 
 
 
-    getAllProducts: async (req: Request, res: Response) => {
+    getAllProducts: async (req: any, res: Response) => {
         try {
+            const userId = req.user._id;
             const { search, limit = 10,
                 page = 1 } = req.query;
-            const result = await salesAgentProductService.getAllProduct({
+            const result = await salesAgentProductService.getAllProduct(userId, {
                 search,
                 page: Number(page),
                 limit: Number(limit)
@@ -33,7 +34,7 @@ export const salesAgentProductController = {
             const { proId } = req.params;
             const result = await salesAgentProductService.getStockById(proId);
             handleResponse.handleSuccess(res, result, "Product fetched successfully", 200);
-        
+
         } catch (error: any) {
 
             handleResponse.handleError(res, "", error.message, 500);

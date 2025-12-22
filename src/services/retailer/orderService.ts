@@ -7,6 +7,7 @@ import mongoose from "mongoose"
 import { CartModel } from "../../models/cart"
 import { CustomerOfVendor } from "../../models/customerOfVendor"
 import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
+import { AgentKnowStatus } from "../../utils/constants"
 
 
 
@@ -87,6 +88,7 @@ export const retailerOrderService = {
                         waerehouseId: item.warehouseId,
                         totalPrice: item.quantity * finalPrice,
                         status: "pending",
+
                         paymentStatus: "unpaid",
                         warranty_type: orderStokDetails.warranty_type,
                         warrantyPeriod: orderStokDetails.warrantyPeriod
@@ -133,6 +135,7 @@ export const retailerOrderService = {
                         const salesAgentId = existing.salesAgentId;
                         // order assigned sales agent
                         orderResult.assignedToSalesAgent = salesAgentId;
+                        orderResult.agentStatus = AgentKnowStatus.ASSIGNED
                         await orderResult.save();
                     }
                 }

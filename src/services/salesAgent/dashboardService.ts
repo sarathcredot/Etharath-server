@@ -1,5 +1,5 @@
 
-import { Product } from "../../models/product"
+import { Product, ProductStockVender } from "../../models/product"
 import { Order } from "../../models/order"
 import { Claim } from "../../models/claim"
 import { OrderStatus } from "../../utils/constants"
@@ -7,6 +7,7 @@ import { GetallArrgu } from "../../types/product"
 import { User } from "../../models/user"
 import moment from "moment"
 import { TargetSalesAgent } from "../../models/targetSalesAgent"
+import mongoose from "mongoose"
 
 
 const getTotalPendingOrderClaimProductCount = async (salesAgentId: any) => {
@@ -15,8 +16,11 @@ const getTotalPendingOrderClaimProductCount = async (salesAgentId: any) => {
 
         try {
 
+            const LIMITED_STOCK_LIMIT = 5;
 
-            const [totalAssignedOrders, totalPendingOrders, totalAssignedClaims, totalPendingClaims] = await Promise.all([
+            const salesAgentDetails: any = await User.findById(salesAgentId)
+
+            const [totalAssignedOrders, totalPendingOrders, totalAssignedClaims, totalPendingClaims, stockCounts] = await Promise.all([
 
                 // count total  order
                 Order.countDocuments({ assignedToSalesAgent: salesAgentId }),
@@ -24,7 +28,80 @@ const getTotalPendingOrderClaimProductCount = async (salesAgentId: any) => {
 
                 // count total claims
                 Claim.countDocuments({ assignedToSalesAgent: salesAgentId }),
-                Claim.countDocuments({ assignedToSalesAgent: salesAgentId, status: OrderStatus.PENDING })
+                Claim.countDocuments({ assignedToSalesAgent: salesAgentId, status: OrderStatus.PENDING }),
+
+                ProductStockVender.aggregate([
+                    {
+                        $match: {
+                            requestedBy: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner),
+                            isSuspend: false,
+                        },
+                    },
+                    {
+                        $facet: {
+                            stockOut: [
+                                {
+                                    $addFields: {
+                                        matchedWarehouses: {
+                                            $filter: {
+                                                input: "$availableWarehouses",
+                                                as: "wh",
+                                                cond: {
+                                                    $and: [
+                                                        { $eq: ["$$wh.status", true] },
+                                                        { $eq: ["$$wh.stock", 0] },
+                                                    ],
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                                {
+                                    $match: {
+                                        $expr: { $gt: [{ $size: "$matchedWarehouses" }, 0] },
+                                    },
+                                },
+                                { $count: "count" },
+                            ],
+
+                            limitedStock: [
+                                {
+                                    $addFields: {
+                                        matchedWarehouses: {
+                                            $filter: {
+                                                input: "$availableWarehouses",
+                                                as: "wh",
+                                                cond: {
+                                                    $and: [
+                                                        { $eq: ["$$wh.status", true] },
+                                                        { $gt: ["$$wh.stock", 0] },
+                                                        { $lte: ["$$wh.stock", LIMITED_STOCK_LIMIT] },
+                                                    ],
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                                {
+                                    $match: {
+                                        $expr: { $gt: [{ $size: "$matchedWarehouses" }, 0] },
+                                    },
+                                },
+                                { $count: "count" },
+                            ],
+                        },
+                    },
+                    {
+                        $project: {
+                            stockOutCount: {
+                                $ifNull: [{ $arrayElemAt: ["$stockOut.count", 0] }, 0],
+                            },
+                            limitedStockCount: {
+                                $ifNull: [{ $arrayElemAt: ["$limitedStock.count", 0] }, 0],
+                            },
+                        },
+                    },
+                ]),
 
             ])
 
@@ -34,7 +111,9 @@ const getTotalPendingOrderClaimProductCount = async (salesAgentId: any) => {
                 totalAssignedOrders: totalAssignedOrders || 0,
                 totalPendingOrders: totalPendingOrders || 0,
                 totalAssignedClaims: totalAssignedClaims || 0,
-                totalPendingClaims: totalPendingClaims || 0
+                totalPendingClaims: totalPendingClaims || 0,
+                stockOutProducts: stockCounts?.[0]?.stockOutCount || 0,
+                limitedStockProducts: stockCounts?.[0]?.limitedStockCount || 0,
 
             })
 

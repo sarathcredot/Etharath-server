@@ -62,6 +62,10 @@ const orderSchema = new Schema<IorderType>({
         enum: ["pending", "in-progress", "delivered", "cancelled"]
 
     },
+    agentStatus: {
+        type: String,
+        default: "new",
+    },
     warranty_type: {
         type: String,
         enum: ["year", "month"],
@@ -91,8 +95,8 @@ const orderSchema = new Schema<IorderType>({
         ref: "User"
 
     },
-    agentNote:{
-        type:String
+    agentNote: {
+        type: String
     },
     assignedDate: {
         type: Date

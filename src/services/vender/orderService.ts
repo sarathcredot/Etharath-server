@@ -373,15 +373,15 @@ export const vendorOrderService = {
                     status: status
                 };
 
-                if (status === "in-progress") {
+                // if (status === "in-progress") {
 
-                    if (!assignedTo) {
-                        throw new Error("Assigned to sales agent is required for in-progress status");
-                    }
+                //     if (!assignedTo) {
+                //         throw new Error("Assigned to sales agent is required for in-progress status");
+                //     }
 
-                    updateFields.assignedToSalesAgent = assignedTo;
-                    updateFields.assignedDate = new Date();
-                }
+                //     updateFields.assignedToSalesAgent = assignedTo;
+                //     updateFields.assignedDate = new Date();
+                // }
 
                 if (status === "delivered") {
                     updateFields.deliveryDate = new Date();

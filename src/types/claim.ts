@@ -12,6 +12,7 @@ export type IclaimType = {
     vendorId: ObjectId,
     reason: string,
     status: string,
+    agentStatus: string,
     claimProductQuantity: number,
     userAttchedOfficialImgs: string[],
     userAttchedDefectiveImgs: string[],
@@ -54,5 +55,5 @@ export type UpdateClaimStstus = {
         type: String,
 
     },
-    balanceThreshold:number
+    balanceThreshold: number
 }

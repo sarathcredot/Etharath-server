@@ -3,9 +3,10 @@
 import { Claim } from "../../models/claim";
 import { ClaimReqType } from "../../types/claim";
 import { Order } from "../../models/order"
-import { ClaimStatus, OrderStatus, USER_ROLES } from "../../utils/constants"
+import { AgentKnowStatus, ClaimStatus, OrderStatus, USER_ROLES } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
+import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers";
 
 
 
@@ -227,19 +228,19 @@ export const vendorCliamService = {
                     throw new Error("add remark")
                 }
 
-                const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks };
+                const updateData: any = {status: data.status, checkingRemarks: data.checkingRemarks };
 
 
 
-                if (data.status === ClaimStatus.IN_PROGRESS) {
+                // if (data.status === ClaimStatus.IN_PROGRESS) {
 
-                    if (!data.assignedto) {
+                //     if (!data.assignedto) {
 
-                        throw new Error("please assign to a sales agent")
-                    }
-                    updateData.assignedToSalesAgent = data.assignedto
-                    updateData.assignedDate = new Date()
-                }
+                //         throw new Error("please assign to a sales agent")
+                //     }
+                //     updateData.assignedToSalesAgent = data.assignedto
+                //     updateData.assignedDate = new Date()
+                // }
 
 
 

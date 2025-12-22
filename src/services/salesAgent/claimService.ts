@@ -3,7 +3,7 @@
 import { Claim } from "../../models/claim";
 import { ClaimReqType, UpdateClaimStstus } from "../../types/claim";
 import { Order } from "../../models/order"
-import { ClaimStatus, OrderStatus } from "../../utils/constants"
+import { AgentKnowStatus, ClaimStatus, OrderStatus } from "../../utils/constants"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose";
 import { TemporaryUser } from "../../models/temporaryUser";
@@ -53,9 +53,11 @@ export const salesAgentClaimService = {
             try {
 
 
-                const query: any = {}
 
-                const salesAgentDetails = await User.findById(salesAgentId)
+                const salesAgentDetails: any = await User.findById(salesAgentId)
+                
+                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
+
 
 
                 const skip = (page - 1) * limit;
@@ -468,6 +470,7 @@ export const salesAgentClaimService = {
                 claimDetails.assignedToSalesAgent = salesAgentId
                 // claimDetails.status = ClaimStatus.IN_PROGRESS
                 claimDetails.assignedDate = new Date()
+                claimDetails.agentStatus = AgentKnowStatus.ASSIGNED
 
                 const result = await claimDetails.save()
 
@@ -524,7 +527,8 @@ export const salesAgentClaimService = {
                         $set: {
                             assignedToSalesAgent: null,
                             assignedDate: null,
-                            // status: ClaimStatus.PENDING
+                            // status: ClaimStatus.PENDING,
+                            agentStatus: AgentKnowStatus.DROPPED
                         }
                     },
                     {
@@ -725,7 +729,7 @@ export const salesAgentClaimService = {
                     throw new Error("add remark")
                 }
 
-                const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks, balanceThreshold: data?.balanceThreshold };
+                const updateData: any = { agentStatus: AgentKnowStatus.DUPDATED, status: data.status, checkingRemarks: data.checkingRemarks, balanceThreshold: data?.balanceThreshold };
 
                 if (claimData.status !== ClaimStatus.CANCELLED && claimData.status !== ClaimStatus.COMPLETED) {
 
@@ -899,6 +903,7 @@ export const salesAgentClaimService = {
                         assignedToSalesAgent: salesAgentId,
                         assignedDate: new Date(),
                         // status: ClaimStatus.IN_PROGRESS,
+                        agentStatus: AgentKnowStatus.ASSIGNED,
                         claimProductQuantity: data.claimProductQuantity,
                         vendorId: orderDetails.vendorId,
                         waerehouseId: orderDetails.waerehouseId,
