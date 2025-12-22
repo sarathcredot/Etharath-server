@@ -76,6 +76,19 @@ export const retailerOrderService = {
                         finalPrice = orderStokDetails.price_normal_customer
                     }
 
+                    // add this user to vendor customer list if not exist
+
+                    if (!customerRecord) {
+
+                        const newCustomer = new CustomerOfVendor({
+                            vendorId: orderStokDetails.requestedBy,
+                            customerId: userId,
+                            typeOfCustomer: "normal"
+                        })
+
+                        await newCustomer.save()
+                    }
+
 
 
                     const final = new Order({
