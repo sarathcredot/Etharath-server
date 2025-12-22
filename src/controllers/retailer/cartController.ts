@@ -19,6 +19,8 @@ export const cartController = {
             const userId = req.user._id;
             const { data } = req.body
 
+            console.log({ userId, data })
+
 
             const result = await cartService.addToCart({ userId, data })
 

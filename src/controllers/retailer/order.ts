@@ -15,6 +15,8 @@ export const retailerOrderController = {
             const userId = req.user._id; // Assuming user ID is stored in req.user
             const orderData = req.body; // Order data from request body
 
+            console.log({orderData})
+
             const result = await retailerOrderService.placeOrder(userId, orderData);
             handleResponse.handleSuccess(res, result, "Your order has been placed successfully", 201);
 

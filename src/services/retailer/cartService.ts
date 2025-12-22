@@ -144,7 +144,7 @@ export const cartService = {
                     },
                     {
                         $addFields: {
-                            itemTotal: { $multiply: ["$products.quantity", "$stockDetails.price"] }
+                            itemTotal: { $multiply: ["$products.quantity", "$stockDetails.price_normal_customer"] }
                         }
                     },
                     {
@@ -154,6 +154,7 @@ export const cartService = {
                             products: {
                                 $push: {
                                     stockId: "$products.stockId",
+                                    warehouseId: "$products.warehouseId",
                                     quantity: "$products.quantity",
                                     stockDetails: "$stockDetails",
                                     productDetails: "$productDetails",

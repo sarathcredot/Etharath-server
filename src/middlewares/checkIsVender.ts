@@ -20,7 +20,7 @@ const allowedRoles2 = [
 
 export const checkIsVendorAndEmployee = () => {
   return async (req: any, res: Response, next: any) => {
-    console.log("role check")
+    console.log("role check",req.user.role)
     try {
       if (!allowedRoles.includes(req.user.role)) {
         handleResponse.handleError(

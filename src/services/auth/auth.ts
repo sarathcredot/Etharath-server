@@ -239,13 +239,14 @@ export const authService = {
                 };
 
                 // Check User model
+                const vendor = await Kyc.findOne(query);
                 const user = await User.findOne(query);
 
                 // Check VendorEmployee model
                 const vendorEmployee = await VendorEmployee.findOne(query);
 
 
-                const userExit: any = user || vendorEmployee;
+                const userExit: any = vendor||user || vendorEmployee;
 
 
 
