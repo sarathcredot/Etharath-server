@@ -5,6 +5,7 @@ import { handleResponse } from "../utils/responseHandler"
 import { User } from "../models/user"
 import { verify } from "jsonwebtoken"
 import { VendorEmployee } from "../models/vendorEmployee"
+import { Kyc } from "../models/kyc"
 
 
 export const auth = async (req: any, res: Response, next: any) => {
@@ -20,11 +21,22 @@ export const auth = async (req: any, res: Response, next: any) => {
 
         const decoded: any = verify(token, process.env.JWT_SECRET || "");
 
+        console.log('decoded', decoded);
+
+        const kycData = await Kyc.findOne({ _id: decoded.userId });
+        let vendor;
+        if(kycData){
+
+             vendor = await User.findOne({ _id: kycData.createdBy });
+
+        }
         const userData = await User.findOne({ _id: decoded.userId });
 
         const employeeData = await VendorEmployee.findOne({ _id: decoded.userId });
 
-        const user = userData || employeeData
+        const user =vendor|| userData || employeeData as any;
+
+        console.log("user", user)
 
 
 
@@ -39,7 +51,7 @@ export const auth = async (req: any, res: Response, next: any) => {
 
 
 
-
+        
         req.user = user;
         req.token = token;
 

@@ -96,7 +96,7 @@ export const vendorSalesAgentService = {
                         {
                             startDate,
                             endDate,
-                            target: data.salesAgentTarget,
+                            target: data.salesAgentTarget||0,
                             achievement: 0,
                             status: "pending"
                         }
@@ -109,8 +109,9 @@ export const vendorSalesAgentService = {
                 resolve(result)
 
             } catch (error: any) {
+                console.log(error)
 
-                reject(error.message)
+                reject(error)
             }
         })
 
@@ -130,6 +131,26 @@ export const vendorSalesAgentService = {
                 resolve(salesAgent);
             } catch (error: any) {
                 reject(error.message);
+            }
+        })
+    },
+    updateSalesAgentById: (salesAgentId: any,data:any) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+                const salesAgent = await User.findByIdAndUpdate(salesAgentId,
+                    {...data,isSuspend: data?.isSuspend !== "Active"},
+                    { new: true }
+                )
+
+                if (!salesAgent) {
+                    throw new Error("Sales Agent not found");
+                }
+
+                resolve(salesAgent);
+            } catch (error: any) {
+                console.log(error)
+                reject(error);
             }
         })
     },

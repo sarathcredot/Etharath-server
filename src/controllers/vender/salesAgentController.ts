@@ -65,6 +65,25 @@ export const vendorSalesAgentController = {
         }
 
     },
+    updateSalesAgentById: async (req: Request, res: Response) => {
+
+        const { agentId } = req.params;
+        const data = req.body;
+
+         console.log({data})
+
+        try {
+
+            const result = await vendorSalesAgentService.updateSalesAgentById(agentId,data);
+
+            handleResponse.handleSuccess(res, result, "Sales agent fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+
+    },
 
     isSuspendSalesAgent: async (req: Request, res: Response) => {
 

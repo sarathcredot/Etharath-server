@@ -451,12 +451,12 @@ export const retailerProductService = {
                                 {
                                     $project: {
                                         _id: 0,
-                                        shop_location: 1,
-                                        shop_name: 1,
-                                        shop_photo_logo: 1,
-                                        city: 1,
-                                        post: 1,
-                                        shop_address: 1
+                                        // shop_location: 1,
+                                        // shop_name: 1,
+                                        // shop_photo_logo: 1,
+                                        // city: 1,
+                                        // post: 1,
+                                        // shop_address: 1
                                     }
                                 }
                             ],
@@ -954,7 +954,7 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
+                                { $project: { _id: 0 } } // select only need fields
                             ],
                             as: "kycDetails"
                         }
@@ -1155,13 +1155,14 @@ export const retailerProductService = {
                                         $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
-                                { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
-                            ],
+                                { $project: { _id: 0 } }],
                             as: "kycDetails"
                         }
                     },
 
-                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true } }
 
                 ]
 

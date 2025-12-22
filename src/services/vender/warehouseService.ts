@@ -288,13 +288,38 @@ export const warehouseService = {
 
     // get all products by warehouse id
 
-    getProductsByWarehouseId: async (warehouseId: any, { limit, page }: GetallArrgu) => {
+    getProductsByWarehouseId: async (warehouseId: any, { limit, page,search }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
             try {
 
+            const isNumber = !isNaN(Number(search));
 
+const searchMatch =
+  search && search.trim()
+    ? {
+        $match: {
+          $or: [
+            // 🔤 Text fields
+            { "productDetails.productName": { $regex: search, $options: "i" } },
+            { "brandDetails.name": { $regex: search, $options: "i" } },
+
+            // 🔢 Numeric fields (only if search is number)
+            ...(isNumber
+              ? [
+                  { "productDetails.width": Number(search) },
+                  { "productDetails.height": Number(search) },
+                  { "productDetails.size": Number(search) },
+                ]
+              : []),
+          ],
+        },
+      }
+    : null;
+
+                console.log(searchMatch)
                 const pipeline = [
+
 
                     { $unwind: "$availableWarehouses" },
 
@@ -360,7 +385,9 @@ export const warehouseService = {
                     },
                     {
                         $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true }
-                    }
+                    },
+                     // 🔥 SEARCH GOES HERE
+                    ...(searchMatch ? [searchMatch] : []),
 
 
                 ]
@@ -406,14 +433,14 @@ export const warehouseService = {
     // update product stock in warehouse
 
     updateProductStockInWarehouse: async (warehouseId: any, productId: any, stock: any) => {
-
+        console.log({warehouseId, productId, stock});
         return new Promise(async (resolve, reject) => {
             try {
 
                 const result = await ProductStockVender.findOneAndUpdate(
                     {
-                        productId,
-                        "availableWarehouses.warehouseId": warehouseId,
+                       _id:new mongoose.Types.ObjectId(productId),
+                        "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId),
                     },
                     {
                         $set: { "availableWarehouses.$.stock": stock },
@@ -438,14 +465,14 @@ export const warehouseService = {
     // update product status in warehouse
 
     updateProductStatusInWarehouse: async (warehouseId: any, productId: any, status: boolean) => {
-
+        console.log({warehouseId, productId, status});
         return new Promise(async (resolve, reject) => {
             try {
 
                 const result = await ProductStockVender.findOneAndUpdate(
                     {
-                        productId,
-                        "availableWarehouses.warehouseId": warehouseId,
+                        _id:new mongoose.Types.ObjectId(productId),
+                        "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId),
                     },
                     {
                         $set: { "availableWarehouses.$.status": status },
