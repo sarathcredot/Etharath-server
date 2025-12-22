@@ -140,6 +140,17 @@ export const cartService = {
                         $unwind: "$productDetails"
                     },
                     {
+                        $lookup: {
+                            from: "brands",
+                            localField: "productDetails.brand",
+                            foreignField: "_id",
+                            as: "brandDetails"
+                        }
+                    },
+                    {
+                        $unwind: "$brandDetails"
+                    },
+                    {
                         $unwind: "$stockDetails"
                     },
                     {
@@ -158,6 +169,7 @@ export const cartService = {
                                     quantity: "$products.quantity",
                                     stockDetails: "$stockDetails",
                                     productDetails: "$productDetails",
+                                    brandDetails: "$brandDetails",
                                     itemTotal: "$itemTotal"
                                 }
                             },
