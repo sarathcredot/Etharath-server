@@ -40,22 +40,52 @@ const claimSchema = new Schema<IclaimType>({
         type: String,
         required: true
     },
-    userAttchedOfficialImgs: [
+    userAttchedOfficialImgs: {
 
-        {
+        fullTyrePicture: {
             type: String
         },
-
-
-    ],
-    userAttchedDefectiveImgs: [
-
-        {
+        brandName: {
             type: String
         },
+        seriaNo: {
+            type: String
+        },
+        dOT: {
+            type: String
+        },
+        pattern: {
+            type: String
+        },
+    },
+    userAttchedDefectiveImgs: {
 
+        tyreTread: {
+            type: String
+        },
+        defectPicture1: {
+            type: String
+        },
+        defectPicture2: {
+            type: String
+        },
+        innerlinePicture: {
 
-    ],
+            type: String
+        },
+        treadDept1: {
+            type: String
+        },
+        treadDept2: {
+            type: String
+        },
+        treadDept3: {
+            type: String
+        },
+        treadDept4: {
+            type: String
+        },
+    },
     status: {
         type: String,
         default: "pending",
@@ -94,22 +124,52 @@ const claimSchema = new Schema<IclaimType>({
         ref: "User"
 
     },
-    salesAgentAttchedOfficialImgs: [
+    salesAgentAttchedOfficialImgs: {
 
-        {
+        fullTyrePicture: {
             type: String
         },
-
-
-    ],
-    salesAgentAttchedDefectiveImgs: [
-
-        {
+        brandName: {
             type: String
         },
+        seriaNo: {
+            type: String
+        },
+        dOT: {
+            type: String
+        },
+        pattern: {
+            type: String
+        },
+    },
+    salesAgentAttchedDefectiveImgs: {
 
+        tyreTread: {
+            type: String
+        },
+        defectPicture1: {
+            type: String
+        },
+        defectPicture2: {
+            type: String
+        },
+        innerlinePicture: {
 
-    ],
+            type: String
+        },
+        treadDept1: {
+            type: String
+        },
+        treadDept2: {
+            type: String
+        },
+        treadDept3: {
+            type: String
+        },
+        treadDept4: {
+            type: String
+        },
+    },
     assignedDate: {
         type: Date
     },

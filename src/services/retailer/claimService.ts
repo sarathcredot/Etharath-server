@@ -46,16 +46,44 @@ export const retailerClaimService = {
 
                 // check is user upload images
 
-                if (claimData.userAttchedOfficialImgs.length === 0) {
+                const imgsF: any = claimData.userAttchedOfficialImgs;
 
-                    throw new Error("Please attach the required images")
+                const requiredFieldsF = [
+                    "fullTyrePicture",
+                    "brandName",
+                    "seriaNo",
+                    "dOT",
+                    "pattern"
 
+
+                ]
+
+                for (const field of requiredFieldsF) {
+                    if (!imgsF[field]) {
+                        throw new Error(`${field} is required for rejected claim`);
+                    }
+                }
+                const imgsD: any = claimData.userAttchedDefectiveImgs;
+
+                if (!imgsD) {
+                    throw new Error("Defective tyre images are required");
                 }
 
-                if (claimData.userAttchedDefectiveImgs.length === 0) {
+                const requiredFields = [
+                    "tyreTread",
+                    "defectPicture1",
+                    "defectPicture2",
+                    "innerlinePicture",
+                    "treadDept1",
+                    "treadDept2",
+                    "treadDept3",
+                    "treadDept4"
+                ];
 
-                    throw new Error("Please attach the required images")
-
+                for (const field of requiredFields) {
+                    if (!imgsD[field]) {
+                        throw new Error(`${field} image is required`);
+                    }
                 }
 
                 // check claim perioud
