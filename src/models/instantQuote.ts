@@ -39,20 +39,20 @@ const InstantQuoteSchema = new Schema<IInstantQuote>(
                 productId: {
                     type: Schema.Types.ObjectId,
                     ref: "ProductStocksVendor",
-                    required: true,
+                    
                 },
-                price: { type: Number, required: true },
-                quantity: { type: Number, required: true },
+                price: { type: Number },
+                quantity: { type: Number },
                 tax: { type: Number, default: 0 },
-                totalAmount: { type: Number, required: true },
+                totalAmount: { type: Number },
             },
         ],
 
         serviceDetails: [
             {
-                serviceName: { type: String, required: true },
-                serviceCharge: { type: Number, required: true },
-                totalAmount: { type: Number, required: true },
+                serviceName: { type: String },
+                serviceCharge: { type: Number },
+                totalAmount: { type: Number },
             },
         ],
 

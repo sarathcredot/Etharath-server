@@ -111,7 +111,7 @@ export const salesAgentProductService = {
 
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails",
@@ -268,7 +268,7 @@ export const salesAgentProductService = {
                     // ================= VENDOR LOOKUP =================
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails"
@@ -853,7 +853,7 @@ export const salesAgentProductService = {
                     // vendor lookup
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails",

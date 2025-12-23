@@ -92,7 +92,7 @@ export const salesAgentOrderService = {
                     { $unwind: "$stockDetails" },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "vendorId",
                             foreignField: "_id",
                             as: "vendorDetails",
@@ -372,7 +372,7 @@ export const salesAgentOrderService = {
                     { $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true } },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "vendorId",
                             foreignField: "_id",
                             as: "vendorDetails",
@@ -521,7 +521,7 @@ export const salesAgentOrderService = {
                     { $unwind: "$stockDetails" },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "vendorId",
                             foreignField: "_id",
                             as: "vendorDetails",

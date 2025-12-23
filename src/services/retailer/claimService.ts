@@ -164,7 +164,7 @@ export const retailerClaimService = {
                         },
                         {
                             $lookup: {
-                                from: "users",
+                                from: "kycs",
                                 localField: "vendorId",
                                 foreignField: "_id",
                                 as: "vendorDetails"

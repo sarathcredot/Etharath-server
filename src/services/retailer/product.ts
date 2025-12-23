@@ -272,7 +272,7 @@ export const retailerProductService = {
 
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails",
@@ -429,7 +429,7 @@ export const retailerProductService = {
                     // ================= VENDOR LOOKUP =================
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails"
@@ -935,7 +935,7 @@ export const retailerProductService = {
                     // vendor lookup
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails",
@@ -1134,7 +1134,7 @@ export const retailerProductService = {
 
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
                             foreignField: "_id",
                             as: "vendorDetails",
@@ -1249,7 +1249,7 @@ export const retailerProductService = {
 
                         {
                             $lookup: {
-                                from: "users",
+                                from: "kycs",
                                 localField: "requestedBy",
                                 foreignField: "_id",
                                 as: "requestedBy"
