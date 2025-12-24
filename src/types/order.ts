@@ -15,6 +15,7 @@ export type IorderType = {
     stockIdByVendor: ObjectId,
     vendorId: ObjectId,
     quantity: number,
+    freeQuantity: number
     price: number,
     isDiscounted: boolean,
     discount: number,

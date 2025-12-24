@@ -270,36 +270,36 @@ export const retailerProductService = {
 
                     // vendor  lookup
 
-                    {
-                        $lookup: {
-                            from: "kycs",
-                            localField: "requestedBy",
-                            foreignField: "_id",
-                            as: "vendorDetails",
-                        },
-                    },
+                    // {
+                    //     $lookup: {
+                    //         from: "kycs",
+                    //         localField: "requestedBy",
+                    //         foreignField: "createdBy",
+                    //         as: "vendorDetails",
+                    //     },
+                    // },
 
-                    { $unwind: "$vendorDetails" },
+                    // { $unwind: "$vendorDetails" },
 
                     //  vendor location 
 
-                    {
-                        $lookup: {
-                            from: "kycs", // your KYC collection
-                            let: { vendorId: "$vendorDetails._id" },
-                            pipeline: [
-                                {
-                                    $match: {
-                                        $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
-                                    }
-                                },
-                                { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
-                            ],
-                            as: "kycDetails"
-                        }
-                    },
+                    // {
+                    //     $lookup: {
+                    //         from: "kycs", // your KYC collection
+                    //         let: { vendorId: "$createdBy" },
+                    //         pipeline: [
+                    //             {
+                    //                 $match: {
+                    //                     $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
+                    //                 }
+                    //             },
+                    //             { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields
+                    //         ],
+                    //         as: "kycDetails"
+                    //     }
+                    // },
 
-                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+                    // { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
 
 
                     // warehouse lookup
@@ -431,7 +431,7 @@ export const retailerProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },
@@ -441,7 +441,7 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "kycs",
-                            let: { vendorId: "$vendorDetails._id" },
+                            let: { vendorId: "$vendorDetails.createdBy" },
                             pipeline: [
                                 {
                                     $match: {
@@ -937,7 +937,7 @@ export const retailerProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -1136,7 +1136,7 @@ export const retailerProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -1251,7 +1251,7 @@ export const retailerProductService = {
                             $lookup: {
                                 from: "kycs",
                                 localField: "requestedBy",
-                                foreignField: "_id",
+                                foreignField: "createdBy",
                                 as: "requestedBy"
                             }
                         },

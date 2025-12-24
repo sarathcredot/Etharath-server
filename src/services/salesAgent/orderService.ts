@@ -48,7 +48,7 @@ export const salesAgentOrderService = {
 
                 const salesAgentDetails: any = await User.findById(salesAgentId)
 
-                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner)}
+                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
 
                 const skip = (page - 1) * limit;
 
@@ -94,7 +94,7 @@ export const salesAgentOrderService = {
                         $lookup: {
                             from: "kycs",
                             localField: "vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -523,7 +523,7 @@ export const salesAgentOrderService = {
                         $lookup: {
                             from: "kycs",
                             localField: "vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -864,9 +864,9 @@ export const salesAgentOrderService = {
                     { $unwind: "$stockDetails" },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },

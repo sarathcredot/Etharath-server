@@ -8,6 +8,7 @@ import { CartModel } from "../../models/cart"
 import { CustomerOfVendor } from "../../models/customerOfVendor"
 import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
 import { AgentKnowStatus } from "../../utils/constants"
+import { ProductOffer } from "../../models/productOffer"
 
 
 
@@ -15,151 +16,152 @@ import { AgentKnowStatus } from "../../utils/constants"
 
 export const retailerOrderService = {
 
-    placeOrder: (userId: any, data: any) => {
+    // placeOrder: (userId: any, data: any) => {
 
-        console.log(data)
+    //     console.log(data)
 
-        return new Promise(async (resolve, reject) => {
+    //     return new Promise(async (resolve, reject) => {
 
-            try {
-
-
-
-                for (let item of data) {
-
-                    const orderStokDetails: any = await ProductStockVender.findById({ _id: item?.stockId })
-                    const productDetails = await Product.findById({ _id: orderStokDetails.productId })
+    //         try {
 
 
 
-                    if (!orderStokDetails || !productDetails) {
-                        throw new Error("Stock details not found")
-                    }
-                    if (orderStokDetails.isSuspend
-                        || orderStokDetails.status !== "Available"
-                        || productDetails.isSuspend
-                        || productDetails.isVerified !== "approved"
-                    ) {
-                        throw new Error("you cannot place order for this stock")
-                    }
+    //             for (let item of data) {
 
-
-                    const warehouse = orderStokDetails.availableWarehouses.find((wh: any) => wh.warehouseId.toString() === item.warehouseId.toString());
-
-
-                    if (warehouse.stock < item?.quantity || item?.quantity <= 0) {
-
-                        throw new Error(`only ${warehouse.stock} stocks are available`)
-
-                    }
-
-
-                    const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
-
-
-                    // find stock price , check is this user a loyal customer for this vendor
-
-                    const customerRecord: any = await CustomerOfVendor.findOne({
-                        vendorId: orderStokDetails.requestedBy,
-                        customerId: userId,
-
-                    });
-
-                    let finalPrice
-
-                    if (customerRecord && customerRecord.typeOfCustomer === "loyal") {
-
-                        finalPrice = orderStokDetails.price_loyal_customer
-
-                    } else {
-
-                        finalPrice = orderStokDetails.price_normal_customer
-                    }
-
-                    // add this user to vendor customer list if not exist
-
-                    if (!customerRecord) {
-
-                        const newCustomer = new CustomerOfVendor({
-                            vendorId: orderStokDetails.requestedBy,
-                            customerId: userId,
-                            typeOfCustomer: "normal"
-                        })
-
-                        await newCustomer.save()
-                    }
+    //                 const orderStokDetails: any = await ProductStockVender.findById({ _id: item?.stockId })
+    //                 const productDetails = await Product.findById({ _id: orderStokDetails.productId })
 
 
 
-                    const final = new Order({
-                        orderId: orderId,
-                        userId: userId,
-                        stockIdByVendor: orderStokDetails._id,
-                        vendorId: orderStokDetails.requestedBy,
-                        quantity: item.quantity,
-                        price: finalPrice,
-                        waerehouseId: item.warehouseId,
-                        totalPrice: item.quantity * finalPrice,
-                        status: "pending",
-
-                        paymentStatus: "unpaid",
-                        warranty_type: orderStokDetails.warranty_type,
-                        warrantyPeriod: orderStokDetails.warrantyPeriod
-                    })
-                    const orderResult: any = await final.save()
+    //                 if (!orderStokDetails || !productDetails) {
+    //                     throw new Error("Stock details not found")
+    //                 }
+    //                 if (orderStokDetails.isSuspend
+    //                     || orderStokDetails.status !== "Available"
+    //                     || productDetails.isSuspend
+    //                     || productDetails.isVerified !== "approved"
+    //                 ) {
+    //                     throw new Error("you cannot place order for this stock")
+    //                 }
 
 
-                    // remove stock in user cart
-
-                    await CartModel.findOneAndUpdate({ userId: userId },
-
-                        { $pull: { products: { stockId: item?.stockId } } },
-                        { new: true }
-                    )
-
-                    // update stock
-
-                    orderStokDetails.availableWarehouses = orderStokDetails.availableWarehouses.map((wh: any) => {
-
-                        if (wh.warehouseId.toString() === item.warehouseId.toString()) {
-
-                            return {
-                                ...wh,
-                                stock: wh.stock - item.quantity
-                            }
-                        }
-                        return wh
-                    })
+    //                 const warehouse = orderStokDetails.availableWarehouses.find((wh: any) => wh.warehouseId.toString() === item.warehouseId.toString());
 
 
-                    // update sales count
+    //                 if (warehouse.stock < item?.quantity || item?.quantity <= 0) {
 
-                    orderStokDetails.soldCount = orderStokDetails.soldCount + item?.quantity
+    //                     throw new Error(`only ${warehouse.stock} stocks are available`)
 
-                    await orderStokDetails.save()
+    //                 }
 
-                    // check is this user assign a sales agent 
 
-                    const existing = await AgentAssignedUsers.findOne({
-                        "assignedUsers.userId": userId
-                    });
+    //                 const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
 
-                    if (existing) {
-                        const salesAgentId = existing.salesAgentId;
-                        // order assigned sales agent
-                        orderResult.assignedToSalesAgent = salesAgentId;
-                        orderResult.agentStatus = AgentKnowStatus.ASSIGNED
-                        await orderResult.save();
-                    }
-                }
 
-                resolve({})
-            } catch (error: any) {
+    //                 // find stock price , check is this user a loyal customer for this vendor
 
-                reject(error.message)
-            }
-        })
-    },
+    //                 const customerRecord: any = await CustomerOfVendor.findOne({
+    //                     vendorId: orderStokDetails.requestedBy,
+    //                     customerId: userId,
+
+    //                 });
+
+    //                 let finalPrice
+
+    //                 if (customerRecord && customerRecord.typeOfCustomer === "loyal") {
+
+    //                     finalPrice = orderStokDetails.price_loyal_customer
+
+    //                 } else {
+
+    //                     finalPrice = orderStokDetails.price_normal_customer
+    //                 }
+
+    //                 // add this user to vendor customer list if not exist
+
+    //                 if (!customerRecord) {
+
+    //                     const newCustomer = new CustomerOfVendor({
+    //                         vendorId: orderStokDetails.requestedBy,
+    //                         customerId: userId,
+    //                         typeOfCustomer: "normal"
+    //                     })
+
+    //                     await newCustomer.save()
+    //                 }
+
+
+
+    //                 const final = new Order({
+    //                     orderId: orderId,
+    //                     userId: userId,
+    //                     stockIdByVendor: orderStokDetails._id,
+    //                     vendorId: orderStokDetails.requestedBy,
+    //                     quantity: item.quantity,
+    //                     price: finalPrice,
+    //                     waerehouseId: item.warehouseId,
+    //                     totalPrice: item.quantity * finalPrice,
+    //                     status: "pending",
+
+    //                     paymentStatus: "unpaid",
+    //                     warranty_type: orderStokDetails.warranty_type,
+    //                     warrantyPeriod: orderStokDetails.warrantyPeriod
+    //                 })
+    //                 const orderResult: any = await final.save()
+
+
+    //                 // remove stock in user cart
+
+    //                 await CartModel.findOneAndUpdate({ userId: userId },
+
+    //                     { $pull: { products: { stockId: item?.stockId } } },
+    //                     { new: true }
+    //                 )
+
+    //                 // update stock
+
+    //                 orderStokDetails.availableWarehouses = orderStokDetails.availableWarehouses.map((wh: any) => {
+
+    //                     if (wh.warehouseId.toString() === item.warehouseId.toString()) {
+
+    //                         return {
+    //                             ...wh,
+    //                             stock: wh.stock - item.quantity
+    //                         }
+    //                     }
+    //                     return wh
+    //                 })
+
+
+    //                 // update sales count
+
+    //                 orderStokDetails.soldCount = orderStokDetails.soldCount + item?.quantity
+
+    //                 await orderStokDetails.save()
+
+    //                 // check is this user assign a sales agent 
+
+    //                 const existing = await AgentAssignedUsers.findOne({
+    //                     "assignedUsers.userId": userId
+    //                 });
+
+    //                 if (existing) {
+    //                     const salesAgentId = existing.salesAgentId;
+    //                     // order assigned sales agent
+    //                     orderResult.assignedToSalesAgent = salesAgentId;
+    //                     orderResult.agentStatus = AgentKnowStatus.ASSIGNED
+    //                     await orderResult.save();
+    //                 }
+    //             }
+
+    //             resolve({})
+
+    //         } catch (error: any) {
+
+    //             reject(error.message)
+    //         }
+    //     })
+    // },
 
     // getAllMyOrders: (userId: any, { search, status, limit, page }: GetallArrgu) => {
 
@@ -262,6 +264,158 @@ export const retailerOrderService = {
     //     })
 
     // },
+
+
+    placeOrder: async (userId: any, items: any[]) => {
+        try {
+            for (const item of items) {
+
+                /* 1️⃣ Fetch stock */
+                const stock: any = await ProductStockVender.findById(item.stockId);
+                if (!stock) throw new Error("Stock not found");
+
+                /* 2️⃣ Fetch product */
+                const product: any = await Product.findById(stock.productId);
+                if (!product) throw new Error("Product not found");
+
+                /* 3️⃣ Validations */
+                if (
+                    stock.isSuspend ||
+                    stock.status !== "Available" ||
+                    product.isSuspend ||
+                    product.isVerified !== "approved"
+                ) {
+                    throw new Error("You cannot place order for this product");
+                }
+
+                /* 4️⃣ Warehouse validation */
+                const warehouse: any = stock.availableWarehouses.find(
+                    (wh: any) => wh.warehouseId.toString() === item.warehouseId.toString()
+                );
+
+                if (!warehouse) throw new Error("Warehouse not found");
+
+                /* 5️⃣ Customer type (PER VENDOR) */
+                const customerRecord: any = await CustomerOfVendor.findOne({
+                    vendorId: stock.requestedBy,
+                    customerId: userId
+                });
+
+                const customerType =
+                    customerRecord?.typweOfCustomer === "loyal" ? "loyal" : "normal";
+
+                /* 6️⃣ Base price */
+                let basePrice =
+                    customerType === "loyal"
+                        ? stock.price_loyal_customer
+                        : stock.price_normal_customer;
+
+                /* 7️⃣ Offer calculation */
+                let finalPrice = basePrice;
+                let freeQuantity = 0;
+
+                if (stock.ProductOffer) {
+                    const offer: any = await ProductOffer.findById(stock.ProductOffer);
+
+                    if (offer && offer.status && !offer.deleted) {
+
+                        // Percentage
+                        if (offer.offerType === "percentage") {
+                            finalPrice =
+                                basePrice - (basePrice * offer.discountValue) / 100;
+                        }
+
+                        // Flat
+                        if (offer.offerType === "flat") {
+                            finalPrice = Math.max(basePrice - offer.discountValue, 0);
+                        }
+
+                        // Buy-Get
+                        if (offer.offerType === "buy-get") {
+                            freeQuantity =
+                                Math.floor(item.quantity / offer.buyQuantity) *
+                                offer.getQuantity;
+                        }
+                    }
+                }
+
+                /* 8️⃣ Total stock required */
+                const totalStockNeeded = item.quantity + freeQuantity;
+
+                if (warehouse.stock < totalStockNeeded || item.quantity <= 0) {
+                    throw new Error(
+                        `Only ${warehouse.stock} stocks available (need ${totalStockNeeded})`
+                    );
+                }
+
+                /* 9️⃣ Create order */
+                const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+
+                const order = new Order({
+                    orderId,
+                    userId,
+                    vendorId: stock.requestedBy,
+                    stockIdByVendor: stock._id,
+                    waerehouseId: item.warehouseId,
+                    quantity: totalStockNeeded,
+                    freeQuantity,
+                    price: finalPrice,
+                    totalPrice: finalPrice * item.quantity,
+                    status: "pending",
+                    paymentStatus: "unpaid",
+                    warranty_type: stock.warranty_type,
+                    warrantyPeriod: stock.warrantyPeriod
+                });
+
+                const orderResult: any = await order.save();
+
+                /* 🔟 Auto-add customer as normal if not exists */
+                if (!customerRecord) {
+                    await CustomerOfVendor.create({
+                        vendorId: stock.requestedBy,
+                        customerId: userId,
+                        typweOfCustomer: "normal"
+                    });
+                }
+
+                /* 1️⃣1️⃣ Remove from cart */
+                await CartModel.findOneAndUpdate(
+                    { userId },
+                    { $pull: { products: { stockId: item.stockId } } }
+                );
+
+                /* 1️⃣2️⃣ Deduct stock */
+                stock.availableWarehouses = stock.availableWarehouses.map((wh: any) =>
+                    wh.warehouseId.toString() === item.warehouseId.toString()
+                        ? { ...wh, stock: wh.stock - totalStockNeeded }
+                        : wh
+                );
+
+                stock.soldCount += totalStockNeeded;
+                await stock.save();
+
+                /* 1️⃣3️⃣ Assign sales agent */
+                const agent = await AgentAssignedUsers.findOne({
+                    "assignedUsers.userId": userId
+                });
+
+                if (agent) {
+                    orderResult.assignedToSalesAgent = agent.salesAgentId;
+                    orderResult.agentStatus = AgentKnowStatus.ASSIGNED;
+                    await orderResult.save();
+                }
+            }
+
+            return { success: true };
+
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
+    },
+
+
+
+
 
     getAllMyOrders: (userId: any, { search, status, limit, page }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
@@ -380,6 +534,7 @@ export const retailerOrderService = {
             }
         });
     },
+
 
     getOrderById: (orderId: any) => {
         return new Promise(async (resolve, reject) => {

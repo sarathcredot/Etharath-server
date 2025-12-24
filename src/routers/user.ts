@@ -24,6 +24,8 @@ router.put("/", auth, validation(UpdateUserSchema), userController.updateProfile
 
 // kyc 
 
+router.get("/", kycController.getKyc)
+
 router.post("/create-Kyc", validation(kycDetailsSchema), kycController.createKyc)
 
 router.put("/update-kyc", auth, validation(kycDetailsSchema), kycController.updateKyc)

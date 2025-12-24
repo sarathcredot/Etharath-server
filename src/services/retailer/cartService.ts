@@ -57,7 +57,7 @@ export const cartService = {
 
                     const final = new CartModel(newCart)
                     const result = await final.save();
-                    
+
                     if (result) {
 
                         const finalResult = await findCartTotalAmount(result)
@@ -73,7 +73,7 @@ export const cartService = {
         })
     },
 
-    // getUserAllCartItems: async (userId: ObjectId) => {
+
 
     //     return new Promise(async (resolve, reject) => {
 
@@ -110,81 +110,302 @@ export const cartService = {
     //     })
     // },
 
-    getUserAllCartItems: async (userId: any) => {
-        return new Promise(async (resolve, reject) => {
-            try {
-                const result = await CartModel.aggregate([
-                    {
-                        $match: { userId: new mongoose.Types.ObjectId(userId) }
-                    },
-                    {
-                        $unwind: "$products"
-                    },
-                    {
-                        $lookup: {
-                            from: "productstocksvenders",
-                            localField: "products.stockId",
-                            foreignField: "_id",
-                            as: "stockDetails"
-                        }
-                    },
-                    {
-                        $lookup: {
-                            from: "products",
-                            localField: "stockDetails.productId",
-                            foreignField: "_id",
-                            as: "productDetails"
-                        }
-                    },
-                    {
-                        $unwind: "$productDetails"
-                    },
-                    {
-                        $lookup: {
-                            from: "brands",
-                            localField: "productDetails.brand",
-                            foreignField: "_id",
-                            as: "brandDetails"
-                        }
-                    },
-                    {
-                        $unwind: "$brandDetails"
-                    },
-                    {
-                        $unwind: "$stockDetails"
-                    },
-                    {
-                        $addFields: {
-                            itemTotal: { $multiply: ["$products.quantity", "$stockDetails.price_normal_customer"] }
-                        }
-                    },
-                    {
-                        $group: {
-                            _id: "$_id",
-                            userId: { $first: "$userId" },
-                            products: {
-                                $push: {
-                                    stockId: "$products.stockId",
-                                    warehouseId: "$products.warehouseId",
-                                    quantity: "$products.quantity",
-                                    stockDetails: "$stockDetails",
-                                    productDetails: "$productDetails",
-                                    brandDetails: "$brandDetails",
-                                    itemTotal: "$itemTotal"
+    // getUserAllCartItems: async (userId: any) => {
+    //     return new Promise(async (resolve, reject) => {
+    //         try {
+    //             const result = await CartModel.aggregate([
+    //                 {
+    //                     $match: { userId: new mongoose.Types.ObjectId(userId) }
+    //                 },
+    //                 {
+    //                     $unwind: "$products"
+    //                 },
+    //                 {
+    //                     $lookup: {
+    //                         from: "productstocksvenders",
+    //                         localField: "products.stockId",
+    //                         foreignField: "_id",
+    //                         as: "stockDetails"
+    //                     }
+    //                 },
+    //                 {
+    //                     $lookup: {
+    //                         from: "products",
+    //                         localField: "stockDetails.productId",
+    //                         foreignField: "_id",
+    //                         as: "productDetails"
+    //                     }
+    //                 },
+    //                 {
+    //                     $unwind: "$productDetails"
+    //                 },
+    //                 {
+    //                     $lookup: {
+    //                         from: "brands",
+    //                         localField: "productDetails.brand",
+    //                         foreignField: "_id",
+    //                         as: "brandDetails"
+    //                     }
+    //                 },
+    //                 {
+    //                     $unwind: "$brandDetails"
+    //                 },
+    //                 {
+    //                     $unwind: "$stockDetails"
+    //                 },
+    //                 {
+    //                     $addFields: {
+    //                         itemTotal: { $multiply: ["$products.quantity", "$stockDetails.price_normal_customer"] }
+    //                     }
+    //                 },
+    //                 {
+    //                     $group: {
+    //                         _id: "$_id",
+    //                         userId: { $first: "$userId" },
+    //                         products: {
+    //                             $push: {
+    //                                 stockId: "$products.stockId",
+    //                                 warehouseId: "$products.warehouseId",
+    //                                 quantity: "$products.quantity",
+    //                                 stockDetails: "$stockDetails",
+    //                                 productDetails: "$productDetails",
+    //                                 brandDetails: "$brandDetails",
+    //                                 itemTotal: "$itemTotal"
+    //                             }
+    //                         },
+    //                         totalAmount: { $sum: "$itemTotal" }
+    //                     }
+    //                 }
+    //             ]);
+
+    //             resolve(result[0] || { products: [], totalAmount: 0 });
+
+    //         } catch (error: any) {
+
+    //             reject(error.message);
+    //         }
+    //     });
+    // },
+
+    getUserAllCartItems: async (userId: string) => {
+        try {
+            const cart = await CartModel.aggregate([
+                /* 1️⃣ Match user cart */
+                {
+                    $match: {
+                        userId: new mongoose.Types.ObjectId(userId)
+                    }
+                },
+
+                /* 2️⃣ Unwind cart products */
+                { $unwind: "$products" },
+
+                /* 3️⃣ Stock details */
+                {
+                    $lookup: {
+                        from: "productstocksvenders",
+                        localField: "products.stockId",
+                        foreignField: "_id",
+                        as: "stockDetails"
+                    }
+                },
+                { $unwind: "$stockDetails" },
+
+                /* 4️⃣ Product details */
+                {
+                    $lookup: {
+                        from: "products",
+                        localField: "stockDetails.productId",
+                        foreignField: "_id",
+                        as: "productDetails"
+                    }
+                },
+                { $unwind: "$productDetails" },
+
+                /* 5️⃣ Brand details */
+                {
+                    $lookup: {
+                        from: "brands",
+                        localField: "productDetails.brand",
+                        foreignField: "_id",
+                        as: "brandDetails"
+                    }
+                },
+                { $unwind: "$brandDetails" },
+
+                /* 6️⃣ Offer details */
+                {
+                    $lookup: {
+                        from: "productoffers",
+                        localField: "stockDetails.ProductOffer",
+                        foreignField: "_id",
+                        as: "offerDetails"
+                    }
+                },
+                {
+                    $unwind: {
+                        path: "$offerDetails",
+                        preserveNullAndEmptyArrays: true
+                    }
+                },
+
+                /* 7️⃣ Customer type PER VENDOR */
+                {
+                    $lookup: {
+                        from: "customerofvendors",
+                        let: {
+                            vendorId: "$productDetails.vendorId",
+                            customerId: "$userId"
+                        },
+                        pipeline: [
+                            {
+                                $match: {
+                                    $expr: {
+                                        $and: [
+                                            { $eq: ["$vendorId", "$$vendorId"] },
+                                            { $eq: ["$customerId", "$$customerId"] }
+                                        ]
+                                    }
                                 }
                             },
-                            totalAmount: { $sum: "$itemTotal" }
+                            {
+                                $project: {
+                                    typweOfCustomer: 1,
+                                    _id: 0
+                                }
+                            }
+                        ],
+                        as: "customerTypeData"
+                    }
+                },
+
+                /* 8️⃣ Resolve customer type */
+                {
+                    $addFields: {
+                        customerType: {
+                            $ifNull: [
+                                { $arrayElemAt: ["$customerTypeData.typweOfCustomer", 0] },
+                                "normal"
+                            ]
                         }
                     }
-                ]);
+                },
 
-                resolve(result[0] || { products: [], totalAmount: 0 });
+                /* 9️⃣ Select base price */
+                {
+                    $addFields: {
+                        basePrice: {
+                            $cond: [
+                                { $eq: ["$customerType", "loyal"] },
+                                "$stockDetails.price_loyal_customer",
+                                "$stockDetails.price_normal_customer"
+                            ]
+                        }
+                    }
+                },
 
-            } catch (error: any) {
+                /* 🔟 Apply percentage / flat offer */
+                {
+                    $addFields: {
+                        finalPrice: {
+                            $cond: [
+                                { $eq: ["$offerDetails.offerType", "percentage"] },
+                                {
+                                    $subtract: [
+                                        "$basePrice",
+                                        {
+                                            $multiply: [
+                                                "$basePrice",
+                                                { $divide: ["$offerDetails.discountValue", 100] }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    $cond: [
+                                        { $eq: ["$offerDetails.offerType", "flat"] },
+                                        {
+                                            $max: [
+                                                { $subtract: ["$basePrice", "$offerDetails.discountValue"] },
+                                                0
+                                            ]
+                                        },
+                                        "$basePrice"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
 
-                reject(error.message);
-            }
-        });
+                /* 1️⃣1️⃣ Buy-Get free quantity */
+                {
+                    $addFields: {
+                        freeQuantity: {
+                            $cond: [
+                                { $eq: ["$offerDetails.offerType", "buy-get"] },
+                                {
+                                    $multiply: [
+                                        {
+                                            $floor: {
+                                                $divide: [
+                                                    "$products.quantity",
+                                                    "$offerDetails.buyQuantity"
+                                                ]
+                                            }
+                                        },
+                                        "$offerDetails.getQuantity"
+                                    ]
+                                },
+                                0
+                            ]
+                        }
+                    }
+                },
+
+                /* 1️⃣2️⃣ Item total (free qty NOT counted) */
+                {
+                    $addFields: {
+                        itemTotal: {
+                            $multiply: ["$products.quantity", "$finalPrice"]
+                        }
+                    }
+                },
+
+                /* 1️⃣3️⃣ Group back to cart */
+                {
+                    $group: {
+                        _id: "$_id",
+                        userId: { $first: "$userId" },
+                        products: {
+                            $push: {
+                                stockId: "$products.stockId",
+                                warehouseId: "$products.warehouseId",
+                                quantity: "$products.quantity",
+                                freeQuantity: "$freeQuantity",
+                                customerType: "$customerType",
+                                basePrice: "$basePrice",
+                                finalPrice: "$finalPrice",
+                                itemTotal: "$itemTotal",
+                                offerApplied: {
+                                    $cond: [{ $ifNull: ["$offerDetails", false] }, true, false]
+                                },
+                                offerDetails: "$offerDetails",
+                                stockDetails: "$stockDetails",
+                                productDetails: "$productDetails",
+                                brandDetails: "$brandDetails"
+                            }
+                        },
+                        totalAmount: { $sum: "$itemTotal" }
+                    }
+                }
+            ]);
+
+            return cart[0] || { products: [], totalAmount: 0 };
+
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
     },
 
     incrementCartItemQuantity: async (userId: ObjectId, stockId: ObjectId) => {
