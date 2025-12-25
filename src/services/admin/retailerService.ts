@@ -59,6 +59,18 @@ export const adminRetailerServices = {
                         {
                             $unwind: "$vendorDetails"
                         },
+                        {
+                            $lookup: {
+                                from: "kycs",
+                                localField: "vendorId",
+                                foreignField: "createdBy",
+                                as: "kycDetails"
+
+                            }
+                        },
+                        {
+                            $unwind: "$kycDetails"
+                        },
 
                         {
                             $lookup: {

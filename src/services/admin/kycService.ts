@@ -88,14 +88,20 @@ export const adminKycService = {
 
                 // chekc this emial already exist
 
-                const emailExist = await Kyc.findOne({ email: data?.kycDetails?.email })
 
-                if (emailExist) {
+                if(data?.kycDetails?.email){
 
-                    throw new Error("This email already exist in KYC")
-
+                    
+                    const emailExist = await Kyc.findOne({ email: data?.kycDetails?.email })
+                    
+                    if (emailExist) {
+                        console.log({emailExist})
+                        
+                        throw new Error("This email already exist in KYC")
+                        
+                    }
+                    
                 }
-
                 const tradeLicenseNumberExist = await Kyc.findOne({ tradeLicenseNumber: data?.kycDetails?.tradeLicenseNumber })
 
                 if (tradeLicenseNumberExist) {
