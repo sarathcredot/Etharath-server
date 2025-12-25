@@ -58,7 +58,9 @@ export const salesAgentClaimService = {
 
                 const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
 
+                // const res = await Claim.find(query)
 
+                // console.log("clim", res)
 
                 const skip = (page - 1) * limit;
 
@@ -67,7 +69,7 @@ export const salesAgentClaimService = {
                 }
 
 
-                const pipeline: any = [
+                const pipelineOld: any = [
 
                     { $match: query },
 
@@ -162,6 +164,155 @@ export const salesAgentClaimService = {
                         $lookup: {
                             from: "kycs",
                             localField: "orderDetails.vendorId",
+                            foreignField: "createdBy",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+
+
+
+
+
+
+
+                ]
+
+                const pipeline: any = [
+
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+                    {
+                        $match: {
+                            // "kycDetails.shop_location": salesAgentDetails?.location || null,
+                            assignedToSalesAgent: { $exists: false }
+                        }
+                    },
+
+                    // order details
+
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
                             foreignField: "_id",
                             as: "vendorDetails"
                         }
@@ -218,7 +369,6 @@ export const salesAgentClaimService = {
                 ]
 
 
-
                 // Fetch paginated data
                 const dataPipeline = [
                     ...pipeline,
@@ -235,7 +385,7 @@ export const salesAgentClaimService = {
 
                 const [claims, countResult] = await Promise.all([
 
-                    Claim.aggregate(dataPipeline),
+                    Claim.aggregate(dataPipeline as any),
                     Claim.aggregate(countPipeline)
 
                 ])
