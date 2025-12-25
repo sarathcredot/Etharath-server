@@ -5,6 +5,7 @@ import { customerController } from "../../controllers/salesAgent/customerControl
 
 
 router.get("/", customerController.getAllCustomers)
+router.get("/:id", customerController.getCustomerDetails)
 
 
 

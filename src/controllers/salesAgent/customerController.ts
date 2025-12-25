@@ -1,5 +1,5 @@
 
-import { CustomerServices } from "../../services/salesAgent/customersService"
+import { customerService } from "../../services/salesAgent/customerService"
 import { handleResponse } from "../../utils/responseHandler"
 import { Request, Response } from 'express';
 
@@ -11,12 +11,27 @@ export const customerController = {
 
     getAllCustomers: async (req: any, res: Response) => {
         try {
-           
-            const result = await CustomerServices.getAllCustomers()
 
-            handleResponse.handleSuccess(res, result, "Dashboard data find successfully", 200);
+            const userId = req.user.id;
+            const result = await customerService.getAllCustomers(userId, req.body)
 
+            handleResponse.handleSuccess(res, result, "Customers fetched successfully", 200);
 
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+
+    },
+
+    getCustomerDetails: async (req: any, res: Response) => {
+        try {
+            const userId = req.user.id;
+            const customerId = req.params.id;
+            const result = await customerService.getCustomerDetails(userId, customerId);
+
+            handleResponse.handleSuccess(res, result, "Customer details fetched successfully", 200);
 
         } catch (error: any) {
 

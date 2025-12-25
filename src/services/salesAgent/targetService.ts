@@ -239,7 +239,8 @@ export const targetService = {
                 const orderCounts = await Order.aggregate([
                     {
                         $match: {
-                            orderDate: { $gte: startOfMonth, $lte: endOfMonth }
+                            assignedDate: { $gte: startOfMonth, $lte: endOfMonth },
+                            assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
                         }
                     },
                     {
@@ -266,7 +267,8 @@ export const targetService = {
                 const claimCounts = await Claim.aggregate([
                     {
                         $match: {
-                            orderDate: { $gte: startOfMonth, $lte: endOfMonth }
+                            assignedDate: { $gte: startOfMonth, $lte: endOfMonth },
+                            assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
                         }
                     },
                     {

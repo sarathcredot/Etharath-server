@@ -18,7 +18,7 @@ export const targetController = {
             const userId = req.user._id;
             const { year, month } = req.query
 
-            const result = await targetService.getMonthReportForProgressBar(userId, month, year)
+            const result = await targetService.getmonthlyTargetSummary(userId, month, year)
 
             handleResponse.handleSuccess(res, result, "Target summery find successfully", 200);
 
