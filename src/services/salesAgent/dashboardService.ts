@@ -134,9 +134,9 @@ const getAllClaimsByLocation = async (salesAgentId: any) => {
         try {
 
 
-            const query: any = {}
+            const salesAgentDetails: any = await User.findById(salesAgentId)
 
-            const salesAgentDetails = await User.findById(salesAgentId)
+            const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
 
 
             // const skip = (page - 1) * limit;
@@ -347,11 +347,9 @@ const getAllOrdersByLocation = (salesAgentId: any,) => {
 
         try {
 
-            const query: any = {}
+            const salesAgentDetails: any = await User.findById(salesAgentId)
 
-            const salesAgentDetails = await User.findById(salesAgentId)
-
-
+            const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
             // const skip = (page - 1) * limit;
 
             const pipeline: any[] = [
@@ -576,7 +574,9 @@ const getMonthReportForProgressBar = (salesAgentId: any) => {
             const orderCounts = await Order.aggregate([
                 {
                     $match: {
-                        orderDate: { $gte: startDate, $lte: endDate }
+                        orderDate: { $gte: startDate, $lte: endDate },
+                        assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
+
                     }
                 },
                 {

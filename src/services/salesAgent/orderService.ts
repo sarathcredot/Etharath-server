@@ -5,7 +5,7 @@ import { Order } from "../../models/order"
 import { OrderType } from "../../types/order"
 import { User } from "../../models/user"
 import { GetallArrgu } from "../../types/product"
-import mongoose, { ObjectId } from "mongoose"
+import mongoose, { AnyBulkWriteOperation, ObjectId } from "mongoose"
 import { Product, ProductStockVender } from "../../models/product"
 import { TemporaryUser } from "../../models/temporaryUser"
 import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
@@ -295,7 +295,7 @@ export const salesAgentOrderService = {
                         $set: {
                             assignedToSalesAgent: null,
                             assignedDate: null,
-                            agentStatus: AgentKnowStatus.DROPPED
+                            agentStatus: AgentKnowStatus.NEW
 
                         }
                     },
@@ -602,7 +602,7 @@ export const salesAgentOrderService = {
 
     },
 
-    updateOrderDetails: (orderId: any, data: { status: string, price: string, paymentMethod: string, discount: number, note: string }) => {
+    updateOrderDetails: (orderId: any, data: { status: string, price: any, paymentMethod: string, discount: number, note: string }) => {
         return new Promise(async (resolve, reject) => {
             try {
 
@@ -621,7 +621,17 @@ export const salesAgentOrderService = {
                 };
 
                 // base price
-                let totalPrice: any = data.price ?? orderData.totalPrice;
+                // let totalPrice: any = data.price ?? orderData.totalPrice;
+                let totalPrice: any
+
+                if (data.price) {
+                    updateFields.price = data.price
+                    totalPrice = orderData?.quantity * data.price
+
+                } else {
+
+                    totalPrice = orderData.totalPrice
+                }
 
                 // discount logic
                 if (data.discount !== undefined) {

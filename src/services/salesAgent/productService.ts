@@ -270,7 +270,7 @@ export const salesAgentProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },
@@ -280,7 +280,7 @@ export const salesAgentProductService = {
                     {
                         $lookup: {
                             from: "kycs",
-                            let: { vendorId: "$vendorDetails._id" },
+                            let: { vendorId: "$vendorDetails.createdBy" },
                             pipeline: [
                                 {
                                     $match: {

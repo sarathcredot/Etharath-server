@@ -528,7 +528,7 @@ export const salesAgentClaimService = {
                             assignedToSalesAgent: null,
                             assignedDate: null,
                             // status: ClaimStatus.PENDING,
-                            agentStatus: AgentKnowStatus.DROPPED
+                            agentStatus: AgentKnowStatus.NEW
                         }
                     },
                     {
