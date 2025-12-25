@@ -39,8 +39,8 @@ export type ClaimReqType = {
     orderId: ObjectId,
     reason: string,
     claimProductQuantity: number,
-    userAttchedOfficialImgs: string[],
-    userAttchedDefectiveImgs: string[]
+    userAttchedOfficialImgs: any,
+    userAttchedDefectiveImgs: any
 
 }
 
@@ -49,8 +49,8 @@ export type ClaimReqType = {
 export type UpdateClaimStstus = {
 
     status: string,
-    salesAgentAttchedOfficialImgs?: string[],
-    salesAgentAttchedDefectiveImgs?: string[],
+    salesAgentAttchedOfficialImgs?: any,
+    salesAgentAttchedDefectiveImgs?: any,
     checkingRemarks: {
         type: String,
 
