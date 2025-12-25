@@ -96,7 +96,7 @@ export const vendorSalesAgentService = {
                         {
                             startDate,
                             endDate,
-                            target: data.salesAgentTarget||0,
+                            target: data.salesAgentTarget || 0,
                             achievement: 0,
                             status: "pending"
                         }
@@ -134,12 +134,12 @@ export const vendorSalesAgentService = {
             }
         })
     },
-    updateSalesAgentById: (salesAgentId: any,data:any) => {
+    updateSalesAgentById: (salesAgentId: any, data: any) => {
 
         return new Promise(async (resolve, reject) => {
             try {
                 const salesAgent = await User.findByIdAndUpdate(salesAgentId,
-                    {...data,isSuspend: data?.isSuspend !== "Active"},
+                    { ...data, isSuspend: data?.isSuspend !== "Active" },
                     { new: true }
                 )
 
@@ -322,7 +322,7 @@ export const vendorSalesAgentService = {
                         {
                             $match: {
                                 createdAt: { $gte: startDate, $lte: endDate },
-                                salesAgentId: salesAgentId
+                                assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
                             }
                         },
                         {
@@ -344,7 +344,7 @@ export const vendorSalesAgentService = {
                         {
                             $match: {
                                 createdAt: { $gte: startDate, $lte: endDate },
-                                salesAgentId: salesAgentId
+                                assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
                             }
                         },
                         {
