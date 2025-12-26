@@ -10,10 +10,10 @@ import { Request, Response } from 'express';
 
 
 
-router.get("/blog", async (req: Request, res: Response) => {
+router.get("/blogs", async (req: Request, res: Response) => {
 
     try {
-
+       console.log("hii")
         const result = await commonService.getAllBlogs()
         handleResponse.handleSuccess(res, result, "Blogs find successfully", 200);
 
