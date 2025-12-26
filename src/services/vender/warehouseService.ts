@@ -288,34 +288,34 @@ export const warehouseService = {
 
     // get all products by warehouse id
 
-    getProductsByWarehouseId: async (warehouseId: any, { limit, page,search }: GetallArrgu) => {
+    getProductsByWarehouseId: async (warehouseId: any, { limit, page, search }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
             try {
 
-            const isNumber = !isNaN(Number(search));
+                const isNumber = !isNaN(Number(search));
 
-const searchMatch =
-  search && search.trim()
-    ? {
-        $match: {
-          $or: [
-            // 🔤 Text fields
-            { "productDetails.productName": { $regex: search, $options: "i" } },
-            { "brandDetails.name": { $regex: search, $options: "i" } },
+                const searchMatch =
+                    search && search.trim()
+                        ? {
+                            $match: {
+                                $or: [
+                                    // 🔤 Text fields
+                                    { "productDetails.productName": { $regex: search, $options: "i" } },
+                                    { "brandDetails.name": { $regex: search, $options: "i" } },
 
-            // 🔢 Numeric fields (only if search is number)
-            ...(isNumber
-              ? [
-                  { "productDetails.width": Number(search) },
-                  { "productDetails.height": Number(search) },
-                  { "productDetails.size": Number(search) },
-                ]
-              : []),
-          ],
-        },
-      }
-    : null;
+                                    // 🔢 Numeric fields (only if search is number)
+                                    ...(isNumber
+                                        ? [
+                                            { "productDetails.width": Number(search) },
+                                            { "productDetails.height": Number(search) },
+                                            { "productDetails.size": Number(search) },
+                                        ]
+                                        : []),
+                                ],
+                            },
+                        }
+                        : null;
 
                 console.log(searchMatch)
                 const pipeline = [
@@ -386,7 +386,7 @@ const searchMatch =
                     {
                         $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true }
                     },
-                     // 🔥 SEARCH GOES HERE
+                    // 🔥 SEARCH GOES HERE
                     ...(searchMatch ? [searchMatch] : []),
 
 
@@ -433,13 +433,13 @@ const searchMatch =
     // update product stock in warehouse
 
     updateProductStockInWarehouse: async (warehouseId: any, productId: any, stock: any) => {
-        console.log({warehouseId, productId, stock});
+        console.log({ warehouseId, productId, stock });
         return new Promise(async (resolve, reject) => {
             try {
 
                 const result = await ProductStockVender.findOneAndUpdate(
                     {
-                       _id:new mongoose.Types.ObjectId(productId),
+                        _id: new mongoose.Types.ObjectId(productId),
                         "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId),
                     },
                     {
@@ -465,13 +465,13 @@ const searchMatch =
     // update product status in warehouse
 
     updateProductStatusInWarehouse: async (warehouseId: any, productId: any, status: boolean) => {
-        console.log({warehouseId, productId, status});
+        console.log({ warehouseId, productId, status });
         return new Promise(async (resolve, reject) => {
             try {
 
                 const result = await ProductStockVender.findOneAndUpdate(
                     {
-                        _id:new mongoose.Types.ObjectId(productId),
+                        _id: new mongoose.Types.ObjectId(productId),
                         "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId),
                     },
                     {
@@ -493,5 +493,7 @@ const searchMatch =
             }
         });
     },
+
+    
 
 };

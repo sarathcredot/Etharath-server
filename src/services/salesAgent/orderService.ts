@@ -48,7 +48,7 @@ export const salesAgentOrderService = {
 
                 const salesAgentDetails: any = await User.findById(salesAgentId)
 
-                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
+                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner), isDelated: { $ne: true } }
 
                 const skip = (page - 1) * limit;
 

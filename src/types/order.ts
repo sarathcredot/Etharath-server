@@ -31,7 +31,10 @@ export type IorderType = {
     agentNote: string
     warranty_type: string,
     warrantyPeriod: number,
-    createdBy: ObjectId
+    createdBy: ObjectId,
+    isDelated: boolean,
+    rejectedDate: Date,
+    deletedDate: Date
 }
 
 

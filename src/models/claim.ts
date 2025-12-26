@@ -89,7 +89,14 @@ const claimSchema = new Schema<IclaimType>({
     status: {
         type: String,
         default: "pending",
-        enum: ["pending", "in-progress", "cancelled", "verified", "approved", "rejected", "completed"]
+        enum: ["pending", "in-progress", "cancelled", "verified", "approved", "rejected", "completed", "deleted"]
+    },
+    isDelated:{
+        type: Boolean,
+        default: false
+    },
+    deletedDate: {
+        type: Date
     },
     agentStatus: {
         type: String,

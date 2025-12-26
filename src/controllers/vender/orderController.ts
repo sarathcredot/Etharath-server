@@ -84,6 +84,21 @@ export const vendorOrderController = {
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
         }
+    },
+
+    deleteOrderById: (req: Request, res: Response) => {
+
+        try {
+
+            const { orderId } = req.params
+
+            const result = vendorOrderService.deleteOrderById(orderId)
+
+            handleResponse.handleSuccess(res, result, "Order deleted successfully", 200);
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+
     }
 
 }

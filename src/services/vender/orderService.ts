@@ -131,7 +131,7 @@ export const vendorOrderService = {
 
     // },
 
-    getAllMyOrders: (userData: any, { search, status, page, limit }: GetallArrgu) => {
+    getAllMyOrders: (userData: any, { search, status, page, limit, startDate, endDate }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
 
@@ -147,6 +147,7 @@ export const vendorOrderService = {
 
                 const baseMatch: any = {
                     vendorId: new mongoose.Types.ObjectId(String(id)),
+                    isDelated: { $ne: true }
                 };
 
                 // chekc this api access vendor employee and find his allow warehouse orders only 
@@ -160,6 +161,16 @@ export const vendorOrderService = {
                 }
 
                 if (status) baseMatch.status = status;
+
+                if (startDate) {
+
+                    baseMatch.createdAt = { $gte: new Date(startDate) };
+                }
+
+                if (endDate) {
+
+                    baseMatch.createdAt = { $lte: new Date(endDate) };
+                }
 
                 const skip = (page - 1) * limit;
 
@@ -391,6 +402,10 @@ export const vendorOrderService = {
                     updateFields.cancelledDate = new Date();
                 }
 
+                if (status === "rejected") {
+                    updateFields.rejectedDate = new Date();
+                }
+
 
 
                 const updatedOrder = await Order.findByIdAndUpdate(orderId, {
@@ -478,6 +493,33 @@ export const vendorOrderService = {
             }
         }
         )
+    },
+
+    deleteOrderById: (orderId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const orderRecord = await Order.findById(orderId)
+
+                if (!orderRecord) {
+
+                    throw new Error("Order not found")
+                }
+
+                orderRecord.isDelated = true
+                orderRecord.deletedDate = new Date()
+
+                await orderRecord.save()
+
+                resolve(orderRecord)
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        })
     },
 
 

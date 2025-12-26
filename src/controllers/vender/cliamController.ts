@@ -56,4 +56,16 @@ export const vendorClaimController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+
+    deleteClaimById: async (req: Request, res: Response) => {
+        try {
+            const { claimId } = req.params;
+
+            const result = await vendorCliamService.deleteClaimById(claimId);       
+            handleResponse.handleSuccess(res, result, "Claim deleted successfully", 200);
+        
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
 }

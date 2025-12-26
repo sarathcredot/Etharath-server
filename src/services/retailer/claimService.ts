@@ -171,6 +171,18 @@ export const retailerClaimService = {
                     query.claimId = { $regex: data.search, $options: "i" };
                 }
 
+                if (data.startDate) {
+
+                    query.createdAt = { $gte: new Date(data.startDate) };
+                }
+
+                if (data.endDate) {
+
+                    query.createdAt = { $lte: new Date(data.endDate) };
+                }
+
+
+
                 const skip = (data.page - 1) * data.limit;
                 const [cliams, total] = await Promise.all([
 

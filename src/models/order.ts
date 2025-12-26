@@ -63,7 +63,7 @@ const orderSchema = new Schema<IorderType>({
     status: {
         type: String,
         default: "pending",
-        enum: ["pending", "in-progress", "delivered", "cancelled"]
+        enum: ["pending", "in-progress", "delivered", "cancelled", "deleted", "rejected"]
 
     },
     agentStatus: {
@@ -105,17 +105,28 @@ const orderSchema = new Schema<IorderType>({
     assignedDate: {
         type: Date
     },
+
     deliveryDate: {
         type: Date
     },
     cancelledDate: {
         type: Date
     },
+    rejectedDate: {
+        type: Date
+    },
+    deletedDate: {
+        type: Date
+    },
     createdBy: {
         type: Schema.Types.ObjectId,
         ref: "User",
 
-    }
+    },
+    isDelated: {
+        type: Boolean,
+        default: false
+    },
 
 
 

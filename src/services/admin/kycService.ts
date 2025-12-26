@@ -89,18 +89,18 @@ export const adminKycService = {
                 // chekc this emial already exist
 
 
-                if(data?.kycDetails?.email){
+                if (data?.kycDetails?.email) {
 
-                    
+
                     const emailExist = await Kyc.findOne({ email: data?.kycDetails?.email })
-                    
+
                     if (emailExist) {
-                        console.log({emailExist})
-                        
+                        console.log({ emailExist })
+
                         throw new Error("This email already exist in KYC")
-                        
+
                     }
-                    
+
                 }
                 const tradeLicenseNumberExist = await Kyc.findOne({ tradeLicenseNumber: data?.kycDetails?.tradeLicenseNumber })
 
@@ -410,7 +410,16 @@ export const adminKycService = {
 
             try {
 
-                const result = await Kyc.findOneAndDelete({ createdBy: userId })
+                const result = await Kyc.findOneAndUpdate({ createdBy: userId },
+                    {
+                        $set: {
+                            isAccount_deleted: true,
+                            email: `deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`,
+                            phoneNumber: `0000000000${Date.now()}${Math.random().toString(36).substring(2, 15)}`
+                        }
+                    },
+                    { new: true }
+                )
 
                 resolve(result)
 

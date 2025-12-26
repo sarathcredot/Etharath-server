@@ -154,6 +154,10 @@ const kycSchema = new Schema({
         type: String,
         enum: ['pending', 'approved', 'rejected'],
         default: KYC_STATUS.PENDING
+    },
+    isAccount_deleted: {
+        type: Boolean,
+        default: false
     }
 },
     { timestamps: true }

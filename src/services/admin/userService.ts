@@ -207,7 +207,7 @@ export const
                 try {
                     const users = await User.aggregate([
                         {
-                            $match: { role: role }
+                            $match: { role: role, isAccount_deleted: false }
                         },
                         {
                             $sort: { createdAt: -1 }
@@ -296,6 +296,21 @@ export const
                         { new: true }
 
                     );
+
+                    if (user?.role === USER_ROLES.VENDER) {
+                        // update kyc as deleted
+                        await Kyc.findOneAndUpdate({ createdBy: id },
+                            {
+                                $set: {
+                                    isAccount_deleted: true,
+                                    email: `deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`,
+                                    phoneNumber: `0000000000${Date.now()}${Math.random().toString(36).substring(2, 15)}`
+                                }
+                            },
+                            { new: true }
+
+                        );
+                    }
 
                     if (!user) {
 

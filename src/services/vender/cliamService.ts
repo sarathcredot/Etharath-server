@@ -43,6 +43,17 @@ export const vendorCliamService = {
                     query.claimId = { $regex: data.search, $options: "i" };
                 }
 
+                if (data.startDate) {
+
+                    query.createdAt = { $gte: new Date(data.startDate) };
+                }
+
+                if (data.endDate) {
+
+                    query.createdAt = { $lte: new Date(data.endDate) };
+                }
+
+
                 // chekc this api access vendor employee and find his allow warehouse orders only 
 
                 if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
@@ -71,6 +82,7 @@ export const vendorCliamService = {
                     {
                         $unwind: "$orderDetails"
                     },
+
                     {
                         $lookup: {
                             from: "users",
@@ -99,32 +111,8 @@ export const vendorCliamService = {
                             }
                         }
                     },
-                    {
-                        $project: {
-                            _id: 1,
-                            orderId: 1,
-                            status: 1,
-                            reason: 1,
-                            createdAt: 1,
-                            orderDetails: {
-                                _id: "$orderDetails._id",
-                                orderNumber: "$orderDetails.orderNumber",
-                                totalAmount: "$orderDetails.totalAmount",
-                                status: "$orderDetails.status"
-                            },
-                            userDetails: 1
 
-                        }
-                    },
-                    {
-                        $sort: { createdAt: -1 }
-                    },
-                    {
-                        $skip: skip
-                    },
-                    {
-                        $limit: data.limit
-                    }
+
                 ]
 
                 // Sort + paginate
@@ -143,13 +131,14 @@ export const vendorCliamService = {
 
 
 
-                const [cliams, total] = await Promise.all([
+                const [cliams, countResult] = await Promise.all([
 
                     Claim.aggregate(dataPipeline as any),
 
-                    Claim.countDocuments(countPipeline)
+                    Claim.aggregate(countPipeline)
                 ])
 
+                const total = countResult?.[0]?.total || 0;
 
 
 
@@ -228,7 +217,7 @@ export const vendorCliamService = {
                     throw new Error("add remark")
                 }
 
-                const updateData: any = {status: data.status, checkingRemarks: data.checkingRemarks };
+                const updateData: any = { status: data.status, checkingRemarks: data.checkingRemarks };
 
 
 
@@ -306,7 +295,36 @@ export const vendorCliamService = {
                 reject(error.message);
             }
         });
-    }
+    },
+
+
+    deleteClaimById: async (claimId: string) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const claimRecord = await Claim.findById(claimId);
+
+                if (!claimRecord) {
+
+                    throw new Error("Claim not found");
+                }
+                claimRecord.isDelated = true
+                claimRecord.deletedDate = new Date()
+
+                await claimRecord.save()
+
+                resolve({
+                    message: "Claim deleted successfully",
+
+                });
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
 
 
 

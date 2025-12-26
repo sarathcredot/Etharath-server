@@ -56,7 +56,7 @@ export const salesAgentClaimService = {
 
                 const salesAgentDetails: any = await User.findById(salesAgentId)
 
-                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner) }
+                const query: any = { vendorId: new mongoose.Types.ObjectId(salesAgentDetails.salesAgentOwner), isDelated: { $ne: true } }
 
                 // const res = await Claim.find(query)
 

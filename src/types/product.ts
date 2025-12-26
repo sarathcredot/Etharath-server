@@ -61,7 +61,9 @@ export type GetallArrgu = {
     page: number,
     limit: number,
     role?: string,
-    filter?: any
+    filter?: any,
+    startDate?: string,
+    endDate?: string
 }
 
 export type AccessRequesType = {

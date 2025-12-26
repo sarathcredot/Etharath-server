@@ -29,7 +29,9 @@ export type IclaimType = {
     checkingRemarks: string,
     verifiedData: Date,
     createdBy: ObjectId,
-    waerehouseId: ObjectId
+    waerehouseId: ObjectId,
+    isDelated: boolean,
+    deletedDate: Date
 }
 
 

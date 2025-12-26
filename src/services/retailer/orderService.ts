@@ -417,7 +417,7 @@ export const retailerOrderService = {
 
 
 
-    getAllMyOrders: (userId: any, { search, status, limit, page }: GetallArrgu) => {
+    getAllMyOrders: (userId: any, { search, status, limit, page, startDate, endDate }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
                 const baseMatch: any = {
@@ -427,6 +427,18 @@ export const retailerOrderService = {
                 if (status) {
                     baseMatch.status = status;
                 }
+
+                if (startDate) {
+
+                    baseMatch.createdAt = { $gte: new Date(startDate) };
+                }
+
+                if (endDate) {
+
+                    baseMatch.createdAt = { $lte: new Date(endDate) };
+                }
+
+
 
                 const skip = (page - 1) * limit;
 
