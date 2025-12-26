@@ -45,9 +45,6 @@ router.put("/:id/priority/", auth, userController.updatePriority)
 //subscribe
 
 router.put("/purchase-plan", adminSubscriptionController.subscribeAPlanForUser)
-
-
-
 router.post("/support", auth, userController.sendSupportRequest)
 
 
