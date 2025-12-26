@@ -19,16 +19,16 @@ router.post("/", userController.createAUser)
 
 router.get("/", auth, userController.getProfile)
 
-router.put("/", auth, validation(UpdateUserSchema), userController.updateProfile)
+router.put("/", auth,  userController.updateProfile)
 
 
 // kyc 
 
 router.get("/", kycController.getKyc)
 
-router.post("/create-Kyc", validation(kycDetailsSchema), kycController.createKyc)
+router.post("/create-Kyc", kycController.createKyc)
 
-router.put("/update-kyc", auth, validation(kycDetailsSchema), kycController.updateKyc)
+router.put("/update-kyc", auth, kycController.updateKyc)
 
 router.delete("/kyc-delete", auth, kycController.deleteKyc)
 
