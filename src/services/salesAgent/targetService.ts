@@ -5,6 +5,7 @@ import { Order } from "../../models/order";
 import { TargetSalesAgent } from "../../models/targetSalesAgent"
 import { User } from "../../models/user";
 import moment from "moment";
+import { GetallArrgu } from "../../types/product";
 
 
 
@@ -265,11 +266,19 @@ export const targetService = {
                 const orderResult = {
                     pending: 0,
                     completed: 0,
+                    total: 0
                 };
+
+                const totalOrders = await Order.find({
+                    assignedDate: { $gte: startOfMonth, $lte: endOfMonth },
+                    assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
+                })
+
+                orderResult.total = totalOrders?.length || 0
 
                 orderCounts.forEach((c) => {
                     if (c._id === "pending") orderResult.pending = c.count;
-                    if (c._id === "completed") orderResult.completed = c.count;
+                    if (c._id === "delivered") orderResult.completed = c.count;
                 });
 
 
@@ -293,12 +302,21 @@ export const targetService = {
                 const claimResult = {
                     pending: 0,
                     completed: 0,
+                    total: 0
                 };
 
                 claimCounts.forEach((c) => {
                     if (c._id === "pending") claimResult.pending = c.count;
                     if (c._id === "completed") claimResult.completed = c.count;
                 });
+
+                const totalClaim = await Claim.find({
+                    assignedDate: { $gte: startOfMonth, $lte: endOfMonth },
+                    assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
+                })
+
+                claimResult.total = totalClaim?.length || 0
+
                 const monthName = moment(startOfMonth).format("MMMM");
 
                 resolve({
@@ -322,6 +340,389 @@ export const targetService = {
         })
 
     },
+
+    getallOrdersThisDate: (salesAgentId: any, month: any, year: any, data: GetallArrgu) => {
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                let startOfMonth: any
+                let endOfMonth: any
+
+
+                if (month && year) {
+                    // Get the start and end of the month
+                    startOfMonth = new Date(year, month - 1, 1);
+                    endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+                } else {
+
+                    // Default to current month
+                    startOfMonth = moment().startOf("month").toDate();
+                    endOfMonth = moment().endOf("month").toDate();
+                }
+
+                const query: any = {
+                    assignedDate: { $gte: startOfMonth, $lte: endOfMonth },
+                    assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
+                }
+
+                const skip = (data.page - 1) * data.limit;
+
+
+                if (data.status) {
+
+                    query.status = data.status
+                }
+
+                const pipeline: any[] = [
+
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    { $unwind: "$stockDetails" },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "vendorId",
+                            foreignField: "createdBy",
+                            as: "vendorDetails",
+                        },
+                    },
+                    { $unwind: "$vendorDetails" },
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails",
+                        },
+                    },
+                    { $unwind: "$productDetails" },
+
+                    // warehouse lookup
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    // loookup user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                        }
+                    }
+
+
+
+                ];
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [orders, countResult] = await Promise.all([
+                    Order.aggregate(dataPipeline),
+                    Order.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: orders,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Orders fetched successfully",
+                });
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+    },
+
+    getallClThisDate: (salesAgentId: any, month: any, year: any, data: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+                let startOfMonth: any
+                let endOfMonth: any
+
+
+                if (month && year) {
+                    // Get the start and end of the month
+                    startOfMonth = new Date(year, month - 1, 1);
+                    endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+                } else {
+
+                    // Default to current month
+                    startOfMonth = moment().startOf("month").toDate();
+                    endOfMonth = moment().endOf("month").toDate();
+                }
+
+                const query: any = {
+                    assignedDate: { $gte: startOfMonth, $lte: endOfMonth },
+                    assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
+                }
+
+                const skip = (data.page - 1) * data.limit;
+
+
+                if (data.status) {
+
+                    query.status = data.status
+                }
+
+
+                const pipeline: any = [
+
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        },
+                    },
+
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                    },
+
+
+                    // order details
+
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+                ]
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [claims, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline as any),
+                    Claim.aggregate(countPipeline)
+
+                ])
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: claims,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Claims fetched successfully",
+                });
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+
+    }
+
+
 
 
 

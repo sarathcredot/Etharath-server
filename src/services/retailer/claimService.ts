@@ -142,6 +142,7 @@ export const retailerClaimService = {
                     // order assigned sales agent
                     result.assignedToSalesAgent = salesAgentId;
                     // result.status=ClaimStatus.IN_PROGRESS
+                    result.assignedDate = new Date();
                     result.agentStatus = AgentKnowStatus.ASSIGNED
                     await result.save();
                 }
