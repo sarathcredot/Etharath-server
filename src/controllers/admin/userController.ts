@@ -333,16 +333,63 @@ export const adminUserController = {
 
     },
 
+    // update warehouse by id
+    updateWarehouseById: async (req: Request, res: Response) => {
 
+        try {
 
+            const { warehouseId } = req.params;
+            const warehouseData = req.body;
 
+            const result = await adminVendorServices.updateWarehouseById(warehouseId, warehouseData);
 
+            handleResponse.handleSuccess(res, result, "Warehouse updated successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // suspend or remove suspended warehouse by id
+
+    toggleSuspendWarehouseById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+            const { isSuspended } = req.body;
+
+            const result = await adminVendorServices.toggleSuspendWarehouseById(warehouseId, isSuspended);
+
+            handleResponse.handleSuccess(res, result, `${isSuspended ? "Warehouse blocked successfully" : "Warehouse activated successfully"}`, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
+
+    // delete warehouse by id
+    deleteWarehouseById: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId } = req.params;
+
+            const result = await adminVendorServices.deleteWarehouseById(warehouseId);
+
+            handleResponse.handleSuccess(res, result, "Warehouse deleted successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
 
 
 
     // add user account priority brands
-
-
 
     getPriority: async (req: any, res: Response) => {
 

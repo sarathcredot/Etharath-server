@@ -51,6 +51,9 @@ router.get("/vendor/:id/sales-agents", adminUserController.getVendorUnderAllSale
 router.get("/vendor/:id/warehouse", adminUserController.getVendorAllWarehouse)
 router.post("/vendor/:id/warehouse", adminUserController.createAWarehouse)
 router.get("/vendor/:id/warehouse/:warehouseId", adminUserController.getWarehouseDetailsById)
+router.put("/vendor/:id/warehouse/:warehouseId", adminUserController.updateWarehouseById)
+router.put("/vendor/:id/warehouse/:warehouseId/issuspend", adminUserController.toggleSuspendWarehouseById)
+router.delete("/vendor/:id/warehouse/:warehouseId", adminUserController.deleteWarehouseById)
 
 
 router.get("/retailer/:id/all-orders", adminUserController.getRetailerAllOrders)

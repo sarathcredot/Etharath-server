@@ -453,7 +453,72 @@ export const adminVendorServices = {
             }
         })
 
-    }
+    },
+
+    updateWarehouseById: async (warehouseId: any, updateData: Partial<IWarehouse>) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const updatedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId, updateData, { new: true });
+
+                if (!updatedWarehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(updatedWarehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    toggleSuspendWarehouseById: async (warehouseId: any, isSuspended: boolean) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const suspendedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId,
+
+                    { $set: { issuspended: isSuspended } },
+
+                    { new: true });
+
+                if (!suspendedWarehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(suspendedWarehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    deleteWarehouseById: async (warehouseId: any) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const deletedWarehouse = await Warehouse.findByIdAndDelete(warehouseId);
+
+                if (!deletedWarehouse) {
+
+                    throw new Error('Warehouse not found');
+                }
+
+                resolve(deletedWarehouse);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
 
 
 
