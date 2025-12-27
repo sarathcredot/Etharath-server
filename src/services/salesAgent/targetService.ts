@@ -168,10 +168,21 @@ export const targetService = {
             try {
 
                 let targetSummery = {}
+                let startOfMonth: any
+                let endOfMonth: any
 
-                // Get the start and end of the month
-                const startOfMonth = new Date(year, month - 1, 1);
-                const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+
+                if (month && year) {
+                    // Get the start and end of the month
+                    startOfMonth = new Date(year, month - 1, 1);
+                    endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+                } else {
+
+                    // Default to current month
+                    startOfMonth = moment().startOf("month").toDate();
+                    endOfMonth = moment().endOf("month").toDate();
+                }
+
 
                 // Find the agent’s record
                 const record = await TargetSalesAgent.findOne({ salesAgentId });
@@ -288,12 +299,16 @@ export const targetService = {
                     if (c._id === "pending") claimResult.pending = c.count;
                     if (c._id === "completed") claimResult.completed = c.count;
                 });
+                const monthName = moment(startOfMonth).format("MMMM");
 
                 resolve({
 
                     targetSummery,
                     orderResult,
-                    claimCounts
+                    claimResult,
+                    month: monthName,
+                    startOfMonth,
+                    endOfMonth
                 })
 
 

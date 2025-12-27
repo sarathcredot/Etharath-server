@@ -12,7 +12,7 @@ import { User } from "../../models/user";
 
 export const salesAgentProductService = {
 
-    getAllProduct: (salesAgentId: any,{ search, page, limit, filter }: GetallArrgu) => {
+    getAllProduct: (salesAgentId: any, { search, page, limit, filter }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -855,7 +855,7 @@ export const salesAgentProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -865,7 +865,7 @@ export const salesAgentProductService = {
                     {
                         $lookup: {
                             from: "kycs", // your KYC collection
-                            let: { vendorId: "$vendorDetails._id" },
+                            let: { vendorId: "$vendorDetails.createdBy" },
                             pipeline: [
                                 {
                                     $match: {
@@ -942,7 +942,7 @@ export const salesAgentProductService = {
 
 
                 const result = await ProductStockVender.aggregate([...pipeline])
-
+                console.log("res", result)
                 resolve(result[0])
 
             } catch (error: any) {
