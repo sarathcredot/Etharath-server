@@ -19,8 +19,10 @@ router.post("/", userController.createAUser)
 
 router.get("/", auth, userController.getProfile)
 
-router.put("/", auth,  userController.updateProfile)
+router.put("/", auth, userController.updateProfile)
 
+// sales agent profile update only
+router.put("/sales-agent", auth, userController.updateProfileSalesAgent)
 
 // kyc 
 

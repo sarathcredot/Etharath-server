@@ -187,6 +187,36 @@ export const userService = {
         })
     },
 
+    updateProfileSalesAgent: (id: any, data: any) => {
+
+
+        return new Promise(async (resolve, reejct) => {
+
+            try {
+
+                const result = await User.findByIdAndUpdate({ _id: id }, {
+
+                    $set: {
+
+                        userName:data.userName,
+                        email:data.email,
+                        imgUrl:data.imgUrl
+                    }
+                },
+                    {
+                        new: true
+                    }
+                )
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reejct(error.message)
+            }
+        })
+    },
+
     getPriority: async (userId: any) => {
 
         return new Promise(async (resolve, reject) => {

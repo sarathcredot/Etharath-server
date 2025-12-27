@@ -115,6 +115,24 @@ export const userController = {
         }
     },
 
+    updateProfileSalesAgent: async (req: any, res: Response) => {
+
+        try {
+            console.log(req.body, '= req body')
+
+            const result = await userService.updateProfileSalesAgent(req?.user?._id, req.body)
+            handleResponse.handleSuccess(res, result, "profile updated succssfully", 200)
+
+
+        } catch (error: any) {
+            console.log('error  ', error)
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+    },
+
+
     sendSupportRequest: async (req: any, res: Response) => {
 
 
