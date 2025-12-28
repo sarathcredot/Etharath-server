@@ -411,7 +411,7 @@ export const salesAgentClaimService = {
         });
     },
 
-    getAllAssignedMyClaims: async (salesAgentId: any, { limit, page, search }: GetallArrgu) => {
+    getAllAssignedMyClaims: async (salesAgentId: any, { limit, page, search, status }: GetallArrgu) => {
 
 
         return new Promise(async (resolve, reject) => {
@@ -419,7 +419,212 @@ export const salesAgentClaimService = {
             try {
 
 
-                const query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId) }
+                const query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId), isDelated: { $ne: true } }
+
+                if (status) {
+                    query.status = status
+                } else {
+
+                    query.status = { $in: ["pending", "in-progress", "verified", "approved",] }
+                }
+
+                const skip = (page - 1) * limit;
+
+                if (search) {
+                    query.claimId = { $regex: search, $options: "i" };
+                }
+
+                const pipeline: any = [
+
+                    { $match: query },
+
+                    // order details
+
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    // stock detaisl
+
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "orderDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // vendor details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "orderDetails.vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    // user details
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+                    {
+                        $project: {
+                            tempUserDetails: 0,
+                            tempOrderDetails: 0
+                        }
+                    }
+
+
+
+
+
+
+
+                ]
+
+
+
+
+                // Fetch paginated data
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [claims, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline),
+                    Claim.aggregate(countPipeline)
+
+                ])
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: claims,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Claims fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+
+        });
+    },
+
+    getAllAssignedMyClaimsHistory: async (salesAgentId: any, { limit, page, search, status }: GetallArrgu) => {
+
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+                const query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId), isDelated: { $ne: true } }
+
+                if (status) {
+                    query.status = status
+                } else {
+
+                    query.status = { $in: ["completed", "rejected", "cancelled"] }
+                }
 
                 const skip = (page - 1) * limit;
 

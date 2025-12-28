@@ -9,6 +9,7 @@ import { salesAgentOrderController } from "../../controllers/salesAgent/orderCon
 router.get("/", salesAgentOrderController.getAllOrdersByLocation)
 router.post("/", salesAgentOrderController.createOrder)
 router.get("/assigned", salesAgentOrderController.getAllMyAssignedOrders)
+router.get("/history", salesAgentOrderController.getAllMyAssignedOrdersHistory)
 router.get("/created-orders", salesAgentOrderController.getAllCreatedOrders)
 router.get("/:orderId", salesAgentOrderController.getOrderById)
 router.patch("/:orderId/update-status", salesAgentOrderController.updateOrderDetails)

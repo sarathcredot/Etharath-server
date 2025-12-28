@@ -78,7 +78,7 @@ export const commonService = {
 
             try {
 
-                const result = await Brand.find().sort({ priority: 1 })
+                const result = await Brand.find({ isActive: true }).sort({ priority: 1 })
 
                 resolve(result)
 

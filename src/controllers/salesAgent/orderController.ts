@@ -61,6 +61,32 @@ export const salesAgentOrderController = {
 
     },
 
+    getAllMyAssignedOrdersHistory: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+            const { search,
+                status,
+                page,
+                limit } = req.query;
+
+            const orders = await salesAgentOrderService.getAllMyAssignedOrdersHistory(userId, {
+                search,
+                status,
+                page: Number(page) || 1,
+                limit: Number(limit) || 10
+            });
+
+            handleResponse.handleSuccess(res, orders, "Orders history fetched successfully", 200);
+
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+
+    },
+
     orderSelfAssigned: async (req: any, res: Response) => {
 
         try {

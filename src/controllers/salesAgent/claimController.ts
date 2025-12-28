@@ -52,11 +52,45 @@ export const salesAgentClaimController = {
             const {
                 search,
                 limit = 10,
+                status,
                 page = 1 } = req.query;
 
             const result = await salesAgentClaimService.getAllAssignedMyClaims(userId, {
 
                 search,
+                status,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+
+        }
+    },
+
+    getAllAssignedMyClaimsHistory: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+
+
+            const {
+                search,
+                limit = 10,
+                status,
+                page = 1 } = req.query;
+
+            const result = await salesAgentClaimService.getAllAssignedMyClaimsHistory(userId, {
+
+                search,
+                status,
                 limit: Number(limit),
                 page: Number(page)
             })
