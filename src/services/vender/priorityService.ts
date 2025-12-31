@@ -12,6 +12,8 @@ export const priorityService = {
 
     addPriority: (userId: any, data: IcreatePriorty) => {
 
+        console.log(data)
+
         return new Promise(async (resolve, reject) => {
 
             try {
@@ -20,8 +22,9 @@ export const priorityService = {
                     brands,
                     authorised_brands,
                     typeOfTyers,
-                    pymentMethod,
-                    averageMonthlyVolume
+                    paymentMethod,
+                    averageMonthlyVolume,
+                    creditDays
                 } = data;
 
                 let savedBrands: any = [];
@@ -32,7 +35,7 @@ export const priorityService = {
                     const brandExists = await Brand.findById(brand.brandId);
 
                     if (brandExists && brandExists.isActive) {
-                        savedBrands.push(brand.brandId);
+                        savedBrands.push({brandId:brand.brandId});
                     }
 
                 }
@@ -42,7 +45,7 @@ export const priorityService = {
                     const brandExists = await Brand.findById(brand.brandId);
 
                     if (brandExists && brandExists.isActive) {
-                        savedAuthorisedBrands.push(brand.brandId);
+                        savedAuthorisedBrands.push({brandId:brand.brandId});
                     }
 
                 }
@@ -52,15 +55,18 @@ export const priorityService = {
                     brands: savedBrands,
                     authorised_brands: savedAuthorisedBrands,
                     typeOfTyers,
-                    pymentMethod,
-                    averageMonthlyVolume
+                    paymentMethod,
+                    averageMonthlyVolume,
+                    creditDays
                 });
 
                 await priorityData.save();
+                console.log("Priority Data Saved:", priorityData);
 
                 resolve(priorityData);
 
             } catch (error: any) {
+                console.log(error)
 
                 reject(error.message)
             }
@@ -96,7 +102,7 @@ export const priorityService = {
                 const updatedPriority = await Priority.findOneAndUpdate(
                     { userId },
                     { $set: data },
-                    { new: true, }
+                    { new: true, upsert: true }
                 );
 
                 resolve(updatedPriority);

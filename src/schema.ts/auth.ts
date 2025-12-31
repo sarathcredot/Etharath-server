@@ -31,7 +31,7 @@ export const passwordSchema = z.object({
 
 export const otpSchema = z.object({
     emailOrPhoneNumber: z.string().nonempty("Email or phone number is required"),
-    otp: z.string().nonempty("OTP is required").length(5, "OTP must be exactly 5 characters long"),
+    otp: z.string().optional(),
 });
 
 

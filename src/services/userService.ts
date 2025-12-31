@@ -50,7 +50,7 @@ export const userService = {
 
                 const checkAccountDetialExist = await User.findOne({
                     $or: [
-                        { email: data?.email },
+                        // { email: data?.email },
                         { phoneNumber: data?.phoneNumber }
                     ]
                 });

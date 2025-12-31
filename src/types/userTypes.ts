@@ -108,16 +108,17 @@ export type VerifyType = {
 export type IcreatePriorty = {
 
     brands: [
-        { brandId: ObjectId }
+        { brandId: string }
     ],
 
     authorised_brands: [
-        { brandId: ObjectId }
+        { brandId: string }
     ],
     typeOfTyers: string[],
 
-    pymentMethod: string,
-    averageMonthlyVolume: number
+    paymentMethod: string,
+    averageMonthlyVolume: number,
+    creditDays: string
 
 }
 
