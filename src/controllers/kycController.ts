@@ -28,11 +28,11 @@ export const kycController = {
 
     createKyc: async (req: any, res: Response) => {
 
-
+        console.log('req.body', req.body);
         try {
 
             const data = {
-                createdBy: req?.user?._id,
+                createdBy: req?.user?._id||req.body.createdBy,
                 kycDetails: req.body
             }
             

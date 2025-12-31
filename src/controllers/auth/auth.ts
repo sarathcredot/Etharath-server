@@ -98,6 +98,23 @@ export const authController = {
             handleResponse.handleError(res, "", error, 500)
         }
     },
+    requestRegisterOtp: async (req: Request, res: Response) => {
+
+        try {
+            const { emailOrPhoneNumber } = req.body
+
+            if (!emailOrPhoneNumber) {
+                throw new Error("Phone number is required");
+            }
+
+            const result = await authService.requestRegisterOtp(emailOrPhoneNumber)
+            handleResponse.handleSuccess(res, result, "OTP sended successfully", 200)
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+        }
+    },
 
 
 }

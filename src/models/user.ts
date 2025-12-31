@@ -13,7 +13,7 @@ const UserSchema = new Schema<IUserType>({
     email: {
         type: String,
         required: true,
-        unique: true
+        // unique: true
     },
 
     phoneNumber: {

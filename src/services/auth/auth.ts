@@ -223,7 +223,7 @@ export const authService = {
 
 
 
-    verifyOtp: (data: { emailOrPhoneNumber: string, otp: string }) => {
+    verifyOtp: (data: { emailOrPhoneNumber: string, otp: string,register?:boolean }) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -255,26 +255,29 @@ export const authService = {
                     throw new Error("User not found")
 
                 }
+                if(!data.register){
 
-                const checkOtpRequested = await Otp.findOne({ userId: userExit._id })
-                if (!checkOtpRequested) {
-
-                    throw new Error("No OTP request found")
+                    
+                    const checkOtpRequested = await Otp.findOne({ userId: userExit._id })
+                    if (!checkOtpRequested) {
+                        
+                        throw new Error("No OTP request found")
+                    }
+                    
+                    if (new Date() > checkOtpRequested.expiresAt) {
+                        throw new Error('OTP has expired');
+                    }
+                    
+                    if (checkOtpRequested.otp !== data.otp) {
+                        throw new Error('Invalid OTP');
+                    }
+                    
+                    if (!process.env.JWT_SECRET) {
+                        throw new Error("JWT_SECRET is not defined in environment variables");
+                    }
+                    
+                    await Otp.findByIdAndDelete({ _id: checkOtpRequested._id })
                 }
-
-                if (new Date() > checkOtpRequested.expiresAt) {
-                    throw new Error('OTP has expired');
-                }
-
-                if (checkOtpRequested.otp !== data.otp) {
-                    throw new Error('Invalid OTP');
-                }
-
-                if (!process.env.JWT_SECRET) {
-                    throw new Error("JWT_SECRET is not defined in environment variables");
-                }
-
-                await Otp.findByIdAndDelete({ _id: checkOtpRequested._id })
 
                 const token = jwt.sign(
                     {
@@ -288,7 +291,7 @@ export const authService = {
                     process.env.JWT_SECRET as string,
                     { expiresIn: '7d' }
                 )
-
+                console.log("otp verified successfully ")
                 resolve({
 
                     userData: userExit,
@@ -470,6 +473,48 @@ export const authService = {
                 await User.findByIdAndUpdate({ _id: userExit._id }, { password: hashedPassword })
 
                 resolve("Password reset successfully")
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+    },
+    requestRegisterOtp: (emailOrPhoneNumber: string) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const [userExist, kycExist] = await Promise.all([
+                User.findOne({
+                    $or: [
+                    { email: emailOrPhoneNumber },
+                    { phoneNumber: emailOrPhoneNumber }
+                    ]
+                }),
+                Kyc.findOne({
+                    $or: [
+                    { email: emailOrPhoneNumber },
+                    { phoneNumber: emailOrPhoneNumber }
+                    ]
+                })
+                ]);
+
+                if (userExist || kycExist) {
+                    throw new Error("User found with this credentials");
+                }
+                
+                await Otp.deleteOne({ emailOrPhoneNumber: emailOrPhoneNumber })
+                const otp = genarateOtp()
+                const expiresAt = new Date();
+                expiresAt.setMinutes(expiresAt.getMinutes() + 10);
+
+                const final = new Otp({ otp: otp, emailOrPhoneNumber: emailOrPhoneNumber, expiresAt: expiresAt })
+                await final.save()
+
+
+                resolve("OTP generated successfully")
 
             } catch (error: any) {
 

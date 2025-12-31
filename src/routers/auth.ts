@@ -39,6 +39,10 @@ router.post("/reset-password",
 
     authController.resetPassword
 )
+router.post("/request-register-otp",
+
+    authController.requestRegisterOtp
+)
 
 
 
