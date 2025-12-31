@@ -465,6 +465,8 @@ export const dashboardService = {
 
     getSalesExecutiveData: (userData: any) => {
 
+        console.log('getSalesExecutiveData - service called');
+
         return new Promise(async (resolve, reject) => {
 
             try {
@@ -502,7 +504,7 @@ export const dashboardService = {
                             totalCompletedOrders: {
                                 $size: {
                                     $filter: {
-                                        $input: "$assignedOrders",
+                                        input: "$assignedOrders",
                                         as: "order",
                                         cond: { $eq: ["$$order.status", "delivered"] }
                                     }

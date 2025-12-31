@@ -425,7 +425,7 @@ export const targetService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },

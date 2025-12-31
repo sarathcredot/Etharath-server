@@ -99,7 +99,7 @@ export const retailerOrderService = {
     //                     vendorId: orderStokDetails.requestedBy,
     //                     quantity: item.quantity,
     //                     price: finalPrice,
-    //                     waerehouseId: item.warehouseId,
+    //                     warehouseId: item.warehouseId,
     //                     totalPrice: item.quantity * finalPrice,
     //                     status: "pending",
 
@@ -356,7 +356,7 @@ export const retailerOrderService = {
                     userId,
                     vendorId: stock.requestedBy,
                     stockIdByVendor: stock._id,
-                    waerehouseId: item.warehouseId,
+                    warehouseId: item.warehouseId,
                     quantity: totalStockNeeded,
                     freeQuantity,
                     price: finalPrice,
@@ -487,7 +487,7 @@ export const retailerOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -590,7 +590,7 @@ export const retailerOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },

@@ -26,7 +26,7 @@ const claimSchema = new Schema<IclaimType>({
         ref: "User",
 
     },
-    waerehouseId: {
+    warehouseId: {
         type: Schema.Types.ObjectId,
         ref: "Warehouse",
 
