@@ -63,11 +63,7 @@ const kycSchema = new Schema({
     },
     email: {
         type: String,
-<<<<<<< HEAD
-        
-=======
         // unique: true
->>>>>>> e02d549bfb4d2da2f1f52f3af2c710ca380ea1bf
     },
     phoneNumber: {
         type: String
