@@ -153,7 +153,7 @@ export const vendorOrderService = {
                 // chekc this api access vendor employee and find his allow warehouse orders only 
 
                 if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
-                    baseMatch.waerehouseId = {
+                    baseMatch.warehouseId = {
                         $in: (userData?.allowWareHouse || []).map(
                             (wid: any) => new mongoose.Types.ObjectId(String(wid))
                         ),
@@ -197,7 +197,7 @@ export const vendorOrderService = {
                         },
                     },
                     { $unwind: "$productDetails" },
-
+                    
                     // User (customer) details
                     {
                         $lookup: {
@@ -207,6 +207,15 @@ export const vendorOrderService = {
                             as: "userDetails",
                         }
                     },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        }
+                    },
+                    { $unwind: "$kycDetails" },
                     {
                         $lookup: {
                             from: "temporaryusers",
@@ -243,7 +252,7 @@ export const vendorOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -352,7 +361,7 @@ export const vendorOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -375,14 +384,25 @@ export const vendorOrderService = {
         });
     },
 
-    updateOrderStatus: (orderId: any, status: string, assignedTo: any) => {
+    updateOrderStatus: (orderId: any, data:{status: string,assignedTo:string, price: any, paymentMethod: string, discount: number, note: string}) => {
         return new Promise(async (resolve, reject) => {
             try {
 
 
+                const orderData = await Order.findById(orderId);
+                
+                if (!orderData) {
+                    throw new Error("Order not found");
+                }
+
                 const updateFields: any = {
-                    status: status
+                    status: data.status,
+                    paymentMethod: data.paymentMethod,
+                    assignedToSalesAgent:data.assignedTo,
+                    agentNote: data.note,
+                    // agentStatus: AgentKnowStatus.DUPDATED
                 };
+
 
                 // if (status === "in-progress") {
 
@@ -393,28 +413,43 @@ export const vendorOrderService = {
                 //     updateFields.assignedToSalesAgent = assignedTo;
                 //     updateFields.assignedDate = new Date();
                 // }
+                let totalPrice= orderData?.totalPrice || 0;
 
-                if (status === "delivered") {
+                // discount logic
+                if (data.discount !== undefined && data.discount !== orderData?.discount){
+                    if (data.discount < 0 || data.discount > 100) {
+                        throw new Error("Invalid discount value");
+                    }
+                    if(orderData.isDiscounted){
+                        totalPrice = orderData?.quantity * orderData.price
+                    }
+                    const discountAmount = (totalPrice * data.discount) / 100;
+                    totalPrice = Number((totalPrice - discountAmount).toFixed(2));
+
+                    updateFields.isDiscounted = true;
+                    updateFields.discount = data.discount;
+                }
+
+                updateFields.totalPrice = totalPrice;
+
+                if (updateFields.status === "delivered") {
                     updateFields.deliveryDate = new Date();
                 }
 
-                if (status === "cancelled") {
+                if (updateFields.status === "cancelled") {
                     updateFields.cancelledDate = new Date();
                 }
 
-                if (status === "rejected") {
+                if (updateFields.status === "rejected") {
                     updateFields.rejectedDate = new Date();
                 }
 
 
 
-                const updatedOrder = await Order.findByIdAndUpdate(orderId, {
-
-                    $set: updateFields
-                },
-                    {
-                        new: true,
-                    }
+                const updatedOrder = await Order.findByIdAndUpdate(
+                    orderId,
+                    { $set: updateFields },
+                    { new: true }
                 );
                 if (!updatedOrder) {
                     throw new Error("Order not found");
@@ -422,7 +457,7 @@ export const vendorOrderService = {
                 resolve(updatedOrder);
 
             } catch (error: any) {
-
+                console.log(error)
                 reject(error.message);
 
             }

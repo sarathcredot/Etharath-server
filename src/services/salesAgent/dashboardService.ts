@@ -408,7 +408,7 @@ const getAllOrdersByLocation = (salesAgentId: any,) => {
                 {
                     $lookup: {
                         from: "warehouses",
-                        localField: "waerehouseId",
+                        localField: "warehouseId",
                         foreignField: "_id",
                         as: "warehouseDetails",
                     },
@@ -761,7 +761,7 @@ export const dashBoardService = {
     //                 {
     //                     $lookup: {
     //                         from: "warehouses",
-    //                         localField: "waerehouseId",
+    //                         localField: "warehouseId",
     //                         foreignField: "_id",
     //                         as: "warehouseDetails",
     //                     },

@@ -19,7 +19,7 @@ export type IorderType = {
     price: number,
     isDiscounted: boolean,
     discount: number,
-    waerehouseId: ObjectId,
+    warehouseId: ObjectId,
     paymentStatus: string,
     paymentMethod: string,
     orderDate: Date,

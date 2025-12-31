@@ -42,7 +42,7 @@ const orderSchema = new Schema<IorderType>({
         type: Number,
         required: true
     },
-    waerehouseId: {
+    warehouseId: {
         type: Schema.Types.ObjectId,
         ref: "Warehouse",
         required: true

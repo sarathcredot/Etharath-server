@@ -120,7 +120,7 @@ export const salesAgentOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -413,7 +413,7 @@ export const salesAgentOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -584,7 +584,7 @@ export const salesAgentOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -735,7 +735,7 @@ export const salesAgentOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
@@ -1011,7 +1011,7 @@ export const salesAgentOrderService = {
                         vendorId: orderStokDetails.requestedBy,
                         quantity: item.quantity,
                         price: price,
-                        waerehouseId: item.warehouseId,
+                        warehouseId: item.warehouseId,
                         totalPrice: totalPrice,
                         status: "pending",
                         paymentStatus: "unpaid",
@@ -1088,7 +1088,7 @@ export const salesAgentOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },

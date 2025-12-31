@@ -53,9 +53,10 @@ export const vendorOrderController = {
     updateOrderStatus: async (req: Request, res: Response) => {
         try {
             const { orderId } = req.params;
-            const { status, assignedTo } = req.body;
+            // const { status, assignedTo,paymentMethod } = req.body;
+            console.log("req.body", req.body);
 
-            const result = await vendorOrderService.updateOrderStatus(orderId, status, assignedTo);
+            const result = await vendorOrderService.updateOrderStatus(orderId, req.body);
             handleResponse.handleSuccess(res, result, "Order status updated successfully", 200);
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);

@@ -79,7 +79,7 @@ export const adminOrderService = {
                         {
                             $lookup: {
                                 from: "warehouses",
-                                localField: "waerehouseId",
+                                localField: "warehouseId",
                                 foreignField: "_id",
                                 as: "warehouseDetails",
                             },
@@ -229,7 +229,7 @@ export const adminOrderService = {
                     {
                         $lookup: {
                             from: "warehouses",
-                            localField: "waerehouseId",
+                            localField: "warehouseId",
                             foreignField: "_id",
                             as: "warehouseDetails",
                         },
