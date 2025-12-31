@@ -270,7 +270,7 @@ export const salesAgentProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "createdBy",
+                            foreignField: "_id",
                             as: "vendorDetails"
                         }
                     },
@@ -280,11 +280,11 @@ export const salesAgentProductService = {
                     {
                         $lookup: {
                             from: "kycs",
-                            let: { vendorId: "$vendorDetails.createdBy" },
+                            let: { vendorId: "$vendorDetails._id" },
                             pipeline: [
                                 {
                                     $match: {
-                                        $expr: { $eq: ["$createdBy", "$$vendorId"] }
+                                        $expr: { $eq: ["$_id", "$$vendorId"] }
                                     }
                                 },
                                 {
@@ -855,7 +855,7 @@ export const salesAgentProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "createdBy",
+                            foreignField: "_id",
                             as: "vendorDetails",
                         },
                     },
@@ -865,11 +865,11 @@ export const salesAgentProductService = {
                     {
                         $lookup: {
                             from: "kycs", // your KYC collection
-                            let: { vendorId: "$vendorDetails.createdBy" },
+                            let: { vendorId: "$vendorDetails._id" },
                             pipeline: [
                                 {
                                     $match: {
-                                        $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
+                                        $expr: { $eq: ["$_id", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
                                 { $project: { _id: 0, shop_location: 1, shop_name: 1, shop_photo_logo: 1, city: 1, post: 1, shop_address: 1 } } // select only need fields

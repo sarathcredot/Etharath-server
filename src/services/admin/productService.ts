@@ -53,7 +53,7 @@ export const adminProductService = {
                     },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "createdBY",
                             foreignField: "_id",
                             as: "created",
@@ -94,7 +94,7 @@ export const adminProductService = {
                     { $unwind: "$yearOfManufacturerDetails" },
                     { $unwind: "$originDetails" },
                     { $unwind: "$brand" },
-                    { $unwind: "$created" },
+                    { $unwind: { path: "$created", preserveNullAndEmptyArrays: true } },
                     { $sort: { createdAt: -1 } },
                     ...(limit ? [{ $skip: skip }, { $limit: limit }] : []), // Conditional pagination
                 ];
@@ -280,97 +280,281 @@ export const adminProductService = {
         });
     },
 
+    // getAllStocksByProdectId: (proId: any, data: GetallArrgu) => {
+
+    //     return new Promise(async (resolve, reject) => {
+
+    //         try {
+
+
+    //             let query: any = { productId: new mongoose.Types.ObjectId(proId) };
+
+    //             if (data.status) {
+    //                 query.isVerified = data.status;
+    //             }
+
+
+
+    //             if (data.isSuspend) {
+
+    //                 query.isSuspend = data.isSuspend;
+
+    //             }
+
+    //             const skip = (data.page - 1) * data.limit;
+
+
+    //             const [stock, total] = await Promise.all([
+
+    //                 ProductStockVender.aggregate([
+
+    //                     {
+    //                         $match: query
+    //                     },
+    //                     {
+    //                         $lookup: {
+    //                             from: "kycs",
+    //                             localField: "requestedBy",
+    //                             foreignField: "_id",
+    //                             as: "requestedBy",
+    //                         },
+    //                     },
+
+    //                     {
+    //                         $unwind: { path: "$requestedBy", preserveNullAndEmptyArrays: true }
+    //                     },
+    //                     ...(data?.search
+    //                         ? [{
+    //                             $match: {
+    //                                 "requestedBy.business_name": {
+    //                                     $regex: data?.search,
+    //                                     $options: "i"
+    //                                 }
+    //                             }
+    //                         }]
+    //                         : []),
+
+    //                     {
+    //                         $lookup: {
+    //                             from: "products",
+    //                             localField: "productId",
+    //                             foreignField: "_id",
+    //                             as: "product"
+
+    //                         }
+
+    //                     },
+    //                     {
+    //                         $unwind: "$product"
+    //                     },
+    //                     {
+    //                         $unwind: "$availableWarehouses"
+    //                     },
+
+    //                     {
+    //                         $lookup: {
+    //                             from: "warehouses",
+    //                             localField: "availableWarehouses.warehouseId",
+    //                             foreignField: "_id",
+    //                             as: "warehouseDetails"
+    //                         }
+    //                     },
+    //                     {
+    //                         $unwind: {
+    //                             path: "$warehouseDetails",
+    //                             preserveNullAndEmptyArrays: true
+    //                         }
+    //                     },
+
+    //                     {
+    //                         $sort: { createdAt: -1 }
+    //                     },
+    //                     {
+    //                         $skip: skip
+    //                     },
+    //                     {
+    //                         $limit: data.limit
+    //                     }
+    //                 ]),
+
+    //                 ProductStockVender.countDocuments(query),
+
+
+    //             ])
+
+    //             resolve({
+    //                 result: stock,
+    //                 total,
+    //                 currentPage: data.page,
+    //                 totalPages: Math.ceil(total / data.limit),
+    //                 message: "Product stocks fetched successfully",
+    //             });
+
+
+
+    //         } catch (error: any) {
+
+    //             reject(error.message)
+    //         }
+    //     })
+    // },
+
+
+
     getAllStocksByProdectId: (proId: any, data: GetallArrgu) => {
-
         return new Promise(async (resolve, reject) => {
-
             try {
-
-
-                let query: any = { productId: new mongoose.Types.ObjectId(proId) };
+                // ----------------------------
+                // BASE MATCH QUERY
+                // ----------------------------
+                const query: any = {
+                    productId: new mongoose.Types.ObjectId(proId),
+                };
 
                 if (data.status) {
                     query.isVerified = data.status;
                 }
 
-                if (data.search) {
-                    query.$or = [
-                        { location: { $regex: data.search, $options: 'i' } },
-
-                    ];
-                }
-
-                if (data.isSuspend) {
-
+                if (data.isSuspend !== undefined) {
                     query.isSuspend = data.isSuspend;
-
                 }
 
                 const skip = (data.page - 1) * data.limit;
 
+                // ----------------------------
+                // COMMON PIPELINE (USED BY DATA & COUNT)
+                // ----------------------------
+                const basePipeline: any[] = [
+                    { $match: query },
 
-                const [stock, total] = await Promise.all([
-
-                    ProductStockVender.aggregate([
-
-                        {
-                            $match: query
-                        },
-                        {
+                    // ----------------------------
+                    // KYC (REQUESTED BY)
+                    // ----------------------------
+                    {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "createdBy",
-                            as: "kycDetails",
+                            foreignField: "_id",
+                            as: "requestedBy",
                         },
                     },
+                    {
+                        $unwind: {
+                            path: "$requestedBy",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    // 🔍 SEARCH ON BUSINESS NAME
+                    ...(data?.search
+                        ? [
+                            {
+                                $match: {
+                                    "requestedBy.business_name": {
+                                        $regex: data.search,
+                                        $options: "i",
+                                    },
+                                },
+                            },
+                        ]
+                        : []),
+
+                    // ----------------------------
+                    // PRODUCT DETAILS
+                    // ----------------------------
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "productId",
+                            foreignField: "_id",
+                            as: "product",
+                        },
+                    },
+                    { $unwind: "$product" },
+
+                    // ----------------------------
+                    // WAREHOUSES
+                    // ----------------------------
+                    { $unwind: "$availableWarehouses" },
 
                     {
-                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true },
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
                     },
-                        {
-                            $lookup: {
-                                from: "users",
-                                localField: "requestedBy",
-                                foreignField: "_id",
-                                as: "requestedBy"
-
-                            }
-
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
                         },
-                        {
-                            $unwind: "$requestedBy"
+                    },
+
+                    // ----------------------------
+                    // 🔥 GROUP BACK TO AVOID DUPLICATES
+                    // ----------------------------
+                    {
+                        $group: {
+                            _id: "$_id",
+                            productId: { $first: "$productId" },
+                            product: { $first: "$product" },
+                            requestedBy: { $first: "$requestedBy" },
+                            stock: { $first: "$stock" },
+                            status: { $first: "$status" },
+                            isSuspend: { $first: "$isSuspend" },
+                            location: { $first: "$location" },
+                            price_normal_customer: { $first: "$price_normal_customer" },
+                            price_loyal_customer: { $first: "$price_loyal_customer" },
+                            soldCount: { $first: "$soldCount" },
+                            warranty_type: { $first: "$warranty_type" },
+                            warrantyPeriod: { $first: "$warrantyPeriod" },
+                            description: { $first: "$description" },
+                            createdAt: { $first: "$createdAt" },
+
+                            availableWarehouses: {
+                                $push: {
+                                    warehouse: "$warehouseDetails",
+                                    stock: "$availableWarehouses.stock",
+                                    status: "$availableWarehouses.status",
+                                },
+                            },
                         },
-                        
-                        {
-                            $lookup: {
-                                from: "products",
-                                localField: "productId",
-                                foreignField: "_id",
-                                as: "product"
+                    },
+                ];
 
-                            }
+                // ----------------------------
+                // DATA PIPELINE (WITH PAGINATION)
+                // ----------------------------
+                const dataPipeline = [
+                    ...basePipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit },
+                ];
 
-                        },
-                        {
-                            $unwind: "$product"
-                        },
-                        {
-                            $sort: { createdAt: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: data.limit
-                        }
-                    ]),
+                // ----------------------------
+                // COUNT PIPELINE
+                // ----------------------------
+                const countPipeline = [
+                    ...basePipeline,
+                    { $count: "total" },
+                ];
 
-                    ProductStockVender.countDocuments(query),
+                // ----------------------------
+                // EXECUTION
+                // ----------------------------
+                const [stock, countResult] = await Promise.all([
+                    ProductStockVender.aggregate(dataPipeline),
+                    ProductStockVender.aggregate(countPipeline),
+                ]);
 
+                const total = countResult?.[0]?.total || 0;
 
-                ])
-
+                // ----------------------------
+                // RESPONSE
+                // ----------------------------
                 resolve({
                     result: stock,
                     total,
@@ -378,15 +562,15 @@ export const adminProductService = {
                     totalPages: Math.ceil(total / data.limit),
                     message: "Product stocks fetched successfully",
                 });
-
-
-
             } catch (error: any) {
-
-                reject(error.message)
+                reject(error.message);
             }
-        })
+        });
     },
+
+
+
+
 
     verifyProductStockById: (proId: any, reqId: any, status: string) => {
 
@@ -541,14 +725,25 @@ export const adminProductService = {
                     },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "requestedBy",
+                            foreignField: "_id",
+                            as: "kycDetails"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "kycDetails.createdBy",
                             foreignField: "_id",
                             as: "requestedBy"
                         }
                     },
                     {
-                        $unwind: "$requestedBy"
+                        $unwind: { path: "$requestedBy", preserveNullAndEmptyArrays: true }
                     },
                     {
                         $lookup: {
@@ -577,6 +772,153 @@ export const adminProductService = {
 
 
     },
+
+    getProductStockAvailabelWaerehouse: (
+        proId: any,
+        reqId: any,
+        { search, page, limit }: GetallArrgu
+    ) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const query: any = {
+                    _id: new mongoose.Types.ObjectId(reqId),
+                };
+
+                const skip = (page - 1) * limit;
+
+                const pipeline: any[] = [
+                    { $match: query },
+
+                    // explode warehouses
+                    {
+                        $unwind: "$availableWarehouses",
+                    },
+
+                    // lookup warehouse details
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    // 🔍 SEARCH ON WAREHOUSE NAME
+                    ...(search
+                        ? [
+                            {
+                                $match: {
+                                    "warehouseDetails.shop_name": {
+                                        $regex: search,
+                                        $options: "i",
+                                    },
+                                },
+                            },
+                        ]
+                        : []),
+                ];
+
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+                const [warehouses, countResult] = await Promise.all([
+                    ProductStockVender.aggregate(dataPipeline),
+                    ProductStockVender.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: warehouses,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Warehouses fetched successfully",
+                });
+            } catch (error: any) {
+                reject(error.message);
+            }
+        });
+    },
+
+    updateProductStatusInWarehouse: async (warehouseId: any, productId: any, status: boolean) => {
+        console.log({ warehouseId, productId, status });
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const result = await ProductStockVender.findOneAndUpdate(
+                    {
+                        _id: new mongoose.Types.ObjectId(productId),
+                        "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId),
+                    },
+                    {
+                        $set: { "availableWarehouses.$.status": status },
+                    },
+                    { new: true }
+                );
+
+                if (!result) {
+
+                    throw new Error('Product or Warehouse not found');
+                }
+
+                console.log("upd", result)
+
+                resolve(result);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+    updateProductStockInWarehouse: async (warehouseId: any, productId: any, stock: any) => {
+        console.log({ warehouseId, productId, stock });
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const result = await ProductStockVender.findOneAndUpdate(
+                    {
+                        _id: new mongoose.Types.ObjectId(productId),
+                        "availableWarehouses.warehouseId": new mongoose.Types.ObjectId(warehouseId),
+                    },
+                    {
+                        $set: { "availableWarehouses.$.stock": stock },
+                    },
+                    { new: true }
+                );
+
+                if (!result) {
+
+                    throw new Error('Product or Warehouse not found');
+                }
+
+                resolve(result);
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
 
     updateProductStocksById: (reqId: any, data: ProductStockVenderType) => {
 
@@ -834,13 +1176,14 @@ export const adminProductService = {
 
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "createdBY",
                             foreignField: "_id",
                             as: "vendorDetails",
                         },
                     },
-                    { $unwind: "$vendorDetails" },
+                    { $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true } },
+
                     { $match: { "vendorDetails.role": "vendor" } },
 
                     {

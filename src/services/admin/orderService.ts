@@ -138,16 +138,49 @@ export const adminOrderService = {
                     {
                         $match: { _id: new mongoose.Types.ObjectId(orderId) }
                     },
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$stockDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "vendorId",
+                            foreignField: "createdBy",
+                            as: "vendorDetails"
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$vendorDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
                     {
                         $lookup: {
                             from: "products",
-                            localField: "productId",
+                            localField: "stockDetails.productId",
                             foreignField: "_id",
                             as: "productDetails"
                         }
                     },
                     {
-                        $unwind: "$productDetails"
+                        $unwind: {
+                            path: "$productDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
                     },
                     {
                         $lookup: {
@@ -158,7 +191,10 @@ export const adminOrderService = {
                         }
                     },
                     {
-                        $unwind: "$brandDetails"
+                        $unwind: {
+                            path: "$brandDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
                     },
                     {
                         $lookup: {
@@ -169,9 +205,27 @@ export const adminOrderService = {
                         }
                     },
                     {
-                        $unwind: "$userDetails"
+                        $unwind: {
+                            path: "$userDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
                     },
-                    // warehouse lookup
+
+                     {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "userDetailsKyc"
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$userDetailsKyc",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
                     {
                         $lookup: {
                             from: "warehouses",

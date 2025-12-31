@@ -132,7 +132,7 @@ export const adminSalesAgentService = {
 
             try {
 
-                const query: any = { assignedToSalesAgent: salesAgentId }
+                const query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId) }
 
                 if (data.status) {
 
@@ -170,23 +170,20 @@ export const adminSalesAgentService = {
                             }
                         },
                         {
-                            $unwind: "$userDetails"
+                            $unwind: { path: "$userDetails", preserveNullAndEmptyArrays: true }
                         },
 
                         {
                             $lookup: {
-                                from: "productStocksVender",
+                                from: "productstocksvenders",
                                 localField: "stockIdByVendor",
                                 foreignField: "_id",
                                 as: "stockDetails"
-
                             }
                         },
-
                         {
-                            $unwind: "$stockDetails"
+                            $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
                         },
-
 
                         {
                             $lookup: {
@@ -199,7 +196,7 @@ export const adminSalesAgentService = {
                         },
 
                         {
-                            $unwind: "$productDetails"
+                            $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
                         },
                         {
                             $lookup: {
@@ -211,7 +208,47 @@ export const adminSalesAgentService = {
                             }
                         },
                         {
-                            $unwind: "$brandDetails"
+                            $unwind: { path: "$brandDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { originId: "$productDetails.origin" },
+                                pipeline: [
+                                    { $unwind: "$origin" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$origin._id", "$$originId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, origin: 1 } }
+                                ],
+                                as: "originDetails"
+                            }
+                        },
+                        {
+                            $lookup: {
+                                from: "attributes",
+                                let: { yearId: "$productDetails.yearOfManufacturer" },
+                                pipeline: [
+                                    { $unwind: "$yearOfManufacturer" },
+                                    {
+                                        $match: {
+                                            $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                                        }
+                                    },
+                                    { $project: { _id: 0, yearOfManufacturer: 1 } }
+                                ],
+                                as: "yearOfManufacturerDetails"
+                            }
+                        },
+                        {
+                            $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true }
+                        },
+
+                        {
+                            $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true }
                         },
 
                         {
@@ -224,14 +261,44 @@ export const adminSalesAgentService = {
                             $limit: data.limit
                         }
 
-
                     ]),
-                    Order.countDocuments(query)
+
+                    Order.countDocuments(query),
+                    // Order.aggregate([
+                    //     {
+                    //         $match: {
+                    //             vendorId: new mongoose.Types.ObjectId(userId),
+                    //         }
+                    //     },
+                    //     {
+                    //         $facet: {
+                    //             delivered: [
+                    //                 { $match: { status: "delivered" } },
+                    //                 { $count: "total" },
+                    //             ],
+                    //             pending: [
+                    //                 { $match: { status: "pending" } },
+                    //                 { $count: "total" },
+                    //             ],
+                    //             in_progress: [
+                    //                 { $match: { status: "in-progress" } },
+                    //                 { $count: "total" },
+                    //             ],
+                    //             cancelled: [
+                    //                 { $match: { status: "cancelled" } },
+                    //                 { $count: "total" },
+                    //             ],
+                    //         },
+                    //     },
+                    // ])
                 ])
+
+                // console.log(overview)
 
                 resolve({
                     result: orders,
                     total,
+                    // count: overview[0],
                     currentPage: data.page,
                     totalPages: Math.ceil(total / data.limit),
                     message: "Order fetched successfully",
@@ -251,7 +318,7 @@ export const adminSalesAgentService = {
 
             try {
 
-                const query: any = { assignedToSalesAgent: salesAgentId }
+                const query: any = { assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId) }
 
                 if (data.status) {
 
@@ -270,55 +337,121 @@ export const adminSalesAgentService = {
                 }
 
 
-                const [claim, total] = await Promise.all([
 
-                    Claim.aggregate([
+                let pipeline = [
 
-                        {
-                            $match: query
-                        },
-                        {
-                            $lookup: {
-                                from: "users",
-                                localField: "userId",
-                                foreignField: "_id",
-                                as: "userDetails"
+                    {
+                        $match: query
+                    },
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+                    {
+                        $unwind: "$orderDetails"
+                    },
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
 
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
                             }
-                        },
-                        {
-                            $unwind: "$userDetails"
-                        },
+                        }
+                    },
 
-                        {
-                            $lookup: {
-                                from: "orders",
-                                localField: "orderId",
-                                foreignField: "_id",
-                                as: "orderDetails"
 
-                            }
-                        },
-                        {
-                            $unwind: "$orderDetails"
-                        },
+                ]
 
-                    ]),
+                // Sort + paginate
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit },
+                ];
 
-                    Claim.countDocuments(query)
+                // Count pipeline
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
 
 
 
+                const [cliams, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline as any),
+
+                    Claim.aggregate(countPipeline)
                 ])
+
+                const total = countResult?.[0]?.total || 0;
+
 
 
                 resolve({
-                    result: claim,
+
+                    result: cliams,
                     total,
                     currentPage: data.page,
                     totalPages: Math.ceil(total / data.limit),
-                    message: "Order fetched successfully",
-                });
+                    message: "Claims fetched successfully",
+
+                })
+
+
+
+
 
             } catch (error: any) {
 

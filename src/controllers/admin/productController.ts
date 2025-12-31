@@ -277,6 +277,74 @@ export const adminProductController = {
 
     },
 
+    getProductStockAvailabelWaerehouse: async (req: any, res: Response) => {
+
+        try {
+
+            const { reqId, proId,
+                search,
+                limit = 10,
+                page = 1
+            } = req.params
+
+            const result = await adminProductService.getProductStockAvailabelWaerehouse(proId, reqId, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "stock fetched successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+    },
+
+    updateProductStatusInWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId, reqId } = req.params;
+            console.log("ststus", req.body)
+
+            const result = await adminProductService.updateProductStatusInWarehouse(warehouseId, reqId, req.body.status)
+
+            handleResponse.handleSuccess(res, result, "Products status updated successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+    },
+
+    updateProductStockInWarehouse: async (req: Request, res: Response) => {
+
+        try {
+
+            const { warehouseId, reqId } = req.params;
+            const { stock } = req.body
+
+            const result = await adminProductService.updateProductStockInWarehouse(warehouseId, reqId, stock)
+
+            handleResponse.handleSuccess(res, result, "Products stock quantity updated successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+    },
+
+
 
     //  update stock details. 
 

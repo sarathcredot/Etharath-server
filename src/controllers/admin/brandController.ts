@@ -23,7 +23,7 @@ export const brandControllerByAdmin = {
                 limit: Number(limit),
                 page: Number(page)
             })
-            console.log("res", result)
+            // console.log("res", result)
             handleResponse.handleSuccess(res, result, "all brand find successfully", 200)
 
         } catch (error: any) {

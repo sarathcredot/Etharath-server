@@ -36,10 +36,22 @@ export const adminUserController = {
 
     getAllUsers: async (req: any, res: Response) => {
         try {
-            const venders = await adminUserService.getAllUsers(req.query.role);
+
+            const { role, limit = 10, page = 1, search, status } = req.query;
+
+            const venders = await adminUserService.getAllUsers(role, {
+                limit: Number(limit),
+                page: Number(page),
+                search,
+                status
+            });
+
             handleResponse.handleSuccess(res, venders, `Fetched all ${req.query.role} successfully`, 200);
+
         } catch (error: any) {
+
             handleResponse.handleError(res, "", error, 500);
+
         }
     },
     getUserById: async (req: Request, res: Response) => {
@@ -63,9 +75,15 @@ export const adminUserController = {
     isSuspendUserById: async (req: Request, res: Response) => {
         try {
             const { id } = req.params;
+            const { isSuspend } = req.body
             const vender = await adminUserService.isSuspendUserById(id, req.body);
-            handleResponse.handleSuccess(res, vender, "updated successfully", 200);
+            const message = isSuspend ? "Account has been suspended successfully"
+                : "Account has been activated successfully";
+
+            handleResponse.handleSuccess(res, vender, message, 200);
+
         } catch (error: any) {
+
             handleResponse.handleError(res, "", error, 500);
         }
     },
@@ -261,12 +279,71 @@ export const adminUserController = {
                 page: Number(page)
             })
 
+            console.log("sales", result)
+
             handleResponse.handleSuccess(res, result, "Sales agent vendors find successfully", 200);
 
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+
+    getVendorUnderAllClaim: async (req: Request, res: Response) => {
+
+        try {
+            const { id } = req.params
+
+            console.log("claim", id)
+
+            const {
+                search,
+                limit = 10,
+                page = 1 } = req.query
+
+            const result = await adminVendorServices.getVendorUnderAllClaim(id, {
+
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Vendor all ClaimI find successfully", 200);
+
+
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+    getRetailerUnderAllClaim: async (req: Request, res: Response) => {
+
+        try {
+            const { id } = req.params
+
+            console.log("claim", id)
+
+            const {
+                search,
+                limit = 10,
+                page = 1 } = req.query
+
+            const result = await adminRetailerServices.getRetailerUnderAllClaim(id, {
+
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Vendor all ClaimI find successfully", 200);
+
+
+        } catch (error: any) {
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
 
     getVendorAllWarehouse: async (req: Request, res: Response) => {
 
@@ -358,11 +435,14 @@ export const adminUserController = {
         try {
 
             const { warehouseId } = req.params;
-            const { isSuspended } = req.body;
+            const { issuspend } = req.body;
 
-            const result = await adminVendorServices.toggleSuspendWarehouseById(warehouseId, isSuspended);
+            const result = await adminVendorServices.toggleSuspendWarehouseById(warehouseId, issuspend);
+            const message = issuspend ? "Account has been suspended successfully"
+                : "Account has been activated successfully";
 
-            handleResponse.handleSuccess(res, result, `${isSuspended ? "Warehouse blocked successfully" : "Warehouse activated successfully"}`, 200);
+
+            handleResponse.handleSuccess(res, result, message, 200);
 
         } catch (error: any) {
 

@@ -458,14 +458,14 @@ export const retailerOrderService = {
                         $lookup: {
                             from: "kycs",
                             localField: "vendorId",
-                            foreignField: "createdBy",
+                            foreignField: "_id",
                             as: "kycDetails",
                         },
                     },
                     { $unwind: "$kycDetails" },
                     {
                         $lookup: {
-                            from: "users",
+                            from: "kycs",
                             localField: "vendorId",
                             foreignField: "_id",
                             as: "vendorDetails",

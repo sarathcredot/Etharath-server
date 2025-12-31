@@ -33,6 +33,13 @@ router.put("/:proId/product-stock/:reqId/issuspend", adminProductController.isSu
 
 router.get("/:proId/product-stock/:reqId", adminProductController.getProductStockById)
 
+router.get("/:proId/product-stock/:reqId/all-waerehouses", adminProductController.getProductStockAvailabelWaerehouse)
+
+router.put("/:proId/product-stock/:reqId/waerehouse/:warehouseId/update-status", adminProductController.updateProductStatusInWarehouse)
+router.put("/:proId/product-stock/:reqId/waerehouse/:warehouseId/update-quantity", adminProductController.updateProductStockInWarehouse)
+
+
+
 router.post("/:proId/product-stock", adminProductController.addProductStockUserVendorId)
 
 router.put("/:proId/product-stock/:reqId", adminProductController.stockEditById)

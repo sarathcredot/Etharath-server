@@ -116,20 +116,115 @@ export const adminCliamService = {
                         $unwind: "$orderDetails"
                     },
                     {
-                        $project: {
-                            _id: 1,
-                            orderId: 1,
-                            status: 1,
-                            reason: 1,
-                            createdAt: 1,
-                            orderDetails: {
-                                _id: "$orderDetails._id",
-                                orderNumber: "$orderDetails.orderNumber",
-                                totalAmount: "$orderDetails.totalAmount",
-                                status: "$orderDetails.status"
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "stockDetails.requestedBy",
+                            foreignField: "createdBy",
+                            as: "vendorDetails",
+                        }
+                    },
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "orderDetails.waerehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "userDetailsKyc"
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$userDetailsKyc",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
                             }
                         }
-                    }
+                    },
+
+                    // {
+                    //     $project: {
+                    //         _id: 1,
+                    //         orderId: 1,
+                    //         status: 1,
+                    //         reason: 1,
+                    //         createdAt: 1,
+                    //         orderDetails: {
+                    //             _id: "$orderDetails._id",
+                    //             orderNumber: "$orderDetails.orderNumber",
+                    //             totalAmount: "$orderDetails.totalAmount",
+                    //             status: "$orderDetails.status"
+                    //         }
+                    //     }
+                    // }
                 ]);
 
                 resolve(claimDetails[0]);

@@ -20,6 +20,7 @@ import subscriptionPlanOrderRouter from "./admin/subscriptionOrders"
 import customerSupportRouter from "./admin/support"
 import dashboaedRouter from "./admin/dashboard"
 import buikImportRouter from "./admin/buikImport"
+import warehouseRouter from "./admin/warehouse"
 
 
 
@@ -50,6 +51,7 @@ router.use("/subcription-orders", subscriptionPlanOrderRouter)
 router.use("/support", customerSupportRouter)
 router.use("/dashboard", dashboaedRouter)
 router.use("/bulk-import", buikImportRouter)
+router.use("/waerehouse", warehouseRouter)
 
 
 

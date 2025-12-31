@@ -30,7 +30,15 @@ export const attributesController = {
 
         try {
 
-            const result = await attributesService.getAttributes()
+            const { attribute, search, status, limit = 10, page = 1 } = req.query
+            const result = await attributesService.getAttributes(attribute as string, {
+
+                search,
+                status,
+                limit: Number(limit),
+                page: Number(page)
+            })
+            console.log("atri",result)
             handleResponse.handleSuccess(res, result, "Find attribute successfully", 200);
 
 

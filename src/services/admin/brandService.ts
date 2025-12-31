@@ -14,6 +14,8 @@ export const BrandServiceByAdmin = {
 
     getAllBrands: async ({ search, status, page, limit }: GetallArrgu) => {
 
+console.log("status", search)
+        
         return new Promise(async (resolve, reject) => {
 
             try {

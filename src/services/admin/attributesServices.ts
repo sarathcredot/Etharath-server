@@ -1,6 +1,7 @@
 
 
 import { Attributes } from "../../models/attribute"
+import { GetallArrgu } from "../../types/product";
 
 
 
@@ -46,15 +47,61 @@ export const attributesService = {
         })
     },
 
-    getAttributes: () => {
+    getAttributes: (attribute: any, { search, status, limit, page }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
-                const result = await Attributes.find()
 
-                resolve(result)
+                const matchConditions: any = {};
+
+                if (search) {
+                    matchConditions[`${attribute}.value`] = { $regex: search, $options: 'i' };
+                }
+
+                if (attribute === 'origin') {
+
+                }
+
+                const pileline = [
+
+                    { $unwind: `$${attribute}` },
+                    { $match: matchConditions },
+                     { $replaceRoot: { newRoot: `$${attribute}` } },
+                    // {
+                    //     $project: {
+                    //         _id: `$${attribute}._id`,
+                    //         value: `$${attribute}.value`,
+                    //         status: `$${attribute}.status`,
+                    //         priority: `$${attribute}.priority`,
+                    //     },
+                    // },
+                ];
+
+                const dataPipeline = [...pileline,
+                { $skip: (page - 1) * limit },
+                { $limit: limit }]
+
+                const countPipeline = [...pileline,
+                { $count: 'total' }]
+
+                const [attributesResult, countResult] = await Promise.all([
+                    Attributes.aggregate(dataPipeline),
+                    Attributes.aggregate(countPipeline)
+                ]);
+
+                const total = countResult[0] ? countResult[0].total : 0;
+
+                resolve({
+                    result: attributesResult,
+                    atttribute: attribute,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Attributes fetched successfully"
+                });
+
 
             } catch (error: any) {
 

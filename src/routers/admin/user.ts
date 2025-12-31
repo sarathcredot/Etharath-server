@@ -47,6 +47,7 @@ router.put("/:id/priority/", adminUserController.updatePriority)
 
 router.get("/vendor/:id/all-stocks", adminUserController.getVendorAllStocks)
 router.get("/vendor/:id/all-orders", adminUserController.getVendorAllOrders)
+router.get("/vendor/:id/all-claims", adminUserController.getVendorUnderAllClaim)
 router.get("/vendor/:id/sales-agents", adminUserController.getVendorUnderAllSalesAgent)
 router.get("/vendor/:id/warehouse", adminUserController.getVendorAllWarehouse)
 router.post("/vendor/:id/warehouse", adminUserController.createAWarehouse)
@@ -57,6 +58,8 @@ router.delete("/vendor/:id/warehouse/:warehouseId", adminUserController.deleteWa
 
 
 router.get("/retailer/:id/all-orders", adminUserController.getRetailerAllOrders)
+router.get("/retailer/:id/all-claims", adminUserController.getRetailerUnderAllClaim)
+
 
 router.get("/sales-agent/:id/all-orders", adminUserController.getSalesAgentAssignedAllOrders)
 router.get("/sales-agent/:id/all-claims", adminUserController.getSalesAgentAssignedAllClaims)

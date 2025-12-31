@@ -43,8 +43,11 @@ export const adminOrderController = {
         try {
 
             const { orderId } = req.params
+            console.log("order",orderId)
 
             const result = await adminOrderService.getOrderById(orderId)
+
+            console.log("ores",result)
 
             handleResponse.handleSuccess(res, result, "Order fetched successfully", 200);
         } catch (error: any) {

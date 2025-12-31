@@ -4,6 +4,7 @@ import { UserReqType, IcreateUser } from "../../types/userTypes"
 import { Kyc } from "../../models/kyc";
 import { Priority } from "../../models/priority"
 import { emailService } from "../emailService";
+import { GetallArrgu } from "../../types/product";
 
 
 
@@ -202,16 +203,38 @@ export const
 
 
 
-        getAllUsers: async (role: string) => {
+        getAllUsers: async (role: string, { search, status, limit, page }: GetallArrgu) => {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const users = await User.aggregate([
-                        {
-                            $match: { role: role, isAccount_deleted: false }
-                        },
-                        {
-                            $sort: { createdAt: -1 }
-                        },
+
+
+                    const query: any = { role: role, isAccount_deleted: false };
+
+                    if (role !== USER_ROLES.VENDER) {
+
+                        if (search) {
+
+                            query.$or = [
+                                { userName: { $regex: search, $options: 'i' } },
+                                { email: { $regex: search, $options: 'i' } },
+                                { phoneNumber: { $regex: search, $options: 'i' } },
+                            ]
+                        }
+                    }
+
+
+
+                    if (status) {
+
+                        query.status = status;
+                    }
+
+                    const skip = (page - 1) * limit;
+
+
+                    const pipeline: any[] = [
+                        { $match: query },
+                        { $sort: { createdAt: -1 } },
                         {
                             $lookup: {
                                 from: "kycs",          // KYC collection name (check DB: usually 'kycs')
@@ -220,10 +243,53 @@ export const
                                 as: "kycDetails"
                             }
                         },
-                        { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } }
+                        { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+
+                    ];
+
+                    if (role === USER_ROLES.VENDER ) {
+                        if (search) {
+                            pipeline.push({
+                                $match: {
+                                    $or: [
+                                        { "kycDetails.business_name": { $regex: search, $options: "i" } },
+                                        { "kycDetails.shop_name": { $regex: search, $options: "i" } },
+                                        { "kycDetails.email": { $regex: search, $options: "i" } },
+                                        { "kycDetails.phoneNumber": { $regex: search, $options: "i" } },
+
+                                    ],
+                                },
+                            });
+                        }
+                    }
+
+                    const datapipeline: any = [...pipeline,
+                    { $skip: skip },
+                    { $limit: limit }
+                    ];
+
+                    const countpipeline: any = [...pipeline,
+                    { $count: "total" }
+                    ];
+
+                    const [users, totalCount] = await Promise.all([
+                        User.aggregate(datapipeline),
+                        User.aggregate(countpipeline)
                     ]);
 
-                    resolve(users);
+                    const total = totalCount[0] ? totalCount[0].total : 0;
+
+                    resolve({
+
+                        result: users,
+                        total,
+                        currentPage: page,
+                        totalPages: Math.ceil(total / limit),
+                        message: "Users fetched successfully",
+
+                    });
+
+                    console.log("users fetched successfully", users.length);
                 } catch (error) {
                     reject(error);
                 }

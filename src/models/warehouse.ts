@@ -22,7 +22,6 @@ const warehouseSchema = new Schema<IWarehouse>({
 
     vendorId: {
         type: Schema.Types.ObjectId,
-        ref: "User",
         required: true
     },
     shop_name: {

@@ -6,6 +6,8 @@ import mongoose from "mongoose"
 import { User } from "../../models/user"
 import { USER_ROLES } from "../../utils/constants"
 import { IWarehouse, Warehouse } from "../../models/warehouse"
+import { Claim } from "../../models/claim"
+import tr from "zod/v4/locales/tr.cjs"
 
 
 export const adminVendorServices = {
@@ -22,9 +24,17 @@ export const adminVendorServices = {
             try {
                 const query: any = { requestedBy: new mongoose.Types.ObjectId(userId) }
 
-                if (data.search) {
-
-                }
+                const searchMatch =
+                    data.search
+                        ? {
+                            $or: [
+                                { "product.productName": { $regex: data.search, $options: "i" } },
+                                { "product.width": { $regex: data.search, $options: "i" } },
+                                { "product.height": { $regex: data.search, $options: "i" } },
+                                { "product.size": { $regex: data.search, $options: "i" } },
+                            ],
+                        }
+                        : {};
 
                 if (data.status) {
 
@@ -67,6 +77,7 @@ export const adminVendorServices = {
 
                             }
                         },
+                        ...(data.search ? [{ $match: searchMatch }] : []),
                         {
                             $unwind: "$brand"
                         },
@@ -310,6 +321,8 @@ export const adminVendorServices = {
                     message: "sales agents fetched successfully",
                 })
 
+
+
             } catch (error: any) {
 
                 reject(error.message)
@@ -317,6 +330,160 @@ export const adminVendorServices = {
 
         })
     },
+
+    getVendorUnderAllClaim: async (userId: any, data: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const query: any = {
+                    vendorId: new mongoose.Types.ObjectId(userId)
+                };
+
+                if (data.status) {
+                    query.status = data.status;
+                }
+
+                if (data.search) {
+                    query.claimId = { $regex: data.search, $options: "i" };
+                }
+
+                if (data.startDate) {
+
+                    query.createdAt = { $gte: new Date(data.startDate) };
+                }
+
+                if (data.endDate) {
+
+                    query.createdAt = { $lte: new Date(data.endDate) };
+                }
+
+
+                // chekc this api access vendor employee and find his allow warehouse orders only 
+
+
+
+                const skip = (data.page - 1) * data.limit;
+
+                let pipeline = [
+
+                    {
+                        $match: query
+                    },
+                    {
+                        $lookup: {
+                            from: "orders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "orderDetails"
+                        }
+                    },
+                    {
+                        $unwind: "$orderDetails"
+                    },
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+
+
+                ]
+
+                // Sort + paginate
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: data.limit },
+                ];
+
+                // Count pipeline
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+
+
+                const [cliams, countResult] = await Promise.all([
+
+                    Claim.aggregate(dataPipeline as any),
+
+                    Claim.aggregate(countPipeline)
+                ])
+
+                const total = countResult?.[0]?.total || 0;
+
+
+
+                resolve({
+
+                    result: cliams,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Claims fetched successfully",
+
+                })
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+        });
+    },
+
+
 
 
     getVendorAllWarehouse: (userId: any, data: GetallArrgu) => {
@@ -386,14 +553,30 @@ export const adminVendorServices = {
 
             try {
 
-                const result = await Warehouse.findById(warehouseId)
+                const result = await Warehouse.aggregate([
+                    {
+                        $match: { _id: new mongoose.Types.ObjectId(warehouseId) }
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "vendorId",
+                            foreignField: "_id",
+                            as: "vendorDetails"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$vendorDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                ])
 
                 if (!result) {
 
                     throw new Error("Warehouse not found")
                 }
 
-                resolve(result)
+                resolve(result[0])
 
 
             } catch (error: any) {
@@ -455,16 +638,28 @@ export const adminVendorServices = {
 
     },
 
-    updateWarehouseById: async (warehouseId: any, updateData: Partial<IWarehouse>) => {
+    updateWarehouseById: async (warehouseId: any, updateData: any) => {
         return new Promise(async (resolve, reject) => {
             try {
 
-                const updatedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId, updateData, { new: true });
+                console.log("up", updateData)
+
+                const updatedWarehouse = await Warehouse.findByIdAndUpdate(warehouseId, {
+                    $set: {
+                        shop_photo_logo: updateData.shop_photo_logo,
+                        shop_name: updateData.shop_name,
+                        address: updateData.address,
+                        location: updateData.location
+
+                    }
+                }, { new: true, upsert: true });
 
                 if (!updatedWarehouse) {
 
                     throw new Error('Warehouse not found');
                 }
+
+                console.log("upda w", updatedWarehouse)
 
                 resolve(updatedWarehouse);
 
