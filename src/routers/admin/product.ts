@@ -11,7 +11,7 @@ import { productSchema } from "../../schema.ts/admin/productSchema"
 
 router.get("/", adminProductController.getAllProducts)
 
-router.get("/vendor-requests", adminProductController.getVendorRequestedProducts)
+router.get("/vendor-requested", adminProductController.getAllRequestedProducts)
 
 router.get("/:proId", adminProductController.getProductsByID)
 

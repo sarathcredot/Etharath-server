@@ -2,6 +2,7 @@
 import { IProductType } from "../types/product"
 import { Schema, ObjectId, model } from "mongoose"
 import { VERIFY_STATUS } from "../utils/constants"
+import { boolean } from "zod"
 
 
 
@@ -89,6 +90,11 @@ const productSchema = new Schema<IProductType>({
         // required: true,
 
     },
+    vendorRequested: {
+
+        type: Boolean,
+        default: false
+    }
 },
     {
         timestamps: true, // <-- adds createdAt and updatedAt

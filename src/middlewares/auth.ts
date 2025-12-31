@@ -28,8 +28,7 @@ export const auth = async (req: any, res: Response, next: any) => {
         if(kycData){
 
              vendor = await User.findOne({ _id: kycData.createdBy });
-
-        }
+            }
         const userData = await User.findOne({ _id: decoded.userId });
 
         const employeeData = await VendorEmployee.findOne({ _id: decoded.userId });

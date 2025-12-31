@@ -431,7 +431,7 @@ export const retailerProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },
@@ -937,7 +937,7 @@ export const retailerProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -1136,7 +1136,7 @@ export const retailerProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },
@@ -1148,11 +1148,11 @@ export const retailerProductService = {
                     {
                         $lookup: {
                             from: "kycs", // your KYC collection
-                            let: { vendorId: "$vendorDetails._id" },
+                            let: { vendorId: "$vendorDetails.createdBy" },
                             pipeline: [
                                 {
                                     $match: {
-                                        $expr: { $eq: ["$_id", "$$vendorId"] } // assuming KYC has a userId reference to vendor
+                                        $expr: { $eq: ["$createdBy", "$$vendorId"] } // assuming KYC has a userId reference to vendor
                                     }
                                 },
                                 { $project: { _id: 0 } }],

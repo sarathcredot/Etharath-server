@@ -29,6 +29,41 @@ export const adminProductController = {
         }
     },
 
+    getAllRequestedProducts: async (req: Request, res: Response) => {
+
+        try {
+
+            console.log(req.query)
+            const { search,
+                status,
+                limit = 10,
+                page = 1 } = req.query
+
+
+            const result = await adminProductService.getAllRequestedProducts({
+                search,
+                status,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, "Products fetched successfully", 200);
+
+
+
+        } catch (error: any) {
+
+            console.log("pro")
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+
+
+       
+
+    },
+
+
     updateProduct: async (req: Request, res: Response) => {
 
         try {
@@ -392,31 +427,31 @@ export const adminProductController = {
 
     // get all vendors requested products
 
-    getVendorRequestedProducts: async (req: any, res: Response) => {
+    // getAllRequestedProducts: async (req: any, res: Response) => {
 
 
-        try {
+    //     try {
 
-            const userId = req?.user?._id
-            const {
-                search,
-                limit = 10,
-                page = 1 } = req.query
+    //         const userId = req?.user?._id
+    //         const {
+    //             search,
+    //             limit = 10,
+    //             page = 1 } = req.query
 
-            const result = await adminProductService.getVendorRequestedProducts(userId, {
-                search,
-                limit: Number(limit),
-                page: Number(page)
-            })
+    //         const result = await adminProductService.getAllRequestedProducts({
+    //             search,
+    //             limit: Number(limit),
+    //             page: Number(page)
+    //         })
 
-            handleResponse.handleSuccess(res, result, "Vendors requested Products fetched successfully", 200);
+    //         handleResponse.handleSuccess(res, result, "Vendors requested Products fetched successfully", 200);
 
-        } catch (error: any) {
+    //     } catch (error: any) {
 
-            handleResponse.handleError(res, "", error, 500)
-        }
+    //         handleResponse.handleError(res, "", error, 500)
+    //     }
 
-    },
+    // },
 
     getallOrderbyProductId: async (req: any, res: Response) => {
 

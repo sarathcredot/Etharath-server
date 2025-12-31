@@ -561,7 +561,7 @@ export const adminVendorServices = {
                         $lookup: {
                             from: "kycs",
                             localField: "vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },

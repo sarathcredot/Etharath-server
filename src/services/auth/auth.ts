@@ -279,6 +279,9 @@ export const authService = {
                     await Otp.findByIdAndDelete({ _id: checkOtpRequested._id })
                 }
 
+                console.log("_id",  userExit._id,)
+
+
                 const token = jwt.sign(
                     {
                         userId: userExit._id,

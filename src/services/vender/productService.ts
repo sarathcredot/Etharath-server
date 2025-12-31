@@ -463,7 +463,10 @@ export const vendorProductService = {
                 const final = new Product({
                     ...data,
                     isVerified: VERIFY_STATUS.PENDING,
-                    createdBY: createdId
+                    createdBY: createdId,
+                    vendorRequested:true,
+                    isSuspend:true
+
                 })
                 const result = await final.save()
 

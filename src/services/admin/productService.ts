@@ -15,7 +15,7 @@ export const adminProductService = {
     getAllProduct: ({ search, status, isSuspend, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
-                let query: any = {};
+                let query: any = {vendorRequested:false};
 
                 if (status) query.isVerified = status;
 
@@ -55,7 +55,7 @@ export const adminProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "createdBY",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "created",
                         },
                     },
@@ -200,6 +200,201 @@ export const adminProductService = {
             }
         });
     },
+
+
+    getAllRequestedProducts: ({ search, limit, page, status }: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                let query: any = { vendorRequested: true };
+
+                if (status) {
+
+                    query.isVerified = status;
+
+                }
+
+                if (search) {
+                    const isNumeric = !isNaN(search);
+                    query.$or = [
+                        { productName: { $regex: search, $options: 'i' } },
+                        ...(
+                            isNumeric
+                                ? [
+                                    { width: Number(search) },
+                                    { height: Number(search) },
+                                    { size: Number(search) },
+                                ]
+                                : []
+                        ),
+                    ];
+                }
+
+                const skip = limit ? (page - 1) * limit : 0;
+
+                // Build aggregate pipeline
+                const pipeline: any[] = [
+                    { $match: query },
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "brand",
+                            foreignField: "_id",
+                            as: "brand",
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "createdBY",
+                            foreignField: "createdBy",
+                            as: "created",
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { originId: "$origin" },
+                            pipeline: [
+                                { $unwind: "$origin" },
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$origin._id", "$$originId"] },
+                                    },
+                                },
+                                { $project: { _id: 0, origin: 1 } },
+                            ],
+                            as: "originDetails",
+                        },
+                    },
+                    {
+                        $lookup: {
+                            from: "attributes",
+                            let: { yearId: "$yearOfManufacturer" },
+                            pipeline: [
+                                { $unwind: "$yearOfManufacturer" },
+                                {
+                                    $match: {
+                                        $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] },
+                                    },
+                                },
+                                { $project: { _id: 0, yearOfManufacturer: 1 } },
+                            ],
+                            as: "yearOfManufacturerDetails",
+                        },
+                    },
+                    { $unwind: { path: "$yearOfManufacturerDetails", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$originDetails", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$brand", preserveNullAndEmptyArrays: true } },
+                    { $unwind: { path: "$created", preserveNullAndEmptyArrays: true } },
+                    { $sort: { createdAt: -1 } },
+                    ...(limit ? [{ $skip: skip }, { $limit: limit }] : []),
+                ];
+
+                // const [products, total] = await Promise.all([
+                //     Product.aggregate([
+
+                //         {
+                //             $match: query
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "brands",
+                //                 localField: "brand",
+                //                 foreignField: "_id",
+                //                 as: "brand"
+
+                //             }
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "users",
+                //                 localField: "createdBY",
+                //                 foreignField: "_id",
+                //                 as: "created"
+
+                //             }
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "attributes",
+                //                 let: { originId: "$origin" },
+                //                 pipeline: [
+                //                     { $unwind: "$origin" },
+                //                     {
+                //                         $match: {
+                //                             $expr: { $eq: ["$origin._id", "$$originId"] }
+                //                         }
+                //                     },
+                //                     { $project: { _id: 0, origin: 1 } }
+                //                 ],
+                //                 as: "originDetails"
+                //             }
+                //         },
+                //         {
+                //             $lookup: {
+                //                 from: "attributes",
+                //                 let: { yearId: "$yearOfManufacturer" },
+                //                 pipeline: [
+                //                     { $unwind: "$yearOfManufacturer" },
+                //                     {
+                //                         $match: {
+                //                             $expr: { $eq: ["$yearOfManufacturer._id", "$$yearId"] }
+                //                         }
+                //                     },
+                //                     { $project: { _id: 0, yearOfManufacturer: 1 } }
+                //                 ],
+                //                 as: "yearOfManufacturerDetails"
+                //             }
+                //         },
+                //         {
+                //             $unwind: "$yearOfManufacturerDetails"
+                //         },
+
+                //         {
+                //             $unwind: "$originDetails"
+                //         },
+                //         {
+                //             $unwind: "$brand"
+                //         },
+                //         {
+                //             $unwind: "$created"
+                //         },
+
+
+                //         {
+                //             $sort: { createdAt: -1 }
+                //         },
+                //         {
+                //             $skip: skip
+                //         },
+
+                //         {
+                //             $limit: limit
+                //         }
+                //     ]),
+                //     Product.countDocuments(query),
+                // ]);
+
+                const [products, total] = await Promise.all([
+                    Product.aggregate(pipeline),
+                    Product.countDocuments(query),
+                ]);
+                resolve({
+                    result: products,
+                    total,
+                    currentPage: page,
+                    totalPages: limit ? Math.ceil(total / limit) : 1,
+                    message: "Products fetched successfully",
+                });
+            } catch (error) {
+                reject({ message: "Failed to fetch products", error });
+            }
+        });
+    },
+
+
 
     getProductById: (proID: string) => {
         return new Promise(async (resolve, reject) => {
@@ -434,7 +629,7 @@ export const adminProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "requestedBy",
                         },
                     },
@@ -567,10 +762,6 @@ export const adminProductService = {
             }
         });
     },
-
-
-
-
 
     verifyProductStockById: (proId: any, reqId: any, status: string) => {
 
@@ -727,7 +918,7 @@ export const adminProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "requestedBy",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "kycDetails"
                         }
                     },
@@ -1178,7 +1369,7 @@ export const adminProductService = {
                         $lookup: {
                             from: "kycs",
                             localField: "createdBY",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails",
                         },
                     },

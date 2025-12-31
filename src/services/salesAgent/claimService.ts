@@ -313,7 +313,7 @@ export const salesAgentClaimService = {
                         $lookup: {
                             from: "kycs",
                             localField: "orderDetails.vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },
@@ -509,7 +509,7 @@ export const salesAgentClaimService = {
                         $lookup: {
                             from: "kycs",
                             localField: "orderDetails.vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },
@@ -707,7 +707,7 @@ export const salesAgentClaimService = {
                         $lookup: {
                             from: "kycs",
                             localField: "orderDetails.vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },
@@ -997,7 +997,7 @@ export const salesAgentClaimService = {
                         $lookup: {
                             from: "kycs",
                             localField: "orderDetails.vendorId",
-                            foreignField: "_id",
+                            foreignField: "createdBy",
                             as: "vendorDetails"
                         }
                     },

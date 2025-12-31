@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { Order } from "../../models/order"
 import { User } from "../../models/user"
 import { USER_ROLES } from "../../utils/constants"
+import moment from "moment";
 
 
 
@@ -463,7 +464,153 @@ export const dashboardService = {
         })
     },
 
-    getSalesExecutiveData: (userData: any) => {
+
+
+    getSalesExecutiveData : (userData: any) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                let vendorId: any;
+
+                // ---------------- VENDOR IDENTIFICATION ----------------
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+                    vendorId = userData?.vendorId;
+                } else {
+                    vendorId = userData?._id;
+                }
+
+                // ---------------- CURRENT MONTH RANGE ----------------
+                const startOfMonth = moment().startOf("month").toDate();
+                const endOfMonth = moment().endOf("month").toDate();
+
+                // ---------------- AGGREGATION ----------------
+                const result = await User.aggregate([
+                    {
+                        $match: {
+                            role: USER_ROLES.SALES_EXECUTIVE,
+                            salesAgentOwner: new mongoose.Types.ObjectId(vendorId)
+                        }
+                    },
+
+                    /* ---------------- COMPLETED ORDERS (THIS MONTH) ---------------- */
+                    {
+                        $lookup: {
+                            from: "orders",
+                            let: { salesAgentId: "$_id" },
+                            pipeline: [
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $eq: ["$assignedToSalesAgent", "$$salesAgentId"] },
+                                                { $eq: ["$status", "delivered"] },
+                                                { $gte: ["$createdAt", startOfMonth] },
+                                                { $lte: ["$createdAt", endOfMonth] }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ],
+                            as: "completedOrders"
+                        }
+                    },
+
+                    /* ---------------- TARGET LOOKUP (THIS MONTH) ---------------- */
+                    {
+                        $lookup: {
+                            from: "targetsalesagents",
+                            let: { salesAgentId: "$_id" },
+                            pipeline: [
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $eq: ["$salesAgentId", "$$salesAgentId"]
+                                        }
+                                    }
+                                },
+                                { $unwind: "$targets" },
+                                {
+                                    $match: {
+                                        $expr: {
+                                            $and: [
+                                                { $lte: ["$targets.startDate", endOfMonth] },
+                                                { $gte: ["$targets.endDate", startOfMonth] }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ],
+                            as: "monthlyTargets"
+                        }
+                    },
+
+                    /* ---------------- CALCULATIONS ---------------- */
+                    {
+                        $addFields: {
+                            totalCompletedOrders: {
+                                $size: "$completedOrders"
+                            },
+                            totalTarget: {
+                                $sum: "$monthlyTargets.targets.target"
+                            }
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            completionRate: {
+                                $cond: [
+                                    { $eq: ["$totalTarget", 0] },
+                                    0,
+                                    {
+                                        $round: [
+                                            {
+                                                $multiply: [
+                                                    { $divide: ["$totalCompletedOrders", "$totalTarget"] },
+                                                    100
+                                                ]
+                                            },
+                                            2
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    },
+
+                    /* ---------------- FINAL RESPONSE ---------------- */
+                    {
+                        $project: {
+                            _id: 1,
+                            userName: 1,
+                            email: 1,
+                            isSuspend: 1,
+                            totalTarget: 1,
+                            totalCompletedOrders: 1,
+                            completionRate: 1
+                        }
+                    }
+                ]);
+
+                resolve(result);
+          
+            } catch (error: any) {
+             
+                reject(error.message);
+            }
+        });
+    },
+
+
+
+
+
+
+
+
+
+
+
+    getSalesExecutiveDataOld: (userData: any) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -478,6 +625,16 @@ export const dashboardService = {
 
                     vendorId = userData?._id
                 }
+
+
+                let startOfMonth: any
+                let endOfMonth: any
+
+
+
+                // Default to current month
+                startOfMonth = moment().startOf("month").toDate();
+                endOfMonth = moment().endOf("month").toDate();
 
 
                 const result = await User.aggregate([
@@ -555,6 +712,9 @@ export const dashboardService = {
         })
 
     },
+
+
+
 
 
 
