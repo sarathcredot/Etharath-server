@@ -1382,7 +1382,7 @@ export const adminProductService = {
                 response({
 
                     result,
-                    message: isSuspend ? "Product has been activated" : "product has been deactivated."
+                    message: isSuspend ? "Product has been deactivated" : "product has been activated."
 
                 })
 
