@@ -21,7 +21,7 @@ export const priorityService = {
                     brands,
                     authorised_brands,
                     typeOfTyers,
-                    pymentMethod,
+                    paymentMethod,
                     averageMonthlyVolume
                 } = data;
 
@@ -53,7 +53,7 @@ export const priorityService = {
                     brands: savedBrands,
                     authorised_brands: savedAuthorisedBrands,
                     typeOfTyers,
-                    pymentMethod,
+                    paymentMethod,
                     averageMonthlyVolume
                 });
 
