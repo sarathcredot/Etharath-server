@@ -94,6 +94,10 @@ const productSchema = new Schema<IProductType>({
 
         type: Boolean,
         default: false
+    },
+    addToList: {
+        type: Boolean,
+        default: false
     }
 },
     {

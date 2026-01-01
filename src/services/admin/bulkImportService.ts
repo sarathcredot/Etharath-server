@@ -77,47 +77,36 @@ export const uploadImage = (fileName: any, fileBuffer: any) => {
 export const buikImportService = {
 
 
+
+
     importImages: (file: any) => {
-
         return new Promise(async (resolve, reject) => {
-
             try {
-
-                const uploadedImages: any = [];
-
-                // for (const file of files) {
-
-                //     const fileName = `${Date.now()}-${file.originalname.trim()}`;
-                //     const fileBuffer = file.buffer
-
-                //     const url = await uploadImage(fileName, fileBuffer)
-
-                //     const data = {
-                //         originalName: file.originalname.trim(),
-                //         url
-                //     }
-
-                //     uploadedImages.push(data)
-
-                // }
-
-                // await ImageTem.insertMany(uploadedImages)
-
-
+                const uploadedImages: any[] = [];
                 const directory = await unzipper.Open.buffer(file.buffer);
 
-                for (const file of directory.files) {
-                    if (file.type === "Directory") continue;
+                for (const zipFile of directory.files) {
 
-                    // Only image files allowed
-                    if (!file.path.match(/\.(png|jpg|jpeg|webp|gif)$/i)) {
+                    // ❌ Skip directories
+                    if (zipFile.type === "Directory") continue;
+
+                    // ❌ Skip macOS metadata folder
+                    if (zipFile.path.startsWith("__MACOSX/")) continue;
+
+                    const originalName = zipFile.path.split("/").pop();
+
+                    // ❌ Skip hidden + AppleDouble files
+                    if (!originalName || originalName.startsWith("._") || originalName.startsWith(".")) {
                         continue;
                     }
 
-                    const fileBuffer = await file.buffer();
-                    const originalName = file.path.split("/").pop();
-                    const fileName = `${Date.now()}-${originalName}`;
+                    // ✅ Allow only images
+                    if (!/\.(png|jpg|jpeg|webp|gif)$/i.test(originalName)) {
+                        continue;
+                    }
 
+                    const fileBuffer = await zipFile.buffer();
+                    const fileName = `${Date.now()}-${originalName}`;
                     const url = await uploadImage(fileName, fileBuffer);
 
                     uploadedImages.push({
@@ -126,18 +115,16 @@ export const buikImportService = {
                     });
                 }
 
-                await ImageTem.insertMany(uploadedImages);
+                if (uploadedImages.length > 0) {
+                    await ImageTem.insertMany(uploadedImages);
+                }
 
                 resolve(uploadedImages);
 
-                resolve({})
-
             } catch (error) {
-
-                reject(error)
+                reject(error);
             }
-        })
-
+        });
     },
 
     importBrandsData: (file: any) => {
@@ -171,11 +158,17 @@ export const buikImportService = {
                                 // let img2: any = ""
 
                                 if (row?.imageUrl) {
-                                    const doc1 = await ImageTem.findOneAndDelete({
+                                    const doc1 = await ImageTem.findOne({
                                         originalName: row.imageUrl.trim()
                                     });
 
-                                    if (doc1) img1 = doc1.url;
+                                    if (doc1) {
+                                        img1 = doc1.url
+
+                                    } else {
+
+                                        img1 = "./dummy.png";
+                                    }
                                 }
 
                                 // --- Find & Delete img2 ---
@@ -195,7 +188,7 @@ export const buikImportService = {
                                     // isActive: row.isActive === "true"
                                 });
                             }
-
+                            // delete images
                             fs.unlinkSync(file);
                             resolve({});
 
@@ -211,118 +204,8 @@ export const buikImportService = {
 
     },
 
-    importBrandsDataWithImages: (filePath: any) => {
-
-        return new Promise(async (resolve, reject) => {
-
-            try {
-
-                const zipPath = filePath;
-                const extractPath = "./temp_extract/";
-
-                // Ensure temp folder exists
-                if (!fs.existsSync(extractPath)) fs.mkdirSync(extractPath);
-
-                // ---- STEP 1: Extract ZIP ----
-                await fs
-                    .createReadStream(zipPath)
-                    .pipe(unzipper.Extract({ path: extractPath }))
-                    .promise();
-
-
-                // ---- STEP 2: Read CSV file ----
-                const csvFile = `${extractPath}/brands.csv`;
-                if (!fs.existsSync(csvFile)) {
-
-                    throw new Error("brands.csv not found")
-                }
-
-                const csvData: any = [];
-
-                await new Promise((resolve) => {
-                    fs.createReadStream(csvFile)
-                        .pipe(csvParser())
-                        .on("data", (row: any) => csvData.push(row))
-                        .on("end", resolve);
-                });
-
-                // ---- STEP 3: Upload all images to DigitalOcean ----
-                const imagesPath = `${extractPath}/images`;
-                if (!fs.existsSync(imagesPath)) {
-
-                    throw new Error("/images folder not found")
-                }
-
-                const imageFiles = fs.readdirSync(imagesPath);
-                const uploadedImages: any = {};
-
-                for (const fileName of imageFiles) {
-
-                    const filePath = `${imagesPath}/${fileName}`;
-                    const fileBuffer = fs.readFileSync(filePath);
-
-                    const imageName = `${Date.now()}-${fileName}`
-
-                    const url = await uploadImage(imageName, fileBuffer)
-
-                    uploadedImages[fileName] = url;
-                }
-
-                // ---- STEP 4: Insert into database ----
-
-                const errors: any[] = [];
-                let rowIndex = 1;
-
-                for (const row of csvData) {
-
-                    rowIndex++;
-
-                    // ---- VALIDATIONS ----
-                    if (!row.name || typeof row.name !== "string") {
-                        errors.push({ row: rowIndex, error: "Brand name is required" });
-                        continue;
-                    }
-
-                    if (!row.priority || isNaN(Number(row.priority))) {
-                        errors.push({ row: rowIndex, error: "Priority must be a valid number" });
-                        continue;
-                    }
-
-                    if (!row.imageUrl || !uploadedImages[row.imageUrl]) {
-                        errors.push({ row: rowIndex, error: `Image 1 '${row.imageUrl}' not found in uploaded images` });
-                        continue;
-                    }
-
-                    if (!row.imageUrl2 || !uploadedImages[row.imageUrl2]) {
-                        errors.push({ row: rowIndex, error: `Image 2 '${row.imageUrl2}' not found in uploaded images` });
-                        continue;
-                    }
-
-                    const isActiveValue =
-                        String(row.isActive).trim().toLowerCase() === "true";
-
-
-                    await Brand.create({
-                        name: row.name,
-                        imageUrl: uploadedImages[row.imageUrl],
-                        imageUrl2: uploadedImages[row.imageUrl2],
-                        priority: Number(row.priority),
-                        isActive: row.isActive === "true",
-                    });
-                }
-
-
-
-            } catch (error: any) {
-
-                reject(error)
-            }
-        })
-    },
-
     importAttributes: (filePath: string) => {
         return new Promise(async (resolve, reject) => {
-
             try {
                 const rows: any[] = [];
 
@@ -330,73 +213,88 @@ export const buikImportService = {
                     .pipe(csvParser())
                     .on("data", (row) => rows.push(row))
                     .on("end", async () => {
-                        // Prepare arrays
-                        const originArr: any[] = [];
-                        const yomArr: any[] = [];
 
+                        /* ======================
+                           FETCH EXISTING DATA
+                        ======================= */
+                        const existing = await Attributes.findOne({}).lean();
+
+                        const originMap = new Map<string, any>();
+                        const yomMap = new Map<string, any>();
+
+                        // Existing origins
+                        if (existing?.origin?.length) {
+                            for (const o of existing.origin) {
+                                originMap.set(o.value.toLowerCase(), o);
+                            }
+                        }
+
+                        // Existing years
+                        if (existing?.yearOfManufacturer?.length) {
+                            for (const y of existing.yearOfManufacturer) {
+                                yomMap.set(y.value.toLowerCase(), y);
+                            }
+                        }
+
+                        /* ======================
+                           PROCESS CSV
+                        ======================= */
                         for (const r of rows) {
 
-                            // Validate data
-                            if (!r.origin_value || !r.year_value) {
-                                console.log("Skipping row: missing required fields", r);
-                                continue;
+                            // ORIGIN
+                            if (r.origin_value && r.origin_value.trim()) {
+                                const key = r.origin_value.trim().toLowerCase();
+
+                                if (!originMap.has(key)) {
+                                    originMap.set(key, {
+                                        value: r.origin_value.trim(),
+                                        priority: Number(r.origin_priority) || 0
+                                    });
+                                }
                             }
 
-                            // Push origin
-                            originArr.push({
-                                value: r.origin_value.trim(),
-                                // status: r.origin_status === "true",
-                                priority: Number(r.origin_priority) || 0
-                            });
+                            // YEAR OF MANUFACTURER
+                            if (r.year_value && r.year_value.trim()) {
+                                const key = r.year_value.trim().toLowerCase();
 
-                            // Push yearOfManufacturer
-                            yomArr.push({
-                                value: r.year_value.trim(),
-                                // status: r.yom_status === "true",
-                                priority: Number(r.year_priority) || 0
-                            });
+                                if (!yomMap.has(key)) {
+                                    yomMap.set(key, {
+                                        value: r.year_value.trim(),
+                                        priority: Number(r.year_priority) || 0
+                                    });
+                                }
+                            }
                         }
 
+                        /* ======================
+                           FINAL ARRAYS
+                        ======================= */
+                        const finalOriginArr = Array.from(originMap.values());
+                        const finalYomArr = Array.from(yomMap.values());
 
-
-                        // Insert attributes with DE-DUPLICATION
-                        const updateData: any = {};
-
-                        if (originArr.length > 0) {
-                            updateData.origin = {
-                                $each: originArr
-                            };
-                        }
-
-                        if (yomArr.length > 0) {
-                            updateData.yearOfManufacturer = {
-                                $each: yomArr
-                            };
-                        }
-
-                        // Use addToSet to avoid duplicates
-                        const result = await Attributes.updateOne(
+                        /* ======================
+                           DB UPDATE (REPLACE ARRAYS)
+                        ======================= */
+                        await Attributes.updateOne(
                             {},
                             {
-                                $addToSet: updateData
+                                $set: {
+                                    origin: finalOriginArr,
+                                    yearOfManufacturer: finalYomArr
+                                }
                             },
                             { upsert: true }
                         );
 
-                        // // Save into DB (single document)
-                        // await Attributes.create({
-                        //     origin: originArr,
-                        //     yearOfManufacturer: yomArr
-                        // });
-
-                        // Delete file
                         fs.unlinkSync(filePath);
 
                         resolve({
-                            insertedOrigin: originArr.length,
-                            insertedYOM: yomArr.length
+                            success: true,
+                            originCount: finalOriginArr.length,
+                            yearCount: finalYomArr.length
                         });
-                    });
+                    })
+                    .on("error", reject);
 
             } catch (error) {
                 reject(error);
@@ -455,7 +353,7 @@ export const buikImportService = {
 
                             for (let key of ["image1", "image2", "image3", "image4"]) {
                                 if (row[key]) {
-                                    const imgDoc: any = await ImageTem.findOneAndDelete({ originalName: row[key].trim() });
+                                    const imgDoc: any = await ImageTem.findOne({ originalName: row[key].trim() });
                                     if (imgDoc) images.push(imgDoc.url);
                                 }
                             }
@@ -484,7 +382,8 @@ export const buikImportService = {
                             });
 
                         }
-
+                        // delete images
+                        await ImageTem.deleteMany()
                         fs.unlinkSync(csvPath);
                         resolve({});
                     })

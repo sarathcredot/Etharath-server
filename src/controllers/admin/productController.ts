@@ -59,7 +59,7 @@ export const adminProductController = {
         }
 
 
-       
+
 
     },
 
@@ -80,6 +80,26 @@ export const adminProductController = {
         }
 
     },
+
+
+    updateProductAndAddToList: async (req: Request, res: Response) => {
+
+        try {
+
+            const { proId } = req.params
+            const result = await adminProductService.updateProductAndAddToList(proId, req.body)
+            handleResponse.handleSuccess(res, result, "product added to list successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+
+        }
+
+    },
+
+
 
     getAllProducts: async (req: Request, res: Response) => {
 

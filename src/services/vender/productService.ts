@@ -240,7 +240,7 @@ export const vendorProductService = {
     getAllProduct: ({ search, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
-                let query: any = { isVerified: VERIFY_STATUS.APPROVED, isSuspend: false };
+                let query: any = { isVerified: VERIFY_STATUS.APPROVED, isSuspend: false, addToList: true };
 
                 if (search) {
                     query.$or = [

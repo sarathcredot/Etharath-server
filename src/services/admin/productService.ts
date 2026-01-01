@@ -15,7 +15,7 @@ export const adminProductService = {
     getAllProduct: ({ search, status, isSuspend, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
-                let query: any = {vendorRequested:false};
+                let query: any = { addToList: true };
 
                 if (status) query.isVerified = status;
 
@@ -456,6 +456,28 @@ export const adminProductService = {
                     {
                         $unwind: "$brand"
                     },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "createdBY",
+                            foreignField: "_id",
+                            as: "created"
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "createdBY",
+                            foreignField: "createdBy",
+                            as: "createdKyc"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$created", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $unwind: { path: "$createdKyc", preserveNullAndEmptyArrays: true }
+                    }
 
 
                 ])
@@ -1186,7 +1208,8 @@ export const adminProductService = {
                 const final = new Product({
                     ...data,
                     isVerified: VERIFY_STATUS.APPROVED,
-                    createdBY: id
+                    createdBY: id,
+                    addToList:true
                 })
                 const result = await final.save()
 
@@ -1211,6 +1234,41 @@ export const adminProductService = {
                     {
                         $set: {
                             ...data
+                        }
+                    },
+                    {
+                        new: true
+                    }
+                )
+
+                if (!result) {
+
+                    throw new Error("product not found")
+                }
+
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+        })
+    },
+
+    updateProductAndAddToList: (proId: any, data: ProductType) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const result = await Product.findByIdAndUpdate({ _id: proId },
+
+                    {
+                        $set: {
+                            ...data,
+                            addToList:true
+
                         }
                     },
                     {
@@ -1263,17 +1321,21 @@ export const adminProductService = {
 
             try {
 
-                const result = await Product.findByIdAndUpdate({ _id: proId }, {
+                const updateData: any = {
+                    isVerified: status
+                };
 
-                    $set: {
+                if (status === "approved") {
+                    updateData.isSuspend = false;
+                }
 
-                        isVerified: status
-                    }
-                },
-                    {
-                        new: true
-                    }
-                )
+
+
+                const result = await Product.findByIdAndUpdate(
+                    proId,
+                    { $set: updateData },
+                    { new: true }
+                );
 
                 if (!result) {
 

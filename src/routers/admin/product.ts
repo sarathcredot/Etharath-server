@@ -19,6 +19,9 @@ router.post("/", validation(productSchema), adminProductController.addProduct)
 
 router.put("/:proId", validation(productSchema), adminProductController.updateProduct)
 
+router.put("/:proId/add-to-list", adminProductController.updateProductAndAddToList)
+
+
 router.delete("/:proId", adminProductController.deleteProduct)
 
 router.put("/:proId/verify-product", adminProductController.verifyProduct)

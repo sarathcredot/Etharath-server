@@ -28,7 +28,8 @@ export interface IProductType extends Document {
     mrp: number,
     features: string[],
     priority: number,
-    vendorRequested: boolean
+    vendorRequested: boolean,
+    addToList:boolean
 
 
 }
