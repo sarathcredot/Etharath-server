@@ -31,7 +31,16 @@ export const blogController = {
 
         try {
 
-            const result = await blogService.getAllBlogTages()
+            const {
+                search,
+                page = 1,
+                limit = 10
+            } = req.query
+            const result = await blogService.getAllBlogTages({
+                search,
+                page: Number(page),
+                limit: Number(limit)
+            })
             handleResponse.handleSuccess(res, result, "Blog tag find successfully", 200);
 
 
@@ -85,7 +94,19 @@ export const blogController = {
 
         try {
 
-            const result = await blogService.getAllBlogCategory()
+            const {
+                search,
+                page = 1,
+                limit = 10
+            } = req.query
+
+            const result = await blogService.getAllBlogCategory(
+                {
+                    search,
+                    page: Number(page),
+                    limit: Number(limit)
+                }
+            )
             handleResponse.handleSuccess(res, result, "Blog category find successfully", 200);
 
         } catch (error: any) {

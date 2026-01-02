@@ -60,7 +60,7 @@ export const adminSubscriptionController = {
         try {
 
             const { planId } = req.params
-            const result = await adminSubscriptionService.getPlanDetailsById(planId)
+            const result = await adminSubscriptionService.getPlanDetailsWithStats(planId)
 
             handleResponse.handleSuccess(res, result, "Subscription plan find successfully", 200);
 

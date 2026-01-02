@@ -89,28 +89,120 @@ export const adminSubscriptionService = {
 
     // get plan by id
 
-    getPlanDetailsById: (planId: any) => {
+    // getPlanDetailsById: (planId: any) => {
 
+    //     return new Promise(async (resolve, reject) => {
+
+    //         try {
+
+    //             const result = await SubscriptionPlan.findById(planId)
+
+    //             if (!result) {
+
+    //                 throw new Error("Plan not found")
+    //             }
+
+    //             resolve(result)
+
+    //         } catch (error: any) {
+
+    //             reject(error.message)
+    //         }
+    //     })
+
+    // },
+
+
+    getPlanDetailsWithStats: (planId: any) => {
         return new Promise(async (resolve, reject) => {
-
             try {
 
-                const result = await SubscriptionPlan.findById(planId)
+                const today = new Date()
 
-                if (!result) {
+                const result = await SubscriptionPlan.aggregate([
+                    {
+                        $match: {
+                            _id: new mongoose.Types.ObjectId(planId)
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "subscriptionorders", // ⚠️ collection name (check pluralization)
+                            localField: "_id",
+                            foreignField: "planId",
+                            as: "subscriptions"
+                        }
+                    },
+                    {
+                        $addFields: {
+                            totalSubscriptions: {
+                                $size: "$subscriptions"
+                            },
+                            totalActiveSubscriptions: {
+                                $size: {
+                                    $filter: {
+                                        input: "$subscriptions",
+                                        as: "sub",
+                                        cond: {
+                                            $and: [
+                                                { $eq: ["$$sub.isActive", true] },
+                                                { $gte: ["$$sub.plan_end_date", today] }
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            totalExpiredSubscriptions: {
+                                $size: {
+                                    $filter: {
+                                        input: "$subscriptions",
+                                        as: "sub",
+                                        cond: {
+                                            $lt: ["$$sub.plan_end_date", today]
+                                        }
+                                    }
+                                }
+                            },
+                            totalRevenue: {
+                                $sum: {
+                                    $map: {
+                                        input: {
+                                            $filter: {
+                                                input: "$subscriptions",
+                                                as: "sub",
+                                                cond: {
+                                                    $eq: ["$$sub.paymentStatus", "paid"]
+                                                }
+                                            }
+                                        },
+                                        as: "paidSub",
+                                        in: "$$paidSub.total_amount"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        $project: {
+                            subscriptions: 0 // remove raw array from response
+                        }
+                    }
+                ])
 
+                if (!result.length) {
                     throw new Error("Plan not found")
                 }
 
-                resolve(result)
+                resolve(result[0])
 
             } catch (error: any) {
-
                 reject(error.message)
             }
         })
-
     },
+
+
+
 
     // get plan by role
 
@@ -255,9 +347,21 @@ export const adminSubscriptionService = {
                                 as: "userDetails"
                             }
                         },
+                        {
+                            $lookup: {
+                                from: "kycs",
+                                foreignField: "createdBy",
+                                localField: "userId",
+                                as: "kycDetails"
+                            }
+                        },
+
 
                         {
                             $unwind: { path: "$userDetails", preserveNullAndEmptyArrays: true }
+                        },
+                        {
+                            $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true }
                         },
                         {
                             $sort: { createdAt: -1 }
@@ -298,14 +402,51 @@ export const adminSubscriptionService = {
 
             try {
 
-                const result = await SubOrder.findById(orderId).populate("userId").populate("planId")
+                const result = await SubOrder.aggregate([
+                    { $match: { _id: new mongoose.Types.ObjectId(orderId) } },
+                    {
+                        $lookup: {
+                            from: "users",
+                            foreignField: "_id",
+                            localField: "userId",
+                            as: "userDetails"
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            foreignField: "createdBy",
+                            localField: "userId",
+                            as: "kycDetails"
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "subscriptionplans",
+                            foreignField: "_id",
+                            localField: "planId",
+                            as: "planDetails"
+                        }
+                    },
+
+
+                    {
+                        $unwind: { path: "$userDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true }
+                    },
+                     {
+                        $unwind: { path: "$planDetails", preserveNullAndEmptyArrays: true }
+                    },
+                ])
 
                 if (!result) {
 
                     throw new Error("This subscription order not found")
                 }
 
-                resolve(result)
+                resolve(result[0])
 
             } catch (error: any) {
 

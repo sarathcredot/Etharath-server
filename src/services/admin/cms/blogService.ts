@@ -20,7 +20,7 @@ export const blogService = {
 
                 const result = await BlogTag.updateOne({},
                     {
-                        $push:{ tags: tag }
+                        $push: { tags: tag }
                     },
                     { upsert: true }
                 )
@@ -37,23 +37,41 @@ export const blogService = {
     },
 
 
-    getAllBlogTages: () => {
-
+    getAllBlogTages: ({ search, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
-
             try {
+                const query: any = {};
 
+                console.log("s", search)
+                // 🔍 Search in tags array
+                if (search) {
+                    query.tags = { $regex: search, $options: "i" };
+                }
 
-                const result = await BlogTag.find()
+                const skip = (page - 1) * limit;
 
-                resolve(result)
+                const [data, total] = await Promise.all([
+                    BlogTag.find(query)
+                        .skip(skip)
+                        .limit(limit)
+                        .sort({ _id: -1 }),
 
+                    BlogTag.countDocuments(query)
+                ]);
+
+                resolve({
+                    data,
+                    total,
+                    page,
+                    limit,
+                    totalPages: Math.ceil(total / limit)
+
+                });
 
             } catch (error: any) {
-
-                reject(error.message)
+                reject(error.message);
             }
-        })
+        });
     },
 
 
@@ -111,23 +129,41 @@ export const blogService = {
 
     },
 
-    getAllBlogCategory: () => {
 
+    getAllBlogCategory: ({ search, page, limit }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
-
             try {
+                const query: any = {};
 
+                // 🔍 Search inside categories array
+                if (search) {
+                    query.categories = { $regex: search, $options: "i" };
+                }
 
-                const result = await BlogCategory.find()
+                const skip = (page - 1) * limit;
 
-                resolve(result)
+                const [data, total] = await Promise.all([
+                    BlogCategory.find(query)
+                        .skip(skip)
+                        .limit(limit)
+                        .sort({ _id: -1 }),
 
+                    BlogCategory.countDocuments(query)
+                ]);
+
+                resolve({
+                    data,
+                    total,
+                    page,
+                    limit,
+                    totalPages: Math.ceil(total / limit)
+
+                });
 
             } catch (error: any) {
-
-                reject(error.message)
+                reject(error.message);
             }
-        })
+        });
     },
 
 
@@ -188,47 +224,49 @@ export const blogService = {
     },
 
     getAllBlogs: ({ search, limit, page }: GetallArrgu) => {
-
         return new Promise(async (resolve, reject) => {
-
             try {
 
-
-                let query = {}
                 const skip = (page - 1) * limit;
+                let query: any = {};
 
+                // 🔍 Search logic
+                if (search) {
+                    query = {
+                        $or: [
+                            { title: { $regex: search, $options: "i" } },
+
+                        ]
+                    };
+                }
 
                 const [blogs, total] = await Promise.all([
 
                     Blog.aggregate([
-
-                        {
-                            $match: query
-                        },
-                        {
-                            $sort: { date: -1 }
-                        },
-                        {
-                            $skip: skip
-                        },
-                        {
-                            $limit: limit
-                        }
-
-
+                        { $match: query },
+                        { $sort: { date: -1 } },
+                        { $skip: skip },
+                        { $limit: limit }
                     ]),
+
                     Blog.countDocuments(query)
-                ])
-                
-                
-                resolve({ result:blogs, total })
+                ]);
+
+                resolve({
+                    result: blogs,
+                    total,
+                    page,
+                    limit,
+                    totalPages: Math.ceil(total / limit)
+
+                });
 
             } catch (error: any) {
-
-                reject(error.message)
+                reject(error.message);
             }
-        })
+        });
     },
+
 
     deleteBlog: (blogId: any) => {
 
