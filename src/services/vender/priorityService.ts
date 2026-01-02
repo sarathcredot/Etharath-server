@@ -39,15 +39,17 @@ export const priorityService = {
                     }
 
                 }
+                if(authorised_brands){
 
-                for (const brand of authorised_brands) {
-
-                    const brandExists = await Brand.findById(brand.brandId);
-
-                    if (brandExists && brandExists.isActive) {
-                        savedAuthorisedBrands.push({brandId:brand.brandId});
+                    for (const brand of authorised_brands) {
+                        
+                        const brandExists = await Brand.findById(brand.brandId);
+                        
+                        if (brandExists && brandExists.isActive) {
+                            savedAuthorisedBrands.push({brandId:brand.brandId});
+                        }
+                        
                     }
-
                 }
 
                 const priorityData = new Priority({
