@@ -15,7 +15,7 @@ const customerOfVendorSchema = new Schema({
     },
     customerId: {
         type: Schema.Types.ObjectId,
-        ref: "User",
+        
         required: true
     },
     typweOfCustomer: {

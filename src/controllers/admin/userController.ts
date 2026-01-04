@@ -150,6 +150,36 @@ export const adminUserController = {
         }
     },
 
+
+    getCustomersByVendor: async (req: any, res: Response) => {
+
+        try {
+
+            // const vendorId = req.params.vendorId;
+            const { id } = req.params
+            const { page = 1, limit = 10, search } = req.query;
+
+            const data = {
+                search,
+                page: Number(page),
+                limit: Number(limit)
+            };
+
+            const result = await adminVendorServices.getVendorAllCustomers(id, data);
+
+            handleResponse.handleSuccess(res, result, "Customers fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+
+
+
+
     getRetailerAllOrders: async (req: Request, res: Response) => {
 
         try {

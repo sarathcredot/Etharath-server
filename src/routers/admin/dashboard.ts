@@ -13,6 +13,9 @@ router.get("/count-data", adminDashboardController.getTotalAndThisMonthCount)
 
 router.get("/time-line-data", adminDashboardController.getTotalCountBasedTimeLine)
 
+router.get("/time-line-data-order", adminDashboardController.getTotalCountBasedTimeLineOrders)
+
+
 // get top vendors , retailers , sales agent and order data
 
 router.get("/top-data", adminDashboardController.getTopDetails)

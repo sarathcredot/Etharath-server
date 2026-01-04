@@ -24,17 +24,23 @@ export const adminDashboardController = {
         }
     },
 
+
     getTotalCountBasedTimeLine: async (req: Request, res: Response) => {
 
         try {
 
-            const { filter = "month", role = "vendor", order = false } = req.query
+            const { filter = "month", role = "vendor", year = "2025", chartType = "user", order = false } = req.query
+
+
+            console.log("bo", req.query)
 
             const result = await adminDashboardServices.getTotalCountBasedTimeLine({
 
                 filter: String(filter),
                 role: String(role),
-                order: Boolean(order)
+                order: Boolean(order),
+                year: year,
+                // chartType: chartType
             })
 
             handleResponse.handleSuccess(res, result, "Data find succssfully ", 200)
@@ -47,6 +53,41 @@ export const adminDashboardController = {
 
         }
     },
+
+
+    getTotalCountBasedTimeLineOrders: async (req: Request, res: Response) => {
+
+        try {
+
+            const { filter = "month", role = "vendor", year = "2025", chartType = "user", order = false } = req.query
+
+
+            console.log("bo", req.query)
+
+            const result = await adminDashboardServices.getTotalCountBasedTimeLineOrders({
+
+                filter: String(filter),
+                // role: String(role),
+                order: Boolean(order),
+                year: year,
+                // chartType: chartType
+            })
+
+            handleResponse.handleSuccess(res, result, "Data find succssfully ", 200)
+
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+    },
+
+
+
+
+
 
     getTopDetails: async (req: Request, res: Response) => {
 
@@ -123,13 +164,17 @@ export const adminDashboardController = {
 
     },
 
+
+    
+
     getRevenuedataGraphicalByRole: async (req: Request, res: Response) => {
 
         try {
 
-            const { filter, role } = req.query
+            const { filter, role, } = req.query
+            let duration
 
-            const result = await adminDashboardServices.getRevenuedataGraphicalByRole(String(filter), String(role))
+            const result = await adminDashboardServices.getRevenuedataGraphicalByRole(role, filter, duration = "all")
             handleResponse.handleSuccess(res, result, "Data find succssfully ", 200)
 
 

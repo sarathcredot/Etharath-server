@@ -8,6 +8,7 @@ import { USER_ROLES } from "../../utils/constants"
 import { IWarehouse, Warehouse } from "../../models/warehouse"
 import { Claim } from "../../models/claim"
 import tr from "zod/v4/locales/tr.cjs"
+import { CustomerOfVendor } from "../../models/customerOfVendor"
 
 
 export const adminVendorServices = {
@@ -483,9 +484,6 @@ export const adminVendorServices = {
         });
     },
 
-
-
-
     getVendorAllWarehouse: (userId: any, data: GetallArrgu) => {
 
 
@@ -713,6 +711,94 @@ export const adminVendorServices = {
             }
         });
     },
+
+    getVendorAllCustomers: (vendorId: any, data: GetallArrgu) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const query: any = { vendorId:new mongoose.Types.ObjectId(vendorId) };
+                const skip = (data.page - 1) * data.limit;
+
+                const basePipeline: any[] = [
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "customerId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "customerId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
+                    },
+                ];
+
+                // Add search if exists
+                if (data.search) {
+                    basePipeline.push({
+                        $match: {
+                            "userDetails.userName": {
+                                $regex: data.search,
+                                $options: "i"
+                            }
+                        }
+                    });
+                }
+
+                // For customers result (with skip & limit)
+                const dataPipeline = [
+                    ...basePipeline,
+                    { $skip: skip },
+                    { $limit: data.limit }
+                ];
+
+                // For total count (no skip & limit)
+                const totalPipeline = [
+                    ...basePipeline,
+                    { $count: "total" }
+                ];
+
+                const [customers, totalResult] = await Promise.all([
+                    CustomerOfVendor.aggregate(dataPipeline),
+                    CustomerOfVendor.aggregate(totalPipeline)
+                ]);
+
+                const total = totalResult[0]?.total || 0;
+
+
+
+                resolve({
+                    result: customers,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Customers fetched successfully",
+                });
+
+            } catch (error: any) {
+                reject(error.message);
+            }
+        });
+    }
 
 
 

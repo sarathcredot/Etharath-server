@@ -436,7 +436,7 @@ export const adminSubscriptionService = {
                     {
                         $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true }
                     },
-                     {
+                    {
                         $unwind: { path: "$planDetails", preserveNullAndEmptyArrays: true }
                     },
                 ])
@@ -458,7 +458,7 @@ export const adminSubscriptionService = {
     },
 
 
-    updateSubscriptionOrderExpiryDate: (orderId: any, date: string) => {
+    updateSubscriptionOrderExpiryDate: (orderId: any, data: any) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -466,7 +466,10 @@ export const adminSubscriptionService = {
 
                 const result = await SubOrder.findByIdAndUpdate({ _id: orderId },
                     {
-                        $set: { plan_end_date: date }
+                        $set: {
+                            plan_end_date: data?.endDate,
+                            next_billing_date: data?.endDate
+                        }
                     },
                     {
                         new: true

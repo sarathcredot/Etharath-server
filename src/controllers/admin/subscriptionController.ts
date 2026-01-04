@@ -204,11 +204,13 @@ export const adminSubscriptionController = {
         try {
 
             const { orderId } = req.params
-            const { date } = req.body
 
-            const result = await adminSubscriptionService.updateSubscriptionOrderExpiryDate(orderId, date)
 
-            handleResponse.handleSuccess(res, result, "Subscription plan order expiry Ddate updated successfully", 200);
+            console.log("e", req.body)
+
+            const result = await adminSubscriptionService.updateSubscriptionOrderExpiryDate(orderId, req.body)
+
+            handleResponse.handleSuccess(res, result, "Subscription expiry Ddate updated successfully", 200);
 
         } catch (error: any) {
 

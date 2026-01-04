@@ -1,5 +1,6 @@
 
 
+import mongoose from "mongoose";
 import { CustomerOfVendor } from "../../models/customerOfVendor"
 import { GetallArrgu } from "../../types/product"
 import { USER_ROLES } from "../../utils/constants";
@@ -70,7 +71,7 @@ export const vendorCustomerService = {
 
 
 
-                const query: any = { vendorId };
+                const query: any = { vendorId : new mongoose.Types.ObjectId(vendorId) };
                 const skip = (data.page - 1) * data.limit;
 
                 const basePipeline: any[] = [
@@ -79,7 +80,7 @@ export const vendorCustomerService = {
                     {
                         $lookup: {
                             from: "users",
-                            localField: "userId",
+                            localField: "customerId",
                             foreignField: "_id",
                             as: "userDetails",
                         }
@@ -87,7 +88,7 @@ export const vendorCustomerService = {
                     {
                         $lookup: {
                             from: "temporaryusers",
-                            localField: "userId",
+                            localField: "customerId",
                             foreignField: "_id",
                             as: "tempUserDetails",
                         }
