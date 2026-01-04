@@ -8,13 +8,14 @@ import { Order } from "../../models/order"
 
 export const topServiceByVendor = {
 
-    getTopRetailers: () => {
+    getTopRetailers: (limit=10) => {
+        console.log({limit})
         return new Promise(async (resolve, reject) => {
             try {
                 const result = await Order.aggregate([
                     {
                         $match: {
-                            isDelated: false,
+                            // isDelated: false,
                             status: { $nin: ["cancelled", "deleted", "rejected"] }
                         }
                     },
@@ -39,7 +40,18 @@ export const topServiceByVendor = {
                         }
                     },
                     {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "_id",
+                            foreignField: "createdBy",
+                            as: "kycInfo"
+                        }
+                    },
+                    {
                         $unwind: "$retailer"
+                    },
+                    {
+                        $unwind: "$kycInfo"
                     },
                     {
                         $project: {
@@ -47,11 +59,14 @@ export const topServiceByVendor = {
                             retailerId: "$retailer._id",
                             retailerName: "$retailer.userName",
                             retailerEmail: "$retailer.email",
+                            retailer:1,
+                            kycInfo:1,
                             totalOrders: 1,
                             totalQuantity: 1,
                             totalAmount: 1
                         }
-                    }
+                    },
+                    { $limit: limit }
                 ]);
 
                 resolve(result);

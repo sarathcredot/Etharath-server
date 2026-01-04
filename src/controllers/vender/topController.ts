@@ -12,11 +12,12 @@ import { Request, Response } from 'express';
 export const topController = {
 
     getTopRetailers: async (req: Request, res: Response) => {
-
+        
         try {
+            
+            const {limit} = req.query;
 
-
-            const result = await topServiceByVendor.getTopRetailers()
+            const result = await topServiceByVendor.getTopRetailers(limit ? Number(limit) : 10);
 
             handleResponse.handleSuccess(res, result, "Top Retailers Find successfully", 200);
 
