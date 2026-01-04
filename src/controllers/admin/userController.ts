@@ -278,6 +278,29 @@ export const adminUserController = {
 
     },
 
+    getSalesAgentTarget: async (req: Request, res: Response) => {
+
+        try {
+
+            const { id } = req.params
+            const { month, year, page = 1, limit = 10 , search} = req.query
+
+
+            const result: any = await adminSalesAgentService.getSalesAgentTarget(id, month, year, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, result.msg, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
     deleteUserById: async (req: Request, res: Response) => {
 
         try {

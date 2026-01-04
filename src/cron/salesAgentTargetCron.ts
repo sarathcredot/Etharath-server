@@ -11,7 +11,7 @@ cron.schedule("0 5 1 * *", async () => {
     try {
         // 1. Find all sales agents
         const salesAgents = await User.find({
-            role: "salesAgent",
+            role: "sales_executive",
             
         });
 

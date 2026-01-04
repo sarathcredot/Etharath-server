@@ -70,11 +70,11 @@ export const vendorSalesAgentController = {
         const { agentId } = req.params;
         const data = req.body;
 
-         console.log({data})
+        console.log({ data })
 
         try {
 
-            const result = await vendorSalesAgentService.updateSalesAgentById(agentId,data);
+            const result = await vendorSalesAgentService.updateSalesAgentById(agentId, data);
 
             handleResponse.handleSuccess(res, result, "Sales agent fetched successfully", 200);
 
@@ -126,11 +126,15 @@ export const vendorSalesAgentController = {
 
         try {
 
-            const { agentId } = req.params
-            const { month, year } = req.query
+            const { id } = req.params
+            const { month, year, page = 1, limit = 10, search } = req.query
 
 
-            const result: any = await vendorSalesAgentService.getSalesAgentTarget(agentId, month, year)
+            const result: any = await vendorSalesAgentService.getSalesAgentTarget(id, month, year, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
 
             handleResponse.handleSuccess(res, result, result.msg, 200);
 
@@ -140,6 +144,9 @@ export const vendorSalesAgentController = {
 
         }
     },
+
+
+
 
     getAllAssignedOrdersbySalesAgent: async (req: Request, res: Response) => {
         try {

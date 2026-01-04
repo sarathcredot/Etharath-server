@@ -45,11 +45,11 @@ export const adminSalesAgentController = {
     },
 
     isSuspendSalesAgent: async (req: any, res: Response) => {
-       
+
         const { salesAgentId, isSuspend } = req.body;
 
         try {
-            const result:any = await adminSalesAgentService.isSuspendSalesAgent(salesAgentId, isSuspend);
+            const result: any = await adminSalesAgentService.isSuspendSalesAgent(salesAgentId, isSuspend);
 
             handleResponse.handleSuccess(res, result, result.message, 200);
         } catch (error: any) {
@@ -57,9 +57,33 @@ export const adminSalesAgentController = {
             handleResponse.handleError(res, 500, error.message);
 
         }
-    }
+    },
 
-    
+    getSalesAgentTarget: async (req: Request, res: Response) => {
+
+        try {
+
+            const { agentId } = req.params
+            const { month, year,page=1,limit=10,search } = req.query
+
+
+            const result: any = await adminSalesAgentService.getSalesAgentTarget(agentId, month, year, {
+                search,
+                limit: Number(limit),
+                page: Number(page)
+            })
+
+            handleResponse.handleSuccess(res, result, result.msg, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+
+
 
 
 

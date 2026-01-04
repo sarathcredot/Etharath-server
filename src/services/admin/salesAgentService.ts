@@ -6,6 +6,7 @@ import { USER_ROLES } from "../../utils/constants"
 import { UserReqType } from "../../types/userTypes"
 import { GetallArrgu } from "../../types/product"
 import mongoose from "mongoose"
+import { TargetSalesAgent } from "../../models/targetSalesAgent"
 
 
 
@@ -460,7 +461,317 @@ export const adminSalesAgentService = {
         })
 
 
-    }
+    },
+
+
+
+
+
+    getSalesAgentTargetOld: (salesAgentId: any, month: any, year: any, data: GetallArrgu) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const result: any = await TargetSalesAgent.findOne({ salesAgentId: salesAgentId });
+
+                if (!result) {
+                    return resolve({
+                        msg: "No target found",
+                        data: [],
+                    });
+                }
+
+                let allTargets = result.targets;
+
+                const monthInt = month ? Number(month) : null;
+                const yearInt = year ? Number(year) : null;
+
+                if (monthInt && yearInt) {
+                    // CASE 1 → filter by month + year
+                    const startDate = new Date(yearInt, monthInt - 1, 1);
+                    const endDate = new Date(yearInt, monthInt, 0);
+
+                    allTargets = allTargets.filter((t: any) => {
+                        return t.startDate >= startDate && t.startDate <= endDate;
+                    });
+                } else if (yearInt && !monthInt) {
+                    // CASE 2 → only year given
+                    const startDate = new Date(yearInt, 0, 1); // Jan 1
+                    const endDate = new Date(yearInt, 11, 31, 23, 59); // Dec 31
+
+                    allTargets = allTargets.filter((t: any) => {
+                        return t.startDate >= startDate && t.startDate <= endDate;
+                    });
+                } else if (monthInt && !yearInt) {
+                    // CASE 3 → only month given
+                    // Get all entries for this month regardless of year
+                    allTargets = allTargets.filter((t: any) => {
+                        return t.startDate.getMonth() + 1 === monthInt;
+                    });
+                }
+
+                const finalData: any[] = [];
+
+                for (const t of allTargets) {
+                    const startDate = t.startDate;
+                    const endDate = t.endDate;
+
+                    const target = t.target;
+                    const achievement = t.achievement;
+
+                    // progress percentage
+                    const progress =
+                        target > 0 ? Number(((achievement / target) * 100).toFixed(2)) : 0;
+
+                    // performance
+                    let performance = "poor";
+                    if (progress >= 90) performance = "excellent";
+                    else if (progress >= 70) performance = "good";
+                    else if (progress >= 40) performance = "average";
+
+                    // ⭐ Order performance for this month
+                    const orderCounts = await Order.aggregate([
+                        {
+                            $match: {
+                                createdAt: { $gte: startDate, $lte: endDate },
+                                assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId),
+                            },
+                        },
+                        {
+                            $group: {
+                                _id: "$status",
+                                count: { $sum: 1 },
+                            },
+                        },
+                    ]);
+
+                    const orderResult = { pending: 0, completed: 0, total: 0 };
+                    orderCounts.forEach((c: any) => {
+                        orderResult.total += c.count; // ✅ total across all statuses
+                        if (c._id === "pending") orderResult.pending = c.count;
+                        if (c._id === "completed") orderResult.completed = c.count;
+                    });
+
+                    // ⭐ Claim performance for this month
+                    const claimCounts = await Claim.aggregate([
+                        {
+                            $match: {
+                                createdAt: { $gte: startDate, $lte: endDate },
+                                assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId),
+                            },
+                        },
+                        {
+                            $group: {
+                                _id: "$status",
+                                count: { $sum: 1 },
+                            },
+                        },
+                    ]);
+
+                    const claimResult = { pending: 0, completed: 0, total: 0 };
+                    claimCounts.forEach((c: any) => {
+                        claimResult.total += c.count; // ✅ total across all statuses
+                        if (c._id === "pending") claimResult.pending = c.count;
+                        if (c._id === "completed") claimResult.completed = c.count;
+                    });
+
+                    const monthName = startDate.toLocaleString("en-US", { month: "long" });
+
+                    // format response object
+                    finalData.push({
+                        target,
+                        achievement,
+                        progress,
+                        status: t.status,
+                        performance,
+                        orderResult, // {pending, completed, total}
+                        claimResult, // {pending, completed, total}
+                        month: monthName,
+                        startDate,
+                        endDate,
+                    });
+                }
+
+                resolve({
+                    msg: "Success",
+                    data: finalData,
+                });
+            } catch (error: any) {
+                reject(error.message);
+            }
+        });
+    },
+
+
+
+    getSalesAgentTarget: (
+        salesAgentId: any,
+        month: any,
+        year: any,
+        data: GetallArrgu // expects: { page?: number; limit?: number }
+    ) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const result: any = await TargetSalesAgent.findOne({ salesAgentId });
+
+                if (!result) {
+                    return resolve({
+                        result: [],
+                        total: 0,
+                        currentPage: data?.page || 1,
+                        totalPages: 0,
+                        message: "No target found",
+                    });
+                }
+
+                let allTargets = result.targets || [];
+
+                const monthInt = month ? Number(month) : null;
+                const yearInt = year ? Number(year) : null;
+
+                // ------------------------
+                // FILTERING
+                // ------------------------
+                if (monthInt && yearInt) {
+                    // CASE 1 → filter by month + year
+                    const startDate = new Date(yearInt, monthInt - 1, 1);
+                    const endDate = new Date(yearInt, monthInt, 0);
+
+                    allTargets = allTargets.filter((t: any) => {
+                        return t.startDate >= startDate && t.startDate <= endDate;
+                    });
+                } else if (yearInt && !monthInt) {
+                    // CASE 2 → only year given
+                    const startDate = new Date(yearInt, 0, 1);
+                    const endDate = new Date(yearInt, 11, 31, 23, 59);
+
+                    allTargets = allTargets.filter((t: any) => {
+                        return t.startDate >= startDate && t.startDate <= endDate;
+                    });
+                } else if (monthInt && !yearInt) {
+                    // CASE 3 → only month given
+                    allTargets = allTargets.filter((t: any) => {
+                        return new Date(t.startDate).getMonth() + 1 === monthInt;
+                    });
+                }
+
+                // Optional: sort newest first before paginating
+                allTargets = allTargets.sort(
+                    (a: any, b: any) =>
+                        new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+                );
+
+                // ------------------------
+                // PAGINATION
+                // ------------------------
+                const page = data?.page ? Math.max(Number(data.page), 1) : 1;
+                const limit = data?.limit ? Math.max(Number(data.limit), 1) : 10;
+
+                const total = allTargets.length; // total after filtering
+                const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+                const skip = (page - 1) * limit;
+                const paginatedTargets = allTargets.slice(skip, skip + limit);
+
+                // ------------------------
+                // BUILD RESPONSE
+                // ------------------------
+                const finalData: any[] = [];
+
+                for (const t of paginatedTargets) {
+                    const startDate = new Date(t.startDate);
+                    const endDate = new Date(t.endDate);
+
+                    const target = t.target;
+                    const achievement = t.achievement;
+
+                    // progress percentage
+                    const progress =
+                        target > 0 ? Number(((achievement / target) * 100).toFixed(2)) : 0;
+
+                    // performance
+                    let performance = "poor";
+                    if (progress >= 90) performance = "excellent";
+                    else if (progress >= 70) performance = "good";
+                    else if (progress >= 40) performance = "average";
+
+                    // ⭐ Orders
+                    const orderCounts = await Order.aggregate([
+                        {
+                            $match: {
+                                createdAt: { $gte: startDate, $lte: endDate },
+                                assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId),
+                            },
+                        },
+                        {
+                            $group: {
+                                _id: "$status",
+                                count: { $sum: 1 },
+                            },
+                        },
+                    ]);
+
+                    const orderResult = { pending: 0, completed: 0, total: 0 };
+                    orderCounts.forEach((c: any) => {
+                        orderResult.total += c.count;
+                        if (c._id === "pending") orderResult.pending = c.count;
+                        if (c._id === "completed") orderResult.completed = c.count;
+                    });
+
+                    // ⭐ Claims
+                    const claimCounts = await Claim.aggregate([
+                        {
+                            $match: {
+                                createdAt: { $gte: startDate, $lte: endDate },
+                                assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId),
+                            },
+                        },
+                        {
+                            $group: {
+                                _id: "$status",
+                                count: { $sum: 1 },
+                            },
+                        },
+                    ]);
+
+                    const claimResult = { pending: 0, completed: 0, total: 0 };
+                    claimCounts.forEach((c: any) => {
+                        claimResult.total += c.count;
+                        if (c._id === "pending") claimResult.pending = c.count;
+                        if (c._id === "completed") claimResult.completed = c.count;
+                    });
+
+                    const monthName = startDate.toLocaleString("en-US", { month: "long" });
+
+                    finalData.push({
+                        target,
+                        achievement,
+                        progress,
+                        status: t.status,
+                        performance,
+                        orderResult, // { pending, completed, total }
+                        claimResult, // { pending, completed, total }
+                        month: monthName,
+                        startDate,
+                        endDate,
+                    });
+                }
+
+                // ✅ RESPONSE FORMAT LIKE YOUR CLAIMS API
+                return resolve({
+                    result: finalData,
+                    total,
+                    currentPage: page,
+                    totalPages,
+                    message: "Sales agent targets fetched successfully",
+                });
+            } catch (error: any) {
+                reject(error.message);
+            }
+        });
+    },
+
+
+
+
 
 
 }
