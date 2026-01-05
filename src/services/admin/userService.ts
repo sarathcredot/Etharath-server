@@ -5,6 +5,8 @@ import { Kyc } from "../../models/kyc";
 import { Priority } from "../../models/priority"
 import { emailService } from "../emailService";
 import { GetallArrgu } from "../../types/product";
+import { TargetSalesAgent } from "../../models/targetSalesAgent";
+import moment from "moment";
 
 
 
@@ -112,6 +114,36 @@ export const
                     const user = await createUser.save();
 
                     console.log("user created")
+
+
+
+                    // chekc is this user sales agent 
+
+                    if (user?.role === USER_ROLES.SALES_EXECUTIVE) {
+
+                        const startDate = moment().startOf("month").toDate();
+                        const endDate = moment().endOf("month").toDate();
+
+
+                        const newTargetDoc = new TargetSalesAgent({
+                            salesAgentId: user._id,
+                            targets: [
+                                {
+                                    startDate,
+                                    endDate,
+                                    target: data.salesAgentTarget || 0,
+                                    achievement: 0,
+                                    status: "pending"
+                                }
+                            ]
+                        });
+
+                        await newTargetDoc.save();
+
+
+                    }
+
+
 
                     await emailService.sendNotificationEmail({
                         to: user?.email,
@@ -247,7 +279,7 @@ export const
 
                     ];
 
-                    if (role === USER_ROLES.VENDER ) {
+                    if (role === USER_ROLES.VENDER) {
                         if (search) {
                             pipeline.push({
                                 $match: {
@@ -347,6 +379,9 @@ export const
             });
         },
 
+
+
+
         deleteUserById: async (id: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
@@ -390,6 +425,26 @@ export const
                     reject(error.message);
                 }
             });
+        },
+
+        deleteAgent: (id: any) => {
+            return new Promise(async (resolve, reject) => {
+
+                try {
+
+                    const result = await User.findByIdAndDelete(id)
+
+                    if (!result) {
+                        throw new Error("Sales agent not found")
+                    }
+
+                    resolve({})
+
+                } catch (error: any) {
+
+                    reject(error.message)
+                }
+            })
         }
 
 

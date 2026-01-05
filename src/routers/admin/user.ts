@@ -21,6 +21,8 @@ router.get("/:id", adminUserController.getUserById)
 router.put("/:id", adminUserController.updateUserById)
 router.delete("/:id", adminUserController.deleteUserById)
 router.put("/issuspend/:id", adminUserController.isSuspendUserById)
+router.delete("/:id/delete-agent", adminUserController.deleteAgent)
+
 
 
 // kyc details
@@ -64,7 +66,7 @@ router.get("/retailer/:id/all-claims", adminUserController.getRetailerUnderAllCl
 
 router.get("/sales-agent/:id/all-orders", adminUserController.getSalesAgentAssignedAllOrders)
 router.get("/sales-agent/:id/all-claims", adminUserController.getSalesAgentAssignedAllClaims)
-router.get("/sales-agent/:id/all-targets",adminUserController.getSalesAgentTarget)
+router.get("/sales-agent/:id/all-targets", adminUserController.getSalesAgentTarget)
 
 
 
