@@ -1,75 +1,186 @@
+import mongoose from 'mongoose';
 import { Order } from '../../models/order';
+import { User } from '../../models/user';
+import { USER_ROLES } from '../../utils/constants';
 
 export const topServiceByRetailer = {
-  getTopVendors: (limit = 10) => {
-    console.log({ limit });
+
+
+
+  getVendors: (limit = 10, sort: any, search: any) => {
     return new Promise(async (resolve, reject) => {
       try {
-        const result = await Order.aggregate([
+        const sortDir = sort === "low" ? 1 : -1; // highy / low
+
+        const pipeline: any[] = [
+          // ✅ Start from users (vendors)
           {
             $match: {
-                isDelated: false,
-              status: { $nin: ['cancelled', 'deleted', 'rejected'] },
+              role: USER_ROLES.VENDER, // change if your role key differs
+              isAccount_deleted: { $ne: true }, // optional
             },
-          },
-          {
-            $group: {
-              _id: '$vendorId',
-              totalOrders: { $sum: 1 },
-              totalQuantity: { $sum: '$quantity' },
-              totalAmount: { $sum: '$totalPrice' },
-            },
-          },
-          {
-            $sort: { totalAmount: -1 },
           },
 
+          // KYC
           {
             $lookup: {
-              from: 'users',
-              localField: '_id',
-              foreignField: '_id',
-              as: 'vendor',
+              from: "kycs",
+              localField: "_id",
+              foreignField: "createdBy",
+              as: "kycInfo",
             },
           },
+          { $unwind: { path: "$kycInfo", preserveNullAndEmptyArrays: true } },
+        ];
+
+        // 🔍 Search from KYC fields
+        if (search && String(search).trim()) {
+          const q = String(search).trim();
+          pipeline.push({
+            $match: {
+              $or: [
+                { "kycInfo.shop_location": { $regex: q, $options: "i" } },
+                { "kycInfo.location": { $regex: q, $options: "i" } },
+                
+              ],
+            },
+          });
+        }
+
+        // Orders stats per vendor (vendors with no orders will get 0)
+        pipeline.push(
           {
             $lookup: {
-              from: 'kycs',
-              localField: '_id',
-              foreignField: 'createdBy',
-              as: 'kycInfo',
+              from: "orders",
+              let: { vid: "$_id" },
+              pipeline: [
+                {
+                  $match: {
+                    $expr: { $eq: ["$vendorId", "$$vid"] },
+                    // isDelated: { $ne: true }, // optional (if you have this field)
+                    status: { $nin: ["cancelled", "deleted", "rejected"] },
+                  },
+                },
+                {
+                  $group: {
+                    _id: "$vendorId",
+                    totalOrders: { $sum: 1 },
+                    totalQuantity: { $sum: "$quantity" },
+                    totalAmount: { $sum: "$totalPrice" },
+                  },
+                },
+              ],
+              as: "orderStats",
             },
           },
+          { $unwind: { path: "$orderStats", preserveNullAndEmptyArrays: true } },
+
+          // ✅ Sort vendors by totalAmount (0 for no orders)
           {
-            $unwind: '$vendor',
+            $sort: {
+              "orderStats.totalAmount": sortDir,
+            },
           },
-          {
-            $unwind: '$kycInfo',
-          },
+
+          // Response shape
           {
             $project: {
               _id: 0,
-              vendorId: '$vendor._id',
-              businessName: '$kycInfo.business_name',
-              location: '$kycInfo.location',
-              logo: '$kycInfo.vendor_logo',
-              shop_photo: '$kycInfo.shop_photo_logo',
-              totalOrders: 1,
-              totalQuantity: 1,
-              totalAmount: 1,
+              vendorId: "$_id",
+              vendor: "$$ROOT",
               kycInfo: 1,
-              vendor: 1,
+              totalOrders: { $ifNull: ["$orderStats.totalOrders", 0] },
+              totalQuantity: { $ifNull: ["$orderStats.totalQuantity", 0] },
+              totalAmount: { $ifNull: ["$orderStats.totalAmount", 0] },
             },
           },
-          {
-            $limit: limit,
-          },
-        ]);
 
+          { $limit: Number(limit) || 10 }
+        );
+
+        const result = await User.aggregate(pipeline);
         resolve(result);
       } catch (error: any) {
-        reject(error?.message);
+        reject(error?.message || error);
       }
     });
   },
+
+  getVendorsId: async (id: any) => {
+    try {
+      const vendorId = new mongoose.Types.ObjectId(id);
+
+      const result = await User.aggregate([
+        { $match: { _id: vendorId } },
+
+        // KYC
+        {
+          $lookup: {
+            from: "kycs",
+            localField: "_id",
+            foreignField: "createdBy",
+            as: "kycInfo",
+          },
+        },
+        { $unwind: { path: "$kycInfo", preserveNullAndEmptyArrays: true } },
+
+        // Warehouses created by this vendor
+        {
+          $lookup: {
+            from: "warehouses", // ✅ collection name (must match your Warehouse model collection)
+            localField: "_id",
+            foreignField: "vendorId",
+            as: "warehouses",
+          },
+        },
+
+        // Orders stats for this vendor
+        {
+          $lookup: {
+            from: "orders",
+            let: { vid: "$_id" },
+            pipeline: [
+              {
+                $match: {
+                  $expr: { $eq: ["$vendorId", "$$vid"] },
+                  isDelated: { $ne: true },
+                  status: { $nin: ["cancelled", "deleted", "rejected"] },
+                },
+              },
+              {
+                $group: {
+                  _id: "$vendorId",
+                  totalOrders: { $sum: 1 },
+                  totalQuantity: { $sum: "$quantity" },
+                  totalAmount: { $sum: "$totalPrice" },
+                },
+              },
+            ],
+            as: "orderStats",
+          },
+        },
+        { $unwind: { path: "$orderStats", preserveNullAndEmptyArrays: true } },
+
+        // Final response
+        {
+          $project: {
+            _id: 0,
+            vendorId: "$_id",
+            vendor: "$$ROOT", // full user doc (includes kycInfo/orderStats/warehouses too)
+            kycInfo: 1,
+            warehouses: 1,
+            totalOrders: { $ifNull: ["$orderStats.totalOrders", 0] },
+            totalQuantity: { $ifNull: ["$orderStats.totalQuantity", 0] },
+            totalAmount: { $ifNull: ["$orderStats.totalAmount", 0] },
+          },
+        },
+      ]);
+
+      return result?.[0] || null;
+    } catch (error: any) {
+      throw new Error(error?.message || error);
+    }
+  }
+
+
 };

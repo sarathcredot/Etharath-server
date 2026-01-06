@@ -12,13 +12,31 @@ export const topController = {
 
     getTopVendors: async (req: Request, res: Response) => {
 
-        const {limit} = req.query;
+        const { limit, sort, search } = req.query;
 
         try {
 
-            const result = await topServiceByRetailer.getTopVendors(limit ? Number(limit) : 10);
+            const result = await topServiceByRetailer.getVendors(limit ? Number(limit) : 10, sort, search);
 
             handleResponse.handleSuccess(res, result, "Top Vendors find successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+    getVendorsId: async (req: Request, res: Response) => {
+
+        const { id } = req.params;
+
+        try {
+
+            const result = await topServiceByRetailer.getVendorsId(id);
+
+            handleResponse.handleSuccess(res, result, "Vendor find successfully", 200);
 
 
         } catch (error: any) {
