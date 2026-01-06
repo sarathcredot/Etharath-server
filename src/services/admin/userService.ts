@@ -385,37 +385,51 @@ export const
         deleteUserById: async (id: string) => {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const user = await User.findByIdAndUpdate({ id },
+                    // fetch the existing user first
+                    const existingUser = await User.findById(id);
 
+                    if (!existingUser) {
+                        throw new Error("User not found");
+                    }
+
+                    // compute deleted email and phone based on existing user's data
+                    const deletedEmail = `${existingUser.email}/deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`;
+                    const deletedPhone = `${existingUser?.phoneNumber}/${Date.now()}${Math.random().toString(36).substring(2, 15)}`;
+
+                    // update the user by id (use id, not { id })
+                    const user = await User.findByIdAndUpdate(
+                        id,
                         {
                             $set: {
                                 isAccount_deleted: true,
-                                email: `deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`,
-                                phoneNumber: `0000000000${Date.now()}${Math.random().toString(36).substring(2, 15)}`
+                                email: deletedEmail,
+                                phoneNumber: deletedPhone
                             }
                         },
                         { new: true }
-
                     );
 
-                    if (user?.role === USER_ROLES.VENDER) {
-                        // update kyc as deleted
-                        await Kyc.findOneAndUpdate({ createdBy: id },
+                    // if vendor, update related KYC record as deleted
+                    if (existingUser?.role === USER_ROLES.VENDER) {
+
+                        const existingKyc: any = await Kyc.findOne({ createdBy: user?._id })
+
+                        const deletedKycEmail = `${existingKyc.email}/deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`;
+                        const deletedKycPhone = `${existingKyc?.phoneNumber}/${Date.now()}${Math.random().toString(36).substring(2, 15)}`;
+
+
+
+                        await Kyc.findOneAndUpdate(
+                            { createdBy: id },
                             {
                                 $set: {
                                     isAccount_deleted: true,
-                                    email: `deleted_${Date.now()}_${Math.random().toString(36).substring(2, 15)}@example.com`,
-                                    phoneNumber: `0000000000${Date.now()}${Math.random().toString(36).substring(2, 15)}`
+                                    email: deletedKycEmail,
+                                    phoneNumber: deletedKycPhone
                                 }
                             },
                             { new: true }
-
                         );
-                    }
-
-                    if (!user) {
-
-                        throw new Error("User not found");
                     }
 
                     resolve(user);

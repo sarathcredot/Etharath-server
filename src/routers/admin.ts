@@ -21,6 +21,7 @@ import customerSupportRouter from "./admin/support"
 import dashboaedRouter from "./admin/dashboard"
 import buikImportRouter from "./admin/buikImport"
 import warehouseRouter from "./admin/warehouse"
+import addsRouter from "./admin/cms/adds"
 
 
 
@@ -46,6 +47,8 @@ router.use("/attributes", attributesRouter)
 router.use("/procategory", proCategoryRouter)
 router.use("/cms/blog", blogRouter)
 router.use("/cms/offers", offersRouter)
+router.use("/cms/adds", addsRouter)
+
 router.use("/subcription-plans", subscriptionPlanRouter)
 router.use("/subcription-orders", subscriptionPlanOrderRouter)
 router.use("/support", customerSupportRouter)

@@ -13,7 +13,7 @@ import { Request, Response } from 'express';
 router.get("/blogs", async (req: Request, res: Response) => {
 
     try {
-       console.log("hii")
+        console.log("hii")
         const result = await commonService.getAllBlogs()
         handleResponse.handleSuccess(res, result, "Blogs find successfully", 200);
 
@@ -40,6 +40,8 @@ router.get("/offers", async (req: Request, res: Response) => {
     }
 
 })
+
+
 
 router.get("/subscription-plans", async (req: Request, res: Response) => {
 
@@ -141,5 +143,41 @@ router.post("/verify-otp", async (req: Request, res: Response) => {
         handleResponse.handleError(res, "", error, 500);
     }
 })
+
+
+
+router.get("/adds", async (req: Request, res: Response) => {
+
+    try {
+
+        const result = await commonService.getAdds()
+        handleResponse.handleSuccess(res, result, "Advertisements find successfully", 200);
+
+
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+
+    }
+
+})
+
+router.get("/adds/:id", async (req: Request, res: Response) => {
+
+    try {
+
+        const { id } = req.params
+        const result = await commonService.getAddById(id)
+        handleResponse.handleSuccess(res, result, "Advertisement find successfully", 200);
+
+
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+
+    }
+
+})
+
 
 export default router;

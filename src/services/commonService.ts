@@ -3,12 +3,14 @@
 import { Blog } from "../models/blog"
 import { Brand } from "../models/brand"
 import { Offers } from "../models/offers"
+import { Adds } from "../models/adds"
 import { SubscriptionPlan } from "../models/subscription"
 import { RoleType } from "../types/subscription"
 import { Attributes } from "../models/attribute"
 import { Otp } from "../models/otp"
 import { genarateOtp } from "../utils/otp"
 import { emailService } from "./emailService"
+
 
 
 
@@ -220,6 +222,47 @@ export const commonService = {
                 reject(error.message);
             }
         });
+    },
+
+
+    getAdds: () => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+
+                const result = await Adds.find()
+
+                reject(result)
+
+            } catch (error: any) {
+
+                reject(error?.message)
+            }
+
+        })
+    },
+
+    getAddById: (id: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+
+                const result = await Adds.findById(id)
+
+                reject(result)
+
+            } catch (error: any) {
+
+                reject(error?.message)
+            }
+
+        })
     },
 
 
