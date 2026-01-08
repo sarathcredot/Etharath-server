@@ -12,11 +12,21 @@ export const topController = {
 
     getTopVendors: async (req: Request, res: Response) => {
 
-        const { limit, sort, search } = req.query;
+        const { limit, sort, search, location } = req.query;
+        const locations = Array.isArray(location)
+            ? location.map(String)
+            : location
+                ? [String(location)]
+                : [];
 
         try {
 
-            const result = await topServiceByRetailer.getVendors(limit ? Number(limit) : 10, sort, search);
+            const result = await topServiceByRetailer.getVendors(
+                limit ? Number(limit) : 10,
+                sort,
+                search,
+                locations
+            );
 
             handleResponse.handleSuccess(res, result, "Top Vendors find successfully", 200);
 
@@ -96,4 +106,3 @@ export const topController = {
 
 
 }
-

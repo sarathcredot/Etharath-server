@@ -11,7 +11,7 @@ import { USER_ROLES } from "../../utils/constants";
 
 export const topServiceByVendor = {
 
-    getTopRetailers: (limit = 10, sort: any, search: any) => {
+    getTopRetailers: (limit = 10, sort: any, search: any, location: string[]) => {
         return new Promise(async (resolve, reject) => {
             try {
                 const sortDir = sort === "low" ? 1 : -1; // highy / low
@@ -98,6 +98,22 @@ export const topServiceByVendor = {
                     { $limit: Number(limit) || 10 }
                 );
 
+                if (Array.isArray(location) && location.length) {
+                    const locs = location
+                        .map(x => String(x).trim())
+                        .filter(Boolean);
+
+                    if (locs.length) {
+                        pipeline.push({
+                            $match: {
+                                "kycInfo.shop_location": {
+                                    $in: locs.map(l => new RegExp(l, "i")),
+                                },
+                            },
+                        });
+                    }
+                }
+
                 const result = await User.aggregate(pipeline);
                 resolve(result);
             } catch (error: any) {
@@ -162,7 +178,7 @@ export const topServiceByVendor = {
                 },
                 { $unwind: { path: "$priority", preserveNullAndEmptyArrays: true } },
 
-                
+
                 {
                     $lookup: {
                         from: "brands",
@@ -172,7 +188,7 @@ export const topServiceByVendor = {
                     },
                 },
 
-                
+
                 {
                     $lookup: {
                         from: "brands",
@@ -182,7 +198,7 @@ export const topServiceByVendor = {
                     },
                 },
 
-               
+
                 {
                     $addFields: {
                         "priority.brands": {
@@ -224,7 +240,7 @@ export const topServiceByVendor = {
                     },
                 },
 
-               
+
                 {
                     $project: {
                         priorityBrandDetails: 0,

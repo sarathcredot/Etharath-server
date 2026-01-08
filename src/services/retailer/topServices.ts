@@ -11,7 +11,7 @@ export const topServiceByRetailer = {
 
 
 
-  getVendors: (limit = 10, sort: any, search: any) => {
+  getVendors: (limit = 10, sort: any, search: any, location: string[]) => {
     return new Promise(async (resolve, reject) => {
       try {
         const sortDir = sort === "low" ? 1 : -1; // highy / low
@@ -102,6 +102,22 @@ export const topServiceByRetailer = {
 
           { $limit: Number(limit) || 10 }
         );
+
+        if (Array.isArray(location) && location.length) {
+          const locs = location
+            .map(x => String(x).trim())
+            .filter(Boolean);
+
+          if (locs.length) {
+            pipeline.push({
+              $match: {
+                "kycInfo.shop_location": {
+                  $in: locs.map(l => new RegExp(l, "i")),
+                },
+              },
+            });
+          }
+        }
 
         const result = await User.aggregate(pipeline);
         resolve(result);
@@ -592,12 +608,12 @@ export const topServiceByRetailer = {
         })
 
 
-  } catch(error: any) {
+      } catch (error: any) {
 
-    reject(error.message)
+        reject(error.message)
 
-  }
-})
+      }
+    })
   },
 
 
