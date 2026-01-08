@@ -77,6 +77,8 @@ export const emailService = {
 
       } catch (error: any) {
 
+        console.log("email error", error)
+
         reject(error.message)
       }
     })
