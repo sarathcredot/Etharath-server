@@ -27,7 +27,7 @@ export const addsService = {
 
                 const result = await createAdds.save()
 
-                reject({})
+                resolve({})
 
             } catch (error: any) {
 
@@ -47,7 +47,7 @@ export const addsService = {
 
                 const result = await Adds.find()
 
-                reject(result)
+                resolve(result)
 
             } catch (error: any) {
 
@@ -67,7 +67,7 @@ export const addsService = {
 
                 const result = await Adds.findById(id)
 
-                reject(result)
+                resolve(result)
 
             } catch (error: any) {
 
@@ -87,7 +87,36 @@ export const addsService = {
 
                 const result = await Adds.findByIdAndDelete(id)
 
-                reject(result)
+                resolve(result)
+
+            } catch (error: any) {
+
+                reject(error?.message)
+            }
+
+        })
+    },
+
+    UpdateStatus: (id: any, status: any) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+
+
+                const result = await Adds.findByIdAndUpdate({ _id: id }, {
+                    $set: {
+                        isSuspend: status
+                    },
+
+                },
+                    {
+                        new: true
+                    }
+                )
+
+                resolve(result)
 
             } catch (error: any) {
 

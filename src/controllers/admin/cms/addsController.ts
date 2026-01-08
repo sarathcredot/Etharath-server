@@ -74,7 +74,31 @@ export const addController = {
         }
     },
 
-   
+    UpdateStatus: async (req: Request, res: Response) => {
+
+        try {
+
+            const { id } = req.params
+            const { status } = req.body
+
+
+            const result = await addsService.UpdateStatus(id, status)
+
+            const message =
+                status === false
+                    ? "Advertisement activated successfully"
+                    : "Advertisement deactivated successfully";
+
+            handleResponse.handleSuccess(res, result, message, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+
 
 }
 

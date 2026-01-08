@@ -10,6 +10,8 @@ router.post("/", addController.createAdds)
 router.get("/", addController.getAdds)
 router.get("/:id", addController.getAddById)
 router.delete("/:id", addController.deleteAdd)
+router.patch("/:id", addController.UpdateStatus)
+
 
 
 

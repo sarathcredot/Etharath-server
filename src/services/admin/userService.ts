@@ -1,5 +1,5 @@
 import { User } from "../../models/user";
-import { USER_ROLES, KYC_STATUS } from "../../utils/constants"
+import { USER_ROLES, KYC_STATUS, VERIFY_STATUS } from "../../utils/constants"
 import { UserReqType, IcreateUser } from "../../types/userTypes"
 import { Kyc } from "../../models/kyc";
 import { Priority } from "../../models/priority"
@@ -235,7 +235,7 @@ export const
 
 
 
-        getAllUsers: async (role: string, { search, status, limit, page }: GetallArrgu) => {
+        getAllUsers: async (role: string, { search, status, limit, page, isSuspend }: GetallArrgu) => {
             return new Promise(async (resolve, reject) => {
                 try {
 
@@ -254,12 +254,24 @@ export const
                         }
                     }
 
+                    if (isSuspend && isSuspend !== "all") {
+                        if (isSuspend === "active") {
 
-
-                    if (status) {
-
-                        query.status = status;
+                            query.isSuspend = false
+                        } else {
+                            query.isSuspend = true
+                        }
                     }
+
+
+                    if (status && status !== "all") {
+
+
+                        query.isVerified = status
+
+
+                    }
+
 
                     const skip = (page - 1) * limit;
 

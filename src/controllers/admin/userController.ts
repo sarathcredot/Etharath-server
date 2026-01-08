@@ -37,13 +37,14 @@ export const adminUserController = {
     getAllUsers: async (req: any, res: Response) => {
         try {
 
-            const { role, limit = 10, page = 1, search, status } = req.query;
+            const { role, limit = 10, page = 1, search, status, isSuspend } = req.query;
 
             const venders = await adminUserService.getAllUsers(role, {
                 limit: Number(limit),
                 page: Number(page),
                 search,
-                status
+                status,
+                isSuspend
             });
 
             handleResponse.handleSuccess(res, venders, `Fetched all ${req.query.role} successfully`, 200);
@@ -157,10 +158,11 @@ export const adminUserController = {
 
             // const vendorId = req.params.vendorId;
             const { id } = req.params
-            const { page = 1, limit = 10, search } = req.query;
+            const { page = 1, limit = 10, search, status } = req.query;
 
             const data = {
                 search,
+                status,
                 page: Number(page),
                 limit: Number(limit)
             };
@@ -340,12 +342,13 @@ export const adminUserController = {
             const { id } = req.params
 
             const { search,
-
+                status,
                 limit = 10,
                 page = 1 } = req.query
             const result = await adminVendorServices.getVendorUnderAllSalesAgent(id, {
 
                 search,
+                status,
                 limit: Number(limit),
                 page: Number(page)
             })
@@ -424,12 +427,14 @@ export const adminUserController = {
 
             const {
                 search,
+                status,
                 limit = 10,
                 page = 1 } = req.query
 
             const result = await adminVendorServices.getVendorAllWarehouse(id, {
 
                 search,
+                status,
                 limit: Number(limit),
                 page: Number(page)
             })

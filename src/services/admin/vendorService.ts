@@ -14,10 +14,6 @@ import { CustomerOfVendor } from "../../models/customerOfVendor"
 export const adminVendorServices = {
 
 
-
-
-
-
     getVendorAllStocks: (userId: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reejct) => {
@@ -134,6 +130,12 @@ export const adminVendorServices = {
                         { orderId: { $regex: data.search, $options: 'i' } },
 
                     ];
+                }
+
+                if (data?.status && data?.status !== "all") {
+
+                    query.status = data?.status
+
                 }
 
                 const [orders, total, overview] = await Promise.all([
@@ -296,7 +298,7 @@ export const adminVendorServices = {
         })
     },
 
-    getVendorUnderAllSalesAgent: (id: any, { search, limit, page }: GetallArrgu) => {
+    getVendorUnderAllSalesAgent: (id: any, { search, limit, page, status }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -309,6 +311,15 @@ export const adminVendorServices = {
                         { userName: { $regex: search, $options: 'i' } },
                     ]
                 }
+                if (status && status !== "all") {
+                    if (status === "active") {
+
+                        query.isSuspend = false
+                    } else {
+                        query.isSuspend = true
+                    }
+                }
+
 
                 const users = await User.find(query).skip((page - 1) * limit).limit(limit)
 
@@ -502,6 +513,17 @@ export const adminVendorServices = {
 
                     ];
                 }
+
+                if (data.status && data.status !== "all") {
+                    if (data.status === "active") {
+
+                        query.issuspended = false
+                    } else {
+                        query.issuspended = true
+                    }
+                }
+
+
 
                 const [warehouse, total] = await Promise.all([
 
@@ -717,8 +739,15 @@ export const adminVendorServices = {
         return new Promise(async (resolve, reject) => {
             try {
 
-                const query: any = { vendorId:new mongoose.Types.ObjectId(vendorId) };
+                const query: any = { vendorId: new mongoose.Types.ObjectId(vendorId) };
                 const skip = (data.page - 1) * data.limit;
+
+
+                if (data.status && data.status !== "all") {
+
+                    query.typweOfCustomer = data.status
+                }
+
 
                 const basePipeline: any[] = [
                     { $match: query },
