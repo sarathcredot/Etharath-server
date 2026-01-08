@@ -39,8 +39,9 @@ export const topServiceByRetailer = {
           pipeline.push({
             $match: {
               $or: [
-                { "kycInfo.shop_location": { $regex: q, $options: "i" } },
+                { "kycInfo.business_name": { $regex: q, $options: "i" } },
                 { "kycInfo.location": { $regex: q, $options: "i" } },
+                { "kycInfo.shop_location": { $regex: q, $options: "i" } },
                 
               ],
             },

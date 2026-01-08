@@ -10,6 +10,7 @@ import { Attributes } from "../models/attribute"
 import { Otp } from "../models/otp"
 import { genarateOtp } from "../utils/otp"
 import { emailService } from "./emailService"
+import { ProCategory } from "../models/productCategory"
 
 
 
@@ -264,6 +265,23 @@ export const commonService = {
 
         })
     },
+
+    getAllProductCategories: () => {
+    
+        return new Promise(async (resolve, reject) => {
+        
+            try {
+
+                const categories = await ProCategory.find();
+
+                resolve(categories);
+
+            } catch (error) {
+
+                reject(error);
+            }
+        });
+    }
 
 
 }

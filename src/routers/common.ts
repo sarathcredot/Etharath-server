@@ -179,5 +179,21 @@ router.get("/adds/:id", async (req: Request, res: Response) => {
 
 })
 
+router.get("/product-categories", async (req: Request, res: Response) => {
+
+    try {
+
+        const result = await commonService.getAllProductCategories()
+        handleResponse.handleSuccess(res, result, "Product Categories find successfully", 200);
+
+
+    } catch (error: any) {
+
+        handleResponse.handleError(res, "", error, 500);
+
+    }
+
+})
+
 
 export default router;
