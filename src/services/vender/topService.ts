@@ -42,7 +42,10 @@ export const topServiceByVendor = {
                     const q = String(search).trim();
                     pipeline.push({
                         $match: {
-                            "kycInfo.shop_location": { $regex: q, $options: "i" },
+                            $or: [
+                                { userName: { $regex: q, $options: "i" } }, // ✅ first priority
+                                { "kycInfo.shop_location": { $regex: q, $options: "i" } }
+                            ],
                         },
                     });
                 }
