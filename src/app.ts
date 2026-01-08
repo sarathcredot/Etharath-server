@@ -14,6 +14,7 @@ import retailerRoute from "./routers/retailer"
 import salesAgent from "./routers/salesAgent"
 import fileUploadRouter from "./routers/fileuploadDO"
 import commonRouetr from "./routers/common"
+import { emailService } from "./services/emailService"
 
 // cron job 
 
@@ -49,6 +50,25 @@ app.use(
   })
 );
 
+
+app.get("/email", async (req, res) => {
+
+  try {
+
+    console.log("sent email")
+    await emailService.sendOtpEmail({
+      to: "sarathsarath93366@gmail.com",
+      otp: "12345",
+      subject: "test otp"
+    })
+
+    res.json({ msg: "email send ok" })
+
+  } catch (error: any) {
+
+    res.json({ msg: "email error", error: error })
+  }
+})
 
 
 
