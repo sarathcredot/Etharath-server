@@ -501,7 +501,7 @@ export const warehouseService = {
 
                 const result = await Warehouse.find({ vendorId: userId, issuspended: false })
 
-                reject(result)
+                resolve(result)
 
             } catch (error: any) {
 
