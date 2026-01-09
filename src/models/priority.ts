@@ -53,7 +53,10 @@ const prioritySchema = new Schema({
     ],
     creditDays: {
         type: String
-    }
+    },
+    priority: {
+        type: Number
+    },
 
 
 });

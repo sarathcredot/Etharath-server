@@ -6,9 +6,11 @@ const router = express.Router()
 import { adminSubscriptionController } from "../../controllers/admin/subscriptionController"
 
 
-router.get("/", adminSubscriptionController.getAllSubscriptionPurchaseTransactions)
 
 router.put("/purchase-plan", adminSubscriptionController.subscribeAPlanForUser)
+
+router.get("/:userId", adminSubscriptionController.getAllSubscriptionPurchaseTransactions)
+
 
 router.get("/:planId", adminSubscriptionController.getPlanUnderAllActiveOrders)
 

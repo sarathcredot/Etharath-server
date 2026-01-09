@@ -83,7 +83,11 @@ const UserSchema = new Schema<IUserType>({
     salesAgentTarget: {
         type: Number,
         default: 0
-    }
+    },
+    priority: {
+        type: Number,
+        default: 0
+    },
 
 
 }, { timestamps: true });

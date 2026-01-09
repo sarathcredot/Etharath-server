@@ -94,6 +94,11 @@ const kycSchema = new Schema({
         required: true,
         unique: true
     },
+    vatNumber: {
+        type: String,
+        // required: true,
+        unique: true
+    },
     tradeLicenseRegistrationDate: {
         type: Date,
         required: true
@@ -107,6 +112,10 @@ const kycSchema = new Schema({
         tradeLicense: {
             type: String,
             required: true
+        },
+        vatDoc: {
+            type: String,
+            // required: true
         },
 
     },

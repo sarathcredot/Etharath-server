@@ -9,6 +9,7 @@ import { warehouseController } from "../../controllers/vender/warehouseControlle
 
 router.post("/", warehouseController.createWarehouse);
 router.get("/", warehouseController.getWarehousesByVendorId);
+router.get("/all", warehouseController.getAllwarehouse);
 router.get("/:warehouseId", warehouseController.getWarehouseById);
 router.put("/:warehouseId", warehouseController.updateWarehouseById);
 router.patch("/:warehouseId/suspend", warehouseController.toggleSuspendWarehouseById);

@@ -223,6 +223,8 @@ export const adminSubscriptionController = {
 
         try {
 
+            const { userId } = req.params
+
             const {
                 search,
                 filter,
@@ -232,7 +234,7 @@ export const adminSubscriptionController = {
 
 
 
-            const result = await adminSubscriptionService.getAllSubscriptionPurchaseTransactions({
+            const result = await adminSubscriptionService.getAllSubscriptionPurchaseTransactions(userId, {
 
                 search,
                 filter: typeof filter === "string" ? filter : undefined,

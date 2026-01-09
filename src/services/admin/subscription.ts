@@ -494,14 +494,14 @@ export const adminSubscriptionService = {
     },
 
 
-    getAllSubscriptionPurchaseTransactions: (data: GetallArrgu) => {
+    getAllSubscriptionPurchaseTransactions: (userId: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
 
-                const query: any = {}
+                const query: any = { userId: new mongoose.Types.ObjectId(userId) }
 
                 if (data.search) {
 
@@ -553,7 +553,7 @@ export const adminSubscriptionService = {
                 const countPipeline = [...pipeline, { $count: "total" }];
 
 
-                const [allOrders, total]: any[] = await Promise.all([
+                const [allOrders, countResult]: any[] = await Promise.all([
 
                     SubOrder.aggregate(pipeline),
 
@@ -562,6 +562,7 @@ export const adminSubscriptionService = {
 
                 ])
 
+                const total = countResult?.[0]?.total || 0;
 
                 resolve({
                     result: allOrders,

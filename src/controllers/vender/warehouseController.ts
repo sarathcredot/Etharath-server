@@ -198,6 +198,23 @@ export const warehouseController = {
 
     },
 
+    getAllwarehouse: async (req: any, res: Response) => {
+        try {
+
+            const userId = req.user._id
+
+            const result = await warehouseService.getAllWarehouse(userId)
+
+            handleResponse.handleSuccess(res, result, "Find all warehouseI successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+    }
+
 
 
 }

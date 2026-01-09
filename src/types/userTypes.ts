@@ -23,7 +23,8 @@ export interface IUserType extends Document {
     designation: string,
     language: string[],
     salesAgentTarget?: number,
-    eidExpiryDate: any
+    eidExpiryDate: any,
+    priority:number
 
 }
 

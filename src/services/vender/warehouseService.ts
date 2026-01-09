@@ -494,6 +494,22 @@ export const warehouseService = {
         });
     },
 
-    
+    getAllWarehouse: (userId: any) => {
+
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const result = await Warehouse.find({ vendorId: userId, issuspended: false })
+
+                reject(result)
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+        })
+    }
+
+
 
 };
