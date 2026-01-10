@@ -336,18 +336,21 @@ export const adminProductController = {
 
         try {
 
-            const { reqId, proId,
+            const { reqId, proId, } = req.params
+            const {
                 search,
                 limit = 10,
                 filter,
+                status,
                 page = 1
-            } = req.params
+            } = req.query
 
             const result = await adminProductService.getProductStockAvailabelWaerehouse(proId, reqId, {
                 search,
                 limit: Number(limit),
                 page: Number(page),
-                filter
+                filter,
+                status
             })
 
             handleResponse.handleSuccess(res, result, "stock fetched successfully", 200);

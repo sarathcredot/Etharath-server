@@ -994,27 +994,60 @@ export const adminProductService = {
 
     },
 
-    getProductStockAvailabelWaerehouse: (
+
+
+
+    getProductStockAvailabelWaerehouseOld: (
         proId: any,
         reqId: any,
-        { search, page, limit, filter }: GetallArrgu
+        { search, page = 1, limit = 10, filter, status }: GetallArrgu
     ) => {
         return new Promise(async (resolve, reject) => {
             try {
                 const query: any = {
                     _id: new mongoose.Types.ObjectId(reqId),
+                    // If you actually want product-based match instead of reqId, use:
+                    // productId: new mongoose.Types.ObjectId(proId),
                 };
 
                 const skip = (page - 1) * limit;
 
+                // normalize filter (prevents " Low " / "HIGH" issues)
+                const filterValue = (filter || "all").toString().trim().toLowerCase();
 
-                 const pipeline: any[] = [
+                const pipeline: any[] = [
                     { $match: query },
 
-                    // explode warehouses
+                    // explode warehouses array
+                    { $unwind: "$availableWarehouses" },
+
+                    // ✅ Convert stock to number safely (handles string/undefined/null)
                     {
-                        $unwind: "$availableWarehouses",
+                        $addFields: {
+                            warehouseStockNum: {
+                                $convert: {
+                                    input: "$availableWarehouses.stock",
+                                    to: "int",
+                                    onError: 0,
+                                    onNull: 0,
+                                },
+                            },
+                        },
                     },
+
+                    // ✅ Apply low/high filter
+                    ...(filterValue !== "all"
+                        ? [
+                            {
+                                $match:
+                                    filterValue === "low"
+                                        ? { warehouseStockNum: { $lte: 10 } }
+                                        : filterValue === "high"
+                                            ? { warehouseStockNum: { $gt: 10 } }
+                                            : {},
+                            },
+                        ]
+                        : []),
 
                     // lookup warehouse details
                     {
@@ -1032,21 +1065,7 @@ export const adminProductService = {
                         },
                     },
 
-                    ...(filter && filter !== "all"
-                        ? [
-                            {
-                                $match: {
-                                    ...(filter === "low"
-                                        ? { "availableWarehouses.stock": { $lte: 10 } }
-                                        : filter === "high"
-                                            ? { "availableWarehouses.stock": { $gt: 10 } }
-                                            : {}),
-                                },
-                            },
-                        ]
-                        : []),
-
-                    // 🔍 SEARCH ON WAREHOUSE NAME
+                    // 🔍 Search on warehouse name
                     ...(search
                         ? [
                             {
@@ -1061,17 +1080,21 @@ export const adminProductService = {
                         : []),
                 ];
 
+                // ✅ choose sort:
+                // 1) sort by createdAt (parent doc)
+                // const sortStage = { $sort: { createdAt: -1 } };
+
+                // 2) OR sort by warehouse stock
+                const sortStage = { $sort: { warehouseStockNum: -1 } };
+
                 const dataPipeline = [
                     ...pipeline,
-                    { $sort: { createdAt: -1 } },
+                    sortStage,
                     { $skip: skip },
                     { $limit: limit },
                 ];
 
-                const countPipeline = [
-                    ...pipeline,
-                    { $count: "total" },
-                ];
+                const countPipeline = [...pipeline, { $count: "total" }];
 
                 const [warehouses, countResult] = await Promise.all([
                     ProductStockVender.aggregate(dataPipeline),
@@ -1088,10 +1111,150 @@ export const adminProductService = {
                     message: "Warehouses fetched successfully",
                 });
             } catch (error: any) {
-                reject(error.message);
+                reject(error?.message || error);
             }
         });
     },
+
+
+    getProductStockAvailabelWaerehouse: (
+        proId: any,
+        reqId: any,
+        {
+            search,
+            page = 1,
+            limit = 10,
+            filter,        // low | high | all   (stock filter)
+            status         // all | active | blocked
+        }: GetallArrgu
+    ) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const query: any = {
+                    _id: new mongoose.Types.ObjectId(reqId),
+                    // or productId: new mongoose.Types.ObjectId(proId)
+                };
+
+                const skip = (page - 1) * limit;
+
+                // normalize inputs
+                const stockFilter = (filter || "all").toString().trim().toLowerCase();
+                const statusFilter = (status || "all").toString().trim().toLowerCase();
+
+                const pipeline: any[] = [
+                    { $match: query },
+
+                    // explode warehouses
+                    { $unwind: "$availableWarehouses" },
+
+                    // convert stock to number safely
+                    {
+                        $addFields: {
+                            warehouseStockNum: {
+                                $convert: {
+                                    input: "$availableWarehouses.stock",
+                                    to: "int",
+                                    onError: 0,
+                                    onNull: 0,
+                                },
+                            },
+                        },
+                    },
+
+                    // ✅ stock filter (low / high)
+                    ...(stockFilter !== "all"
+                        ? [
+                            {
+                                $match:
+                                    stockFilter === "low"
+                                        ? { warehouseStockNum: { $lte: 10 } }
+                                        : stockFilter === "high"
+                                            ? { warehouseStockNum: { $gt: 10 } }
+                                            : {},
+                            },
+                        ]
+                        : []),
+
+                    // ✅ status filter (active / blocked)
+                    ...(statusFilter !== "all"
+                        ? [
+                            {
+                                $match:
+                                    statusFilter === "active"
+                                        ? { "availableWarehouses.status": true }
+                                        : statusFilter === "blocked"
+                                            ? { "availableWarehouses.status": false }
+                                            : {},
+                            },
+                        ]
+                        : []),
+
+                    // lookup warehouse details
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails",
+                        },
+                    },
+                    {
+                        $unwind: {
+                            path: "$warehouseDetails",
+                            preserveNullAndEmptyArrays: true,
+                        },
+                    },
+
+                    // 🔍 search warehouse name
+                    ...(search
+                        ? [
+                            {
+                                $match: {
+                                    "warehouseDetails.shop_name": {
+                                        $regex: search,
+                                        $options: "i",
+                                    },
+                                },
+                            },
+                        ]
+                        : []),
+                ];
+
+                // sort by stock (change to createdAt if you want)
+                const sortStage = { $sort: { warehouseStockNum: -1 } };
+
+                const dataPipeline = [
+                    ...pipeline,
+                    sortStage,
+                    { $skip: skip },
+                    { $limit: limit },
+                ];
+
+                const countPipeline = [...pipeline, { $count: "total" }];
+
+                const [warehouses, countResult] = await Promise.all([
+                    ProductStockVender.aggregate(dataPipeline),
+                    ProductStockVender.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: warehouses,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Warehouses fetched successfully",
+                });
+            } catch (error: any) {
+                reject(error?.message || error);
+            }
+        });
+    },
+
+
+
+
 
     updateProductStatusInWarehouse: async (warehouseId: any, productId: any, status: boolean) => {
         console.log({ warehouseId, productId, status });

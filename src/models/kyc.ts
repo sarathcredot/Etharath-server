@@ -167,6 +167,9 @@ const kycSchema = new Schema({
     isAccount_deleted: {
         type: Boolean,
         default: false
+    },
+    description: {
+        type: String
     }
 },
     { timestamps: true }
