@@ -12,7 +12,7 @@ router.put("/purchase-plan", adminSubscriptionController.subscribeAPlanForUser)
 router.get("/:userId", adminSubscriptionController.getAllSubscriptionPurchaseTransactions)
 
 
-router.get("/:planId", adminSubscriptionController.getPlanUnderAllActiveOrders)
+router.get("/:planId/all-active", adminSubscriptionController.getPlanUnderAllActiveOrders)
 
 router.get("/:planId/order/:orderId", adminSubscriptionController.getSubScriptionOrderDetailsById)
 

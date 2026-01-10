@@ -494,7 +494,7 @@ export const adminSubscriptionService = {
     },
 
 
-    getAllSubscriptionPurchaseTransactions: (userId: any, data: GetallArrgu) => {
+    getAllSubscriptionPurchaseTransactionsOLD: (userId: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -529,6 +529,19 @@ export const adminSubscriptionService = {
 
                     {
                         $unwind: "$userDetails"
+                    },
+                    {
+
+                        $lookup: {
+                            from: "subscriptionplans",
+                            foreignField: "_id",
+                            localField: "planId",
+                            as: "planDetails"
+                        }
+
+                    },
+                    {
+                        $unwind: "$planDetails"
                     },
                     {
                         $sort: { createdAt: -1 }
@@ -581,6 +594,82 @@ export const adminSubscriptionService = {
         })
     },
 
+    getAllSubscriptionPurchaseTransactions: (userId: any, data: GetallArrgu) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const query: any = { userId: new mongoose.Types.ObjectId(userId) };
+
+                const search = (data.search || "").trim();
+                const skip = (Number(data.page) - 1) * Number(data.limit);
+
+                // common stages (no pagination here)
+                const basePipeline: any[] = [
+                    { $match: query },
+
+                    {
+                        $lookup: {
+                            from: "users",
+                            foreignField: "_id",
+                            localField: "userId",
+                            as: "userDetails",
+                        },
+                    },
+                    { $unwind: "$userDetails" },
+
+                    {
+                        $lookup: {
+                            from: "subscriptionplans",
+                            foreignField: "_id",
+                            localField: "planId",
+                            as: "planDetails",
+                        },
+                    },
+                    { $unwind: "$planDetails" },
+
+                    // ✅ filter must be BEFORE pagination if you keep it
+                    ...(data.filter ? [{ $match: { "userDetails.role": data.filter } }] : []),
+
+                    // ✅ Search ONLY subId (safe even if subId is number/ObjectId)
+                    ...(search
+                        ? [
+                            { $addFields: { subIdStr: { $toString: "$subId" } } },
+                            { $match: { subIdStr: { $regex: search, $options: "i" } } },
+                        ]
+                        : []),
+                ];
+
+                // result pipeline (adds pagination)
+                const resultPipeline = [
+                    ...basePipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: Number(data.limit) },
+                ];
+
+                // count pipeline (NO skip/limit)
+                const countPipeline = [...basePipeline, { $count: "total" }];
+
+                const [allOrders, countResult]: any[] = await Promise.all([
+                    SubOrder.aggregate(resultPipeline),
+                    SubOrder.aggregate(countPipeline),
+                ]);
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: allOrders,
+                    total,
+                    currentPage: Number(data.page),
+                    totalPages: Math.ceil(total / Number(data.limit)),
+                    message: "Subscription all orders find successfully",
+                });
+            } catch (error: any) {
+                reject(error.message);
+            }
+        });
+    },
+
+
 
     subscribeAPlanForUser: (userId: any, planId: any, durationType: string) => {
 
@@ -619,12 +708,24 @@ export const adminSubscriptionService = {
                     // calculate price
 
                     let amount = 0;
+                    let price_off = 0
 
                     if (durationType === "yearly") {
 
                         const yearlyPrice = planDetails.price_monthly * 12;
-                        const discount = yearlyPrice * (planDetails.yearly_off / 100);
-                        amount = yearlyPrice - discount;
+
+                        if (planDetails.yearly_off) {
+
+                            const discount = yearlyPrice * (planDetails.yearly_off / 100);
+                            amount = yearlyPrice - discount;
+                            price_off = planDetails.yearly_off
+
+                        } else {
+
+                            amount = yearlyPrice
+                        }
+
+
 
                     } else {
 
@@ -633,20 +734,32 @@ export const adminSubscriptionService = {
 
                     const now = new Date();
                     const trialEnd = new Date(now.getTime() + planDetails?.trial_period * 24 * 60 * 60 * 1000); // trial in ms
+                    let planExpire = new Date(trialEnd);
 
+                    if (durationType === "monthly") {
+
+                        planExpire.setMonth(planExpire.getMonth() + 1);
+
+                    } else if (durationType === "yearly") {
+
+                        planExpire.setFullYear(planExpire.getFullYear() + 1);
+
+                    }
 
                     const createSubOrder = new SubOrder({
                         subId,
                         userId,
                         planId,
-                        plan_price: amount,
+                        plan_price: planDetails.price_monthly,
                         plan_start_date: startDate,
                         total_amount: amount,
                         durationType: durationType,
+                        price_off,
                         trial_period: planDetails.trial_period,
                         istrial: true,
-                        next_billing_date: trialEnd,
-                        plan_end_date: trialEnd
+                        trial_end_date: trialEnd,
+                        next_billing_date: planExpire,
+                        plan_end_date: planExpire
 
                     })
 
@@ -671,97 +784,220 @@ export const adminSubscriptionService = {
 
                     // check is  user active plan and slected plan same 
 
-                    const orderDetails = await User.aggregate([
+                    const orderDetails: any = await User.aggregate([
                         {
                             $match: { _id: new mongoose.Types.ObjectId(userId) }
                         },
                         {
                             $lookup: {
-                                from: "subscriptionOrder",
+                                from: "subscriptionorders",
                                 foreignField: "_id",
                                 localField: "active_plan",
                                 as: "activePlanOrderDetails"
                             }
                         },
+                        {
+                            $unwind: { path: "$activePlanOrderDetails", preserveNullAndEmptyArrays: true }
+                        }
 
                     ])
 
-                    if (orderDetails && orderDetails[0].planId === planId) {
+                    if (orderDetails) {
 
-                        throw new Error(" This plan already active your account  ")
-                    }
+                        const today = new Date()
+
+                        // chekc is selected plan and existing plan are same
+
+                        console.log("e plan id", orderDetails[0]?.activePlanOrderDetails)
+
+                        console.log("e plan id", orderDetails[0]?.activePlanOrderDetails?.planId)
+
+                        if (orderDetails[0].activePlanOrderDetails?.planId?.toString() === planId?.toString()) {
+
+
+                            const isExpired =
+                                orderDetails[0].activePlanOrderDetails?.plan_end_date &&
+                                new Date(orderDetails[0].activePlanOrderDetails?.plan_end_date) < today;
+
+                            if (
+                                orderDetails[0].activePlanOrderDetails?.isCancelled === true ||
+                                orderDetails[0].activePlanOrderDetails?.isActive === false ||
+                                isExpired
+                            ) {
+                                // purchase plan
+
+                                const subId = `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
+                                const startDate = new Date();
+
+
+                                // calculate price
+
+                                let amount = 0;
+                                let price_off = 0
+
+                                if (durationType === "yearly") {
+
+                                    const yearlyPrice = planDetails.price_monthly * 12;
+
+                                    if (planDetails.yearly_off) {
+
+                                        const discount = yearlyPrice * (planDetails.yearly_off / 100);
+                                        amount = yearlyPrice - discount;
+                                        price_off = planDetails.yearly_off
+
+                                    } else {
+
+                                        amount = yearlyPrice
+                                    }
+                                } else {
+
+                                    amount = planDetails.price_monthly
+                                }
+
+
+                                const now = startDate ? new Date(startDate) : new Date();
+
+                                // Calculate plan expiry date
+                                let planExpire = new Date(now);
+
+                                if (durationType === "monthly") {
+
+                                    planExpire.setMonth(planExpire.getMonth() + 1);
+
+                                } else if (durationType === "yearly") {
+
+                                    planExpire.setFullYear(planExpire.getFullYear() + 1);
+                                }
+
+                                // Create subscription order (NO TRIAL)
+                                const createSubOrder = new SubOrder({
+                                    subId: subId,
+                                    userId: userId,
+                                    planId: planId,
+                                    plan_price: planDetails.price_monthly,
+                                    plan_start_date: now,
+                                    total_amount: amount,
+                                    durationType: durationType,
+                                    price_off: price_off,
+
+                                    // No trial
+                                    istrial: false,
+
+                                    // Billing & expiry
+                                    next_billing_date: planExpire,
+                                    plan_end_date: planExpire
+                                });
+
+                                const orderResult = await createSubOrder.save()
+                                // add this plan id in user account 
+
+                                const result = await User.findByIdAndUpdate({ _id: userId }, {
+
+                                    $set: {
+                                        active_plan: orderResult._id
+                                    }
+                                },
+                                    { new: true }
+                                )
+
+
+                                resolve(result)
+
+                            } else {
+
+                                throw new Error("This plan is already active on your account");
+                            }
 
 
 
-                    // find user curent active planOrder and update this order active status to false
+                        } else {
 
-                    await SubOrder.findOneAndUpdate({ userId: userId }, {
+                            const subId = `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
+                            const startDate = new Date();
 
-                        $set: {
-                            isActive: false
+
+                            // calculate price
+
+                            let amount = 0;
+                            let price_off = 0
+
+                            if (durationType === "yearly") {
+
+                                const yearlyPrice = planDetails.price_monthly * 12;
+
+                                if (planDetails.yearly_off) {
+
+                                    const discount = yearlyPrice * (planDetails.yearly_off / 100);
+                                    amount = yearlyPrice - discount;
+                                    price_off = planDetails.yearly_off
+
+                                } else {
+
+                                    amount = yearlyPrice
+                                }
+                            } else {
+
+                                amount = planDetails.price_monthly
+                            }
+
+
+                            const now = startDate ? new Date(startDate) : new Date();
+
+                            // Calculate plan expiry date
+                            let planExpire = new Date(now);
+
+                            if (durationType === "monthly") {
+
+                                planExpire.setMonth(planExpire.getMonth() + 1);
+
+                            } else if (durationType === "yearly") {
+
+                                planExpire.setFullYear(planExpire.getFullYear() + 1);
+                            }
+
+                            // Create subscription order (NO TRIAL)
+                            const createSubOrder = new SubOrder({
+                                subId: subId,
+                                userId: userId,
+                                planId: planId,
+                                plan_price: planDetails.price_monthly,
+                                plan_start_date: now,
+                                total_amount: amount,
+                                durationType: durationType,
+                                price_off: price_off,
+
+                                // No trial
+                                istrial: false,
+
+                                // Billing & expiry
+                                next_billing_date: planExpire,
+                                plan_end_date: planExpire
+                            });
+
+                            const orderResult = await createSubOrder.save()
+                            // add this plan id in user account 
+
+                            const result = await User.findByIdAndUpdate({ _id: userId }, {
+
+                                $set: {
+                                    active_plan: orderResult._id
+                                }
+                            },
+                                { new: true }
+                            )
+
+
+                            resolve(result)
+
                         }
-                    },
-                        { new: true }
-                    )
 
 
-
-                    // add selected plan in user account 
-
-                    // create a subscription order
-
-                    const subId = `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
-                    const startDate = new Date();
-
-
-                    let amount = 0;
-
-                    if (durationType === "yearly") {
-
-                        const yearlyPrice = planDetails.price_monthly * 12;
-                        const discount = yearlyPrice * (planDetails.yearly_off / 100);
-                        amount = yearlyPrice - discount;
 
                     } else {
 
-                        amount = planDetails.price_monthly
+                        throw new Error("Something went wrong")
+
                     }
-
-                    const now = new Date();
-                    const trialEnd = new Date(now.getTime() + planDetails.trial_period * 24 * 60 * 60 * 1000); // trial in ms
-
-
-                    const createSubOrder = new SubOrder({
-                        subId,
-                        userId,
-                        planId,
-                        price: amount,
-                        plan_start_date: startDate,
-                        total_amount: amount,
-                        durationType: durationType,
-                        trial_period: planDetails.trial_period,
-                        istrial: true,
-                        next_billing_date: trialEnd
-
-                    })
-
-                    const orderResult = await createSubOrder.save()
-
-                    // add this plan id in user account 
-
-                    const result = await User.findByIdAndUpdate({ _id: userId }, {
-
-                        $set: {
-                            active_plan: orderResult._id
-                        }
-                    },
-                        { new: true }
-                    )
-
-
-                    resolve(result)
-
-
                 }
 
             } catch (error: any) {

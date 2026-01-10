@@ -14,8 +14,8 @@ export const BrandServiceByAdmin = {
 
     getAllBrands: async ({ search, status, page, limit }: GetallArrgu) => {
 
-console.log("status", search)
-        
+        console.log("status", search)
+
         return new Promise(async (resolve, reject) => {
 
             try {
@@ -29,11 +29,14 @@ console.log("status", search)
                     ];
                 }
 
-                if (status) {
+                if (status && status !== "all") {
+                    if (status === "active") {
 
-                    query.isActive = JSON.parse(status)
+                        query.isActive = true
+                    } else {
+                        query.isActive = false
+                    }
                 }
-
 
                 const skip = (page - 1) * limit;
 
@@ -266,10 +269,10 @@ console.log("status", search)
                         }
                     },
                     {
-                        $unwind:"$originDetails"
+                        $unwind: "$originDetails"
                     },
                     {
-                        $unwind:"$yearOfManufacturerDetails"
+                        $unwind: "$yearOfManufacturerDetails"
                     },
                 ])
 

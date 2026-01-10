@@ -17,10 +17,18 @@ export const adminProductService = {
             try {
                 let query: any = { addToList: true };
 
-                if (status) query.isVerified = status;
+
+                if (status && status !== "all") {
+                    if (status === "active") {
+
+                        query.isSuspend = false
+                    } else {
+                        query.isSuspend = true
+                    }
+                }
 
 
-                if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
+                // if (isSuspend) query.isSuspend = JSON.parse(isSuspend);
 
                 if (search) {
                     const isNumeric = !isNaN(search);
@@ -989,7 +997,7 @@ export const adminProductService = {
     getProductStockAvailabelWaerehouse: (
         proId: any,
         reqId: any,
-        { search, page, limit }: GetallArrgu
+        { search, page, limit, filter }: GetallArrgu
     ) => {
         return new Promise(async (resolve, reject) => {
             try {
@@ -999,7 +1007,8 @@ export const adminProductService = {
 
                 const skip = (page - 1) * limit;
 
-                const pipeline: any[] = [
+
+                 const pipeline: any[] = [
                     { $match: query },
 
                     // explode warehouses
@@ -1022,6 +1031,20 @@ export const adminProductService = {
                             preserveNullAndEmptyArrays: true,
                         },
                     },
+
+                    ...(filter && filter !== "all"
+                        ? [
+                            {
+                                $match: {
+                                    ...(filter === "low"
+                                        ? { "availableWarehouses.stock": { $lte: 10 } }
+                                        : filter === "high"
+                                            ? { "availableWarehouses.stock": { $gt: 10 } }
+                                            : {}),
+                                },
+                            },
+                        ]
+                        : []),
 
                     // 🔍 SEARCH ON WAREHOUSE NAME
                     ...(search
@@ -1209,7 +1232,7 @@ export const adminProductService = {
                     ...data,
                     isVerified: VERIFY_STATUS.APPROVED,
                     createdBY: id,
-                    addToList:true
+                    addToList: true
                 })
                 const result = await final.save()
 
@@ -1267,7 +1290,7 @@ export const adminProductService = {
                     {
                         $set: {
                             ...data,
-                            addToList:true
+                            addToList: true
 
                         }
                     },

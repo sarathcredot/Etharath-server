@@ -67,6 +67,9 @@ const subOrdersSchema = new Schema({
         enum: ['monthly', 'yearly'],
         required: true
     },
+    price_off: {
+        type: Number
+    },
 
 
     trial_period: {
@@ -87,7 +90,7 @@ const subOrdersSchema = new Schema({
     isActive: {
 
         type: Boolean,
-        default:true
+        default: true
     },
     paymentStatus: {
         type: String,
@@ -104,6 +107,14 @@ const subOrdersSchema = new Schema({
     },
     invoice_id: {
         type: String
+    },
+    isCancelled: {
+        type: Boolean,
+        default: false
+    },
+    isCancelled_date: {
+        type: Date,
+
     }
 
 },

@@ -28,6 +28,14 @@ export const adminRetailerServices = {
                     ];
                 }
 
+                if (data?.status && data?.status !== "all") {
+
+                    query.status = data?.status
+
+                }
+
+
+
                 const [orders, total, overview] = await Promise.all([
 
                     Order.aggregate([
@@ -183,8 +191,10 @@ export const adminRetailerServices = {
                     userId: new mongoose.Types.ObjectId(userId)
                 };
 
-                if (data.status) {
-                    query.status = data.status;
+                if (data?.status && data?.status !== "all") {
+
+                    query.status = data?.status
+
                 }
 
                 if (data.search) {

@@ -188,196 +188,196 @@ export const adminDashboardServices = {
 
     // get count data for graphical display
 
-    getTotalCountBasedTimeLineOld: async ({ filter, role, year, order }: { filter: any, role: any, year: any, order: any }) => {
+    // getTotalCountBasedTimeLineOld: async ({ filter, role, year, order }: { filter: any, role: any, year: any, order: any }) => {
 
-        const now = new Date();
-        const selectedYear = year || now.getFullYear();
+    //     const now = new Date();
+    //     const selectedYear = year || now.getFullYear();
 
-        let startDate: Date;
-        let endDate: Date;
-        let groupExpr: any;
-        let totalSlots = 0;
+    //     let startDate: Date;
+    //     let endDate: Date;
+    //     let groupExpr: any;
+    //     let totalSlots = 0;
 
-        /* =========================
-           DATE RANGE + GROUPING
-        ========================== */
+    //     /* =========================
+    //        DATE RANGE + GROUPING
+    //     ========================== */
 
-        switch (filter) {
+    //     switch (filter) {
 
-            /* ---------- DAY (Today – Hourly) ---------- */
-            case "day":
-                startDate = new Date(
-                    selectedYear,
-                    now.getMonth(),
-                    now.getDate()
-                );
-                endDate = new Date(startDate);
-                endDate.setDate(endDate.getDate() + 1);
+    //         /* ---------- DAY (Today – Hourly) ---------- */
+    //         case "day":
+    //             startDate = new Date(
+    //                 selectedYear,
+    //                 now.getMonth(),
+    //                 now.getDate()
+    //             );
+    //             endDate = new Date(startDate);
+    //             endDate.setDate(endDate.getDate() + 1);
 
-                groupExpr = { $hour: "$createdAt" };
-                totalSlots = 24;
-                break;
+    //             groupExpr = { $hour: "$createdAt" };
+    //             totalSlots = 24;
+    //             break;
 
-            /* ---------- WEEK (Last 4 Weeks) ---------- */
-            case "week":
-                startDate = new Date(now);
-                startDate.setDate(startDate.getDate() - 28);
+    //         /* ---------- WEEK (Last 4 Weeks) ---------- */
+    //         case "week":
+    //             startDate = new Date(now);
+    //             startDate.setDate(startDate.getDate() - 28);
 
-                endDate = now;
+    //             endDate = now;
 
-                groupExpr = { $week: "$createdAt" };
-                totalSlots = 4;
-                break;
+    //             groupExpr = { $week: "$createdAt" };
+    //             totalSlots = 4;
+    //             break;
 
-            /* ---------- MONTH (Jan – Dec) ---------- */
-            case "month":
-                startDate = new Date(selectedYear, 0, 1);
-                endDate = new Date(selectedYear + 1, 0, 1);
+    //         /* ---------- MONTH (Jan – Dec) ---------- */
+    //         case "month":
+    //             startDate = new Date(selectedYear, 0, 1);
+    //             endDate = new Date(selectedYear + 1, 0, 1);
 
-                groupExpr = { $month: "$createdAt" };
-                totalSlots = 12;
-                break;
+    //             groupExpr = { $month: "$createdAt" };
+    //             totalSlots = 12;
+    //             break;
 
-            /* ---------- YEAR (Last 5 Years) ---------- */
-            case "year":
-                startDate = new Date(selectedYear - 4, 0, 1);
-                endDate = new Date(selectedYear + 1, 0, 1);
+    //         /* ---------- YEAR (Last 5 Years) ---------- */
+    //         case "year":
+    //             startDate = new Date(selectedYear - 4, 0, 1);
+    //             endDate = new Date(selectedYear + 1, 0, 1);
 
-                groupExpr = { $year: "$createdAt" };
-                totalSlots = 5;
-                break;
+    //             groupExpr = { $year: "$createdAt" };
+    //             totalSlots = 5;
+    //             break;
 
-            /* ---------- DEFAULT (fallback to current year: Jan–Dec) ---------- */
-            default:
-                // Ensure variables are assigned even if an unexpected filter is passed
-                startDate = new Date(selectedYear, 0, 1);
-                endDate = new Date(selectedYear + 1, 0, 1);
-                groupExpr = { $month: "$createdAt" };
-                totalSlots = 12;
-                break;
-        }
+    //         /* ---------- DEFAULT (fallback to current year: Jan–Dec) ---------- */
+    //         default:
+    //             // Ensure variables are assigned even if an unexpected filter is passed
+    //             startDate = new Date(selectedYear, 0, 1);
+    //             endDate = new Date(selectedYear + 1, 0, 1);
+    //             groupExpr = { $month: "$createdAt" };
+    //             totalSlots = 12;
+    //             break;
+    //     }
 
-        /* =========================
-           AGGREGATION QUERY
-        ========================== */
+    //     /* =========================
+    //        AGGREGATION QUERY
+    //     ========================== */
 
-        const rawData = await User.aggregate([
-            {
-                $match: {
-                    role,
-                    createdAt: {
-                        $gte: startDate,
-                        $lt: endDate
-                    }
-                }
-            },
-            {
-                $group: {
-                    _id: {
-                        period: groupExpr,
-                        status: "$isVerified" // approved | pending | rejected
-                    },
-                    count: { $sum: 1 }
-                }
-            }
-        ]);
+    //     const rawData = await User.aggregate([
+    //         {
+    //             $match: {
+    //                 role,
+    //                 createdAt: {
+    //                     $gte: startDate,
+    //                     $lt: endDate
+    //                 }
+    //             }
+    //         },
+    //         {
+    //             $group: {
+    //                 _id: {
+    //                     period: groupExpr,
+    //                     status: "$isVerified" // approved | pending | rejected
+    //                 },
+    //                 count: { $sum: 1 }
+    //             }
+    //         }
+    //     ]);
 
-        /* =========================
-           FORMAT RESPONSE
-        ========================== */
+    //     /* =========================
+    //        FORMAT RESPONSE
+    //     ========================== */
 
-        const timeline: any[] = [];
+    //     const timeline: any[] = [];
 
-        for (let i = 0; i < totalSlots; i++) {
+    //     for (let i = 0; i < totalSlots; i++) {
 
-            let periodValue: number;
+    //         let periodValue: number;
 
-            if (filter === "day") {
-                periodValue = i;                // 0–23 hours
-            } else if (filter === "week") {
-                periodValue = i + 1;            // week 1–4
-            } else if (filter === "month") {
-                periodValue = i + 1;            // month 1–12
-            } else {
-                periodValue = selectedYear - 4 + i; // year
-            }
+    //         if (filter === "day") {
+    //             periodValue = i;                // 0–23 hours
+    //         } else if (filter === "week") {
+    //             periodValue = i + 1;            // week 1–4
+    //         } else if (filter === "month") {
+    //             periodValue = i + 1;            // month 1–12
+    //         } else {
+    //             periodValue = selectedYear - 4 + i; // year
+    //         }
 
-            timeline.push({
-                period: periodValue,
-                approved: 0,
-                pending: 0,
-                rejected: 0,
-                total: 0
-            });
-        }
+    //         timeline.push({
+    //             period: periodValue,
+    //             approved: 0,
+    //             pending: 0,
+    //             rejected: 0,
+    //             total: 0
+    //         });
+    //     }
 
-        rawData.forEach(item => {
+    //     rawData.forEach(item => {
 
-            let index = -1;
+    //         let index = -1;
 
-            if (filter === "day") {
-                index = item._id.period;
-            } else if (filter === "week") {
-                index = item._id.period % 4;
-            } else if (filter === "month") {
-                index = item._id.period - 1;
-            } else {
-                index = item._id.period - (selectedYear - 4);
-            }
+    //         if (filter === "day") {
+    //             index = item._id.period;
+    //         } else if (filter === "week") {
+    //             index = item._id.period % 4;
+    //         } else if (filter === "month") {
+    //             index = item._id.period - 1;
+    //         } else {
+    //             index = item._id.period - (selectedYear - 4);
+    //         }
 
-            if (index >= 0 && index < timeline.length) {
-                timeline[index][item._id.status] = item.count;
-                timeline[index].total += item.count;
-            }
-        });
+    //         if (index >= 0 && index < timeline.length) {
+    //             timeline[index][item._id.status] = item.count;
+    //             timeline[index].total += item.count;
+    //         }
+    //     });
 
-        /* =========================
-           SUMMARY COUNTS
-        ========================== */
+    //     /* =========================
+    //        SUMMARY COUNTS
+    //     ========================== */
 
-        const startOfThisMonth = new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            1
-        );
+    //     const startOfThisMonth = new Date(
+    //         now.getFullYear(),
+    //         now.getMonth(),
+    //         1
+    //     );
 
-        const startOfLastMonth = new Date(
-            now.getFullYear(),
-            now.getMonth() - 1,
-            1
-        );
+    //     const startOfLastMonth = new Date(
+    //         now.getFullYear(),
+    //         now.getMonth() - 1,
+    //         1
+    //     );
 
-        const [thisMonth, lastMonth, totalUsers] = await Promise.all([
-            User.countDocuments({
-                role,
-                createdAt: { $gte: startOfThisMonth }
-            }),
-            User.countDocuments({
-                role,
-                createdAt: {
-                    $gte: startOfLastMonth,
-                    $lt: startOfThisMonth
-                }
-            }),
-            User.countDocuments({ role })
-        ]);
+    //     const [thisMonth, lastMonth, totalUsers] = await Promise.all([
+    //         User.countDocuments({
+    //             role,
+    //             createdAt: { $gte: startOfThisMonth }
+    //         }),
+    //         User.countDocuments({
+    //             role,
+    //             createdAt: {
+    //                 $gte: startOfLastMonth,
+    //                 $lt: startOfThisMonth
+    //             }
+    //         }),
+    //         User.countDocuments({ role })
+    //     ]);
 
-        /* =========================
-           FINAL RESPONSE
-        ========================== */
+    //     /* =========================
+    //        FINAL RESPONSE
+    //     ========================== */
 
-        return {
-            summary: {
-                thisMonth,
-                lastMonth,
-                totalUsers
-            },
-            timeline
-        };
-    },
+    //     return {
+    //         summary: {
+    //             thisMonth,
+    //             lastMonth,
+    //             totalUsers
+    //         },
+    //         timeline
+    //     };
+    // },
 
 
-    getTotalCountBasedTimeLine: async ({
+    getTotalCountBasedTimeLineOld: async ({
         filter,
         role,
         year,
@@ -572,6 +572,252 @@ export const adminDashboardServices = {
             timeline,
         };
     },
+
+    getTotalCountBasedTimeLine: async ({
+        filter,
+        role,
+        year,
+        order, // unused
+    }: {
+        filter: any;
+        role: any;
+        year: any;
+        order: any;
+    }) => {
+        const now = new Date();
+        const selectedYear = year || now.getFullYear();
+
+        let startDate: Date;
+        let endDate: Date;
+        let totalSlots = 0;
+
+        // For dynamic summary (previous period)
+        let prevStartDate: Date;
+
+        switch (filter) {
+            case "day": {
+                startDate = new Date(selectedYear, now.getMonth(), now.getDate());
+                endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 1);
+
+                prevStartDate = new Date(startDate);
+                prevStartDate.setDate(prevStartDate.getDate() - 1);
+
+                totalSlots = 24;
+                break;
+            }
+
+            case "week": {
+                // last 28 days split into 4 weekly buckets
+                startDate = new Date(now);
+                startDate.setDate(startDate.getDate() - 28);
+                endDate = now;
+
+                prevStartDate = new Date(startDate);
+                prevStartDate.setDate(prevStartDate.getDate() - 28);
+
+                totalSlots = 4;
+                break;
+            }
+
+            case "month": {
+                // selected year Jan->Jan
+                startDate = new Date(selectedYear, 0, 1);
+                endDate = new Date(selectedYear + 1, 0, 1);
+
+                prevStartDate = new Date(selectedYear - 1, 0, 1);
+
+                totalSlots = 12;
+                break;
+            }
+
+            case "year": {
+                // last 5 years including selectedYear
+                startDate = new Date(selectedYear - 4, 0, 1);
+                endDate = new Date(selectedYear + 1, 0, 1);
+
+                // previous 5-year window
+                prevStartDate = new Date(selectedYear - 9, 0, 1);
+
+                totalSlots = 5;
+                break;
+            }
+
+            default: {
+                startDate = new Date(selectedYear, 0, 1);
+                endDate = new Date(selectedYear + 1, 0, 1);
+
+                prevStartDate = new Date(selectedYear - 1, 0, 1);
+
+                totalSlots = 12;
+                filter = "month";
+                break;
+            }
+        }
+
+        const matchStage: any = {
+            createdAt: { $gte: startDate, $lt: endDate },
+            ...(role ? { role } : {}),
+        };
+
+        const rawData = await User.aggregate([
+            { $match: matchStage },
+
+            // Normalize status to approved | pending | rejected
+            {
+                $addFields: {
+                    statusNormalized: {
+                        $let: {
+                            vars: {
+                                // if isVerified is boolean, $toLower will fail; handle it safely:
+                                s: {
+                                    $cond: [
+                                        { $eq: [{ $type: "$isVerified" }, "bool"] },
+                                        { $cond: ["$isVerified", "approved", "pending"] },
+                                        { $toLower: { $ifNull: ["$isVerified", "pending"] } },
+                                    ],
+                                },
+                            },
+                            in: {
+                                $cond: [
+                                    { $in: ["$$s", ["approved", "pending", "rejected"]] },
+                                    "$$s",
+                                    "pending",
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+
+            // Create a slot index depending on filter
+            {
+                $addFields: {
+                    slot: {
+                        $switch: {
+                            branches: [
+                                // day: 0-23
+                                {
+                                    case: { $eq: [filter, "day"] },
+                                    then: { $hour: "$createdAt" },
+                                },
+
+                                // week: 0-3 based on startDate (relative weeks, not calendar week)
+                                {
+                                    case: { $eq: [filter, "week"] },
+                                    then: {
+                                        $floor: {
+                                            $divide: [
+                                                {
+                                                    $dateDiff: {
+                                                        startDate: startDate,
+                                                        endDate: "$createdAt",
+                                                        unit: "day",
+                                                    },
+                                                },
+                                                7,
+                                            ],
+                                        },
+                                    },
+                                },
+
+                                // month: 0-11
+                                {
+                                    case: { $eq: [filter, "month"] },
+                                    then: { $subtract: [{ $month: "$createdAt" }, 1] },
+                                },
+
+                                // year: 0-4 (relative to selectedYear-4)
+                                {
+                                    case: { $eq: [filter, "year"] },
+                                    then: {
+                                        $subtract: [{ $year: "$createdAt" }, selectedYear - 4],
+                                    },
+                                },
+                            ],
+                            default: { $subtract: [{ $month: "$createdAt" }, 1] },
+                        },
+                    },
+                },
+            },
+
+            // ✅ IMPORTANT: Remove out-of-range buckets to prevent “wrong year/week” results
+            {
+                $match: {
+                    slot: { $gte: 0, $lt: totalSlots },
+                },
+            },
+
+            {
+                $group: {
+                    _id: { slot: "$slot", status: "$statusNormalized" },
+                    count: { $sum: 1 },
+                },
+            },
+        ]);
+
+        // Build timeline skeleton
+        const timeline: any[] = [];
+        for (let i = 0; i < totalSlots; i++) {
+            let periodValue: number;
+
+            if (filter === "day") periodValue = i; // hour
+            else if (filter === "week") periodValue = i + 1; // week 1-4 (relative)
+            else if (filter === "month") periodValue = i + 1; // month 1-12
+            else periodValue = selectedYear - 4 + i; // years
+
+            timeline.push({
+                period: periodValue,
+                approved: 0,
+                pending: 0,
+                rejected: 0,
+                total: 0,
+            });
+        }
+
+        // Fill timeline
+        rawData.forEach((item: any) => {
+            const index = item._id.slot;
+            if (index >= 0 && index < timeline.length) {
+                const statusKey = item._id.status; // approved | pending | rejected
+                if (timeline[index][statusKey] !== undefined) {
+                    timeline[index][statusKey] = item.count;
+                }
+                timeline[index].total += item.count;
+            }
+        });
+
+        /* =========================
+           ✅ DYNAMIC SUMMARY (based on filter)
+           currentPeriod = [startDate, endDate)
+           previousPeriod = [prevStartDate, startDate)
+        ========================== */
+
+        const [currentPeriod, previousPeriod, totalUsers] = await Promise.all([
+            User.countDocuments({
+                ...(role ? { role } : {}),
+                createdAt: { $gte: startDate, $lt: endDate },
+            }),
+            User.countDocuments({
+                ...(role ? { role } : {}),
+                createdAt: { $gte: prevStartDate, $lt: startDate },
+            }),
+            User.countDocuments({ ...(role ? { role } : {}) }),
+        ]);
+
+        return {
+            summary: {
+                currentPeriod,
+                previousPeriod,
+                totalUsers,
+                filter,
+                startDate,
+                endDate,
+            },
+            timeline,
+        };
+    },
+
 
 
 
