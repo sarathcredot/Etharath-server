@@ -1,7 +1,7 @@
 
 import { Kyc } from "../../models/kyc"
 import { User } from "../../models/user";
-import { Schema, model, Document, ObjectId } from 'mongoose';
+import mongoose, { Schema, model, Document, ObjectId } from 'mongoose';
 import { KycDetails } from "../../types/userTypes"
 import { VERIFY_STATUS } from "../../utils/constants"
 import { emailService } from "../emailService";
@@ -233,11 +233,20 @@ export const adminKycService = {
                     throw new Error("can't find any KYC details")
                 }
 
+                const userId: any = data?.createdBy
+
                 const result = await Kyc.findOneAndUpdate(
-                    { createdBy: data.createdBy },
-                    { $set: { ...data.kycDetails } },
-                    { new: true }
+                    { createdBy: new mongoose.Types.ObjectId(userId) },
+                    { ...data?.kycDetails },
+                    {
+                        new: true,
+                        upsert: true,
+
+                    },
+
                 )
+
+
 
                 resolve(result)
 

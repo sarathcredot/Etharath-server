@@ -12,6 +12,9 @@ import { ImageTem } from "../../models/bulkImageUploding"
 import { Attributes } from "../../models/attribute"
 import { Product } from "../../models/product";
 import { any } from "zod";
+import { Parser } from "json2csv";
+import { User } from "../../models/user";
+
 
 
 dotenv.config();
@@ -190,6 +193,7 @@ export const buikImportService = {
                             }
                             // delete images
                             fs.unlinkSync(file);
+                            await ImageTem.deleteMany()
                             resolve({});
 
                         } catch (err) {
@@ -378,6 +382,7 @@ export const buikImportService = {
                                 size: row.size?.trim(),
                                 description: row.description?.trim(),
                                 features,
+                                addToList:true,
                                 createdBY: null
                             });
 
@@ -391,7 +396,141 @@ export const buikImportService = {
                 reject(err);
             }
         });
-    }
+    },
+
+    exportUserData: (role: any) => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const matchUser: any = {
+                    role,
+                    isAccount_deleted: false,
+                };
+
+                const rows = await User.aggregate([
+                    { $match: matchUser },
+
+                    // KYC
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "_id",
+                            foreignField: "createdBy",
+                            as: "kycDetais",
+                        },
+                    },
+                    { $unwind: { path: "$kycDetais", preserveNullAndEmptyArrays: true } },
+
+                    // Orders (conditional match)
+                    {
+                        $lookup: {
+                            from: "orders",
+                            let: { uid: "$_id" },
+                            pipeline: [
+                                {
+                                    $match: {
+                                        $expr: {
+                                            // if role == vendor => orders.vendorId == uid
+                                            // else => orders.userId == uid
+                                            $eq: [
+                                                role === "vendor" ? "$vendorId" : "$userId",
+                                                "$$uid",
+                                            ],
+                                        },
+                                    },
+                                },
+                                { $project: { _id: 1 } }, // keep small
+                            ],
+                            as: "orders",
+                        },
+                    },
+
+                    { $addFields: { orderCount: { $size: "$orders" } } },
+
+
+                    // claims (conditional match)
+                    {
+                        $lookup: {
+                            from: "claims",
+                            let: { uid: "$_id" },
+                            pipeline: [
+                                {
+                                    $match: {
+                                        $expr: {
+                                            // if role == vendor => orders.vendorId == uid
+                                            // else => orders.userId == uid
+                                            $eq: [
+                                                role === "vendor" ? "$vendorId" : "$userId",
+                                                "$$uid",
+                                            ],
+                                        },
+                                    },
+                                },
+                                { $project: { _id: 1 } }, // keep small
+                            ],
+                            as: "claims",
+                        },
+                    },
+
+                    { $addFields: { claimCount: { $size: "$claims" } } },
+
+                    // (optional) output fields
+                    {
+                        $project: {
+                            userName: 1,
+                            email: 1,
+                            phoneNumber: 1,
+                            role: 1,
+                            createdAt: 1,
+                            orderCount: 1,
+                            claimCount: 1,
+                            kycDetais: 1,
+                        },
+                    },
+                    { $sort: { createdAt: -1 } },
+                ]);
+
+                const safePhone = (v: any) => (v ? `="${String(v)}"` : "");
+
+
+                // --- Map to flat export format (nice headers + safe fallbacks) ---
+                const exportData = rows.map((item: any, index: number) => ({
+                    index: index + 1,
+                    businessName: item.kycDetais?.business_name || item.kycDetais?.shop_name || "",
+                    contactPerson: item.userName || "",
+                    email: item.kycDetais?.email || item.email || "",
+                    phoneNumber: safePhone(item.kycDetais?.phoneNumber || item.phoneNumber || ""),
+                    location: item.kycDetais?.location || item.kycDetais?.shop_location || "",
+                    orderCount: item.orderCount ?? 0,
+                    claimCount: item.claimCount ?? 0,
+                }));
+
+                // --- CSV headers (labels) ---
+                const fields = [
+                    { label: "#", value: "index" },
+                    { label: "Business Name", value: "businessName" },
+                    { label: "Contact Person", value: "contactPerson" },
+                    { label: "Email", value: "email" },
+                    { label: "Phone Number", value: "phoneNumber" },
+                    { label: "Location", value: "location" },
+                    { label: "Order Count", value: "orderCount" },
+                    { label: "Claim Count", value: "claimCount" },
+                ];
+
+                const parser = new Parser({ fields });
+                const csv = parser.parse(exportData);
+
+                const fileName = `users_export_${role}_${new Date().toISOString().slice(0, 10)}.csv`;
+
+                resolve({ fileName, csv });
+
+
+            } catch (error: any) {
+
+                reject(error?.message || error);
+
+            }
+        });
+    },
 
 
 

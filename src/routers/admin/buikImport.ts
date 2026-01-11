@@ -40,13 +40,15 @@ const uploadZip = multer({
 });
 
 
-router.post("/images", uploadZip.single("zipFile"), buikImportController.importImages)
+router.post("/import/images", uploadZip.single("zipFile"), buikImportController.importImages)
 
-router.post("/brands", upload.single("file"), buikImportController.importBrandsData)
+router.post("/import/brands", upload.single("file"), buikImportController.importBrandsData)
 
-router.post("/attributes", upload.single("file"), buikImportController.importAttributes)
+router.post("/import/attributes", upload.single("file"), buikImportController.importAttributes)
 
-router.post("/products", upload.single("file"), buikImportController.ImportProducts)
+router.post("/import/products", upload.single("file"), buikImportController.ImportProducts)
+
+router.get("/export/users", buikImportController.exportUserData)
 
 
 

@@ -467,8 +467,11 @@ export const adminSubscriptionService = {
                 const result = await SubOrder.findByIdAndUpdate({ _id: orderId },
                     {
                         $set: {
-                            plan_end_date: data?.endDate,
-                            next_billing_date: data?.endDate
+                            plan_start_date: data?.plan_start_date,
+                            plan_end_date: data?.plan_end_date,
+                            next_billing_date: data?.plan_end_date,
+                            trial_end_date: data?.trial_end_date
+
                         }
                     },
                     {

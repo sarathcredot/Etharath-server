@@ -53,7 +53,7 @@ router.use("/subcription-plans", subscriptionPlanRouter)
 router.use("/subcription-orders", subscriptionPlanOrderRouter)
 router.use("/support", customerSupportRouter)
 router.use("/dashboard", dashboaedRouter)
-router.use("/bulk-import", buikImportRouter)
+router.use("/bulk", buikImportRouter)
 router.use("/waerehouse", warehouseRouter)
 
 
