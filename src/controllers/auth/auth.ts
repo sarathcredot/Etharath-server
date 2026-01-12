@@ -91,7 +91,7 @@ export const authController = {
         try {
 
             const result = await authService.resetPassword(req.body)
-            handleResponse.handleSuccess(res, result, "Password reset successfully", 200)
+            handleResponse.handleSuccess(res, result, "Password reseted successfully", 200)
 
         } catch (error: any) {
 

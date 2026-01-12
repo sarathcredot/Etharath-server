@@ -29,7 +29,9 @@ router.get("/offers", async (req: Request, res: Response) => {
 
     try {
 
-        const result = await commonService.getAllOffers()
+        const { priority } = req.query
+
+        const result = await commonService.getAllOffers(priority)
         handleResponse.handleSuccess(res, result, "Offers find successfully", 200);
 
 

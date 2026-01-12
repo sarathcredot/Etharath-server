@@ -18,21 +18,22 @@ import { ProCategory } from "../models/productCategory"
 export const commonService = {
 
 
-    getAllOffers: () => {
+    getAllOffers: async (priority: any) => {
+        try {
+            let query = {};
 
-        return new Promise(async (resolve, reject) => {
-
-            try {
-
-                const result = await Blog.find()
-
-                resolve(result)
-
-            } catch (error: any) {
-
-                reject(error.message)
+            // Filter by priority if provided
+            if (priority && priority.length > 0) {
+                query = { priority: { $in: priority } };
             }
-        })
+
+            const result = await Offers.find(query)
+                .sort({ priority: 1 }); // ascending priority
+
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
     },
 
     getAllBlogs: () => {
@@ -41,7 +42,7 @@ export const commonService = {
 
             try {
 
-                const result = await Offers.find()
+                const result = await Blog.find()
 
                 resolve(result)
 
@@ -267,9 +268,9 @@ export const commonService = {
     },
 
     getAllProductCategories: () => {
-    
+
         return new Promise(async (resolve, reject) => {
-        
+
             try {
 
                 const categories = await ProCategory.find();
