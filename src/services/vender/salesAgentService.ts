@@ -13,7 +13,7 @@ import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
 
 export const vendorSalesAgentService = {
 
-    getSalesAgents: async (userData: any) => {
+    getSalesAgents: async (userData: any, { search, page, limit }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -30,9 +30,36 @@ export const vendorSalesAgentService = {
                 }
 
 
-                const result = await User.find({ salesAgentOwner: id })
+                const skip = (page - 1) * limit;
 
-                resolve(result)
+                const query: any = { salesAgentOwner: new mongoose.Types.ObjectId(id) }
+
+                if (search) {
+                    query.userName = { $regex: search, $options: "i" };
+
+                }
+
+
+                const [result, total] = await Promise.all([
+                    User.find(query)
+                        .sort({ createdAt: -1 })
+                        .skip(skip)
+                        .limit(limit)
+                        .lean(),
+                    User.countDocuments(query),
+                ]);
+
+                return {
+                    result,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Sales agents fetched successfully",
+                };
+
+
+
+
 
             } catch (error: any) {
 
@@ -53,6 +80,8 @@ export const vendorSalesAgentService = {
                 // if (data.role !== USER_ROLES.SALES_EXECUTIVE) {
                 //     throw new Error("Invalid role selected ");
                 // }
+
+
 
                 let vendorId
 

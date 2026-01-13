@@ -300,11 +300,11 @@ export const warehouseService = {
                         ? {
                             $match: {
                                 $or: [
-                                    // 🔤 Text fields
+                                   
                                     { "productDetails.productName": { $regex: search, $options: "i" } },
                                     { "brandDetails.name": { $regex: search, $options: "i" } },
 
-                                    // 🔢 Numeric fields (only if search is number)
+                                   
                                     ...(isNumber
                                         ? [
                                             { "productDetails.width": Number(search) },
@@ -494,14 +494,59 @@ export const warehouseService = {
         });
     },
 
-    getAllWarehouse: (userId: any) => {
+    getAllWarehouse: (userId: any, { limit, page, search }: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
             try {
 
-                const result = await Warehouse.find({ vendorId: userId, issuspended: false })
 
-                resolve(result)
+
+                const query: any = { vendorId: new mongoose.Types.ObjectId(userId) }
+                const skip = (page - 1) * limit;
+
+                if (search) {
+
+                    query.shop_name = { $regex: search, $options: "i" }
+
+                }
+
+
+                const pipeline = [
+
+                    { $match: query }
+                ]
+
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { createdAt: -1 } },
+                    { $skip: skip },
+                    { $limit: limit }
+
+                ]
+
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" }
+
+                ]
+
+
+                const [result, countResult] = await Promise.all([
+                    Warehouse.aggregate(dataPipeline as any),
+                    Warehouse.aggregate(countPipeline)
+                ])
+
+                const total = countResult[0]?.total || 0;
+
+                resolve({
+                    result,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "Warehouse fetched successfully",
+                });
+
+
 
             } catch (error: any) {
 

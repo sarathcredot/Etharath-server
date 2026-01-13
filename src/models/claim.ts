@@ -40,58 +40,68 @@ const claimSchema = new Schema<IclaimType>({
         type: String,
         required: true
     },
-    userAttchedOfficialImgs: {
+    // userAttchedOfficialImgs: {
 
-        fullTyrePicture: {
-            type: String
-        },
-        brandName: {
-            type: String
-        },
-        seriaNo: {
-            type: String
-        },
-        dOT: {
-            type: String
-        },
-        pattern: {
-            type: String
-        },
-    },
-    userAttchedDefectiveImgs: {
+    //     fullTyrePicture: {
+    //         type: String
+    //     },
+    //     brandName: {
+    //         type: String
+    //     },
+    //     seriaNo: {
+    //         type: String
+    //     },
+    //     dOT: {
+    //         type: String
+    //     },
+    //     pattern: {
+    //         type: String
+    //     },
+    // },
+    // userAttchedDefectiveImgs: {
 
-        tyreTread: {
-            type: String
-        },
-        defectPicture1: {
-            type: String
-        },
-        defectPicture2: {
-            type: String
-        },
-        innerlinePicture: {
+    //     tyreTread: {
+    //         type: String
+    //     },
+    //     defectPicture1: {
+    //         type: String
+    //     },
+    //     defectPicture2: {
+    //         type: String
+    //     },
+    //     innerlinePicture: {
 
+    //         type: String
+    //     },
+    //     treadDept1: {
+    //         type: String
+    //     },
+    //     treadDept2: {
+    //         type: String
+    //     },
+    //     treadDept3: {
+    //         type: String
+    //     },
+    //     treadDept4: {
+    //         type: String
+    //     },
+    // },
+
+
+    userAttchedImgs: [
+
+        {
             type: String
-        },
-        treadDept1: {
-            type: String
-        },
-        treadDept2: {
-            type: String
-        },
-        treadDept3: {
-            type: String
-        },
-        treadDept4: {
-            type: String
-        },
-    },
+        }
+
+    ],
+
     status: {
         type: String,
         default: "pending",
         enum: ["pending", "in-progress", "cancelled", "verified", "approved", "rejected", "completed", "deleted"]
     },
-    isDelated:{
+    isDelated: {
         type: Boolean,
         default: false
     },

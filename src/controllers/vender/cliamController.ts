@@ -12,13 +12,16 @@ export const vendorClaimController = {
     getAllClaimRequests: async (req: any, res: Response) => {
         try {
             // const userId = req.user._id; // Assuming user ID is stored in req.user
-            const { search, status, limit = 10, page = 1 } = req.query;
+            const { search, status, limit = 10, page = 1, startDate,
+                endDate } = req.query;
 
             const result = await vendorCliamService.getAllClaimRequests(req?.user, {
                 search,
                 status,
                 limit: Number(limit),
-                page: Number(page)
+                page: Number(page),
+                startDate,
+                endDate
             });
 
             handleResponse.handleSuccess(res, result, "Claims fetched successfully", 200);
@@ -61,9 +64,9 @@ export const vendorClaimController = {
         try {
             const { claimId } = req.params;
 
-            const result = await vendorCliamService.deleteClaimById(claimId);       
+            const result = await vendorCliamService.deleteClaimById(claimId);
             handleResponse.handleSuccess(res, result, "Claim deleted successfully", 200);
-        
+
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
         }

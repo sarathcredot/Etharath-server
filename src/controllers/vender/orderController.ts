@@ -17,7 +17,9 @@ export const vendorOrderController = {
                 search,
                 status,
                 limit = 10,
-                page = 1
+                page = 1,
+                startDate,
+                endDate
 
             } = req.query
 
@@ -25,7 +27,10 @@ export const vendorOrderController = {
                 search,
                 status,
                 limit: Number(limit),
-                page: Number(page)
+                page: Number(page),
+                startDate,
+                endDate,
+
             })
 
             handleResponse.handleSuccess(res, result, "order fetched successfully", 200);

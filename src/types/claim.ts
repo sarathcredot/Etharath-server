@@ -14,10 +14,11 @@ export type IclaimType = {
     status: string,
     agentStatus: string,
     claimProductQuantity: number,
-    userAttchedOfficialImgs: any,
-    userAttchedDefectiveImgs: any,
-    salesAgentAttchedOfficialImgs?: string[],
-    salesAgentAttchedDefectiveImgs?: string[],
+    // userAttchedOfficialImgs: any,
+    // userAttchedDefectiveImgs: any,
+    userAttchedImgs: any,
+    salesAgentAttchedOfficialImgs?: any,
+    salesAgentAttchedDefectiveImgs?: any,
     balanceThreshold: number,
     requestedDate: Date,
     approvedDate: Date,
@@ -41,8 +42,9 @@ export type ClaimReqType = {
     orderId: ObjectId,
     reason: string,
     claimProductQuantity: number,
-    userAttchedOfficialImgs: any,
-    userAttchedDefectiveImgs: any
+    // userAttchedOfficialImgs: any,
+    // userAttchedDefectiveImgs: any
+    userAttchedImgs: any
 
 }
 

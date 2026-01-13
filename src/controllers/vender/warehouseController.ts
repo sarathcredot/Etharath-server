@@ -202,8 +202,13 @@ export const warehouseController = {
         try {
 
             const userId = req.user._id
+            const { page = 1, limit = 10, search, status } = req.query
 
-            const result = await warehouseService.getAllWarehouse(userId)
+            const result = await warehouseService.getAllWarehouse(userId, {
+                search,
+                page: Number(page),
+                limit: Number(limit)
+            })
 
             handleResponse.handleSuccess(res, result, "Find all warehouseI successfully", 200);
 

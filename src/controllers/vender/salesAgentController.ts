@@ -11,10 +11,15 @@ export const vendorSalesAgentController = {
     getSalesAgents: async (req: any, res: Response) => {
 
         // const vendorId = req.user?.id;
+        const { search, page = 1, limit = 10 } = req.query
 
         try {
 
-            const result = await vendorSalesAgentService.getSalesAgents(req?.user);
+            const result = await vendorSalesAgentService.getSalesAgents(req?.user, {
+                search,
+                limit,
+                page
+            });
 
             handleResponse.handleSuccess(res, result, "Sales agents fetched successfully", 200);
 
