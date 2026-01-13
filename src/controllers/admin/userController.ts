@@ -55,6 +55,28 @@ export const adminUserController = {
 
         }
     },
+
+    getAllDeletedUsers: async (req: any, res: Response) => {
+        try {
+
+            const { role, limit = 10, page = 1, search, status, isSuspend } = req.query;
+
+            const venders = await adminUserService.getAllDeletedUsers(role, {
+                limit: Number(limit),
+                page: Number(page),
+                search,
+                status,
+                isSuspend
+            });
+
+            handleResponse.handleSuccess(res, venders, `Fetched all ${req.query.role} successfully`, 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
     getUserById: async (req: Request, res: Response) => {
         try {
             const { id } = req.params;

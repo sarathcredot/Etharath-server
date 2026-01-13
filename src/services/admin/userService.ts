@@ -340,6 +340,115 @@ export const
             });
         },
 
+
+        getAllDeletedUsers: async (role: string, { search, status, limit, page, isSuspend }: GetallArrgu) => {
+            return new Promise(async (resolve, reject) => {
+                try {
+
+
+                    const query: any = { role: role, isAccount_deleted: true };
+
+                    if (role !== USER_ROLES.VENDER) {
+
+                        if (search) {
+
+                            query.$or = [
+                                { userName: { $regex: search, $options: 'i' } },
+                                { email: { $regex: search, $options: 'i' } },
+                                { phoneNumber: { $regex: search, $options: 'i' } },
+                            ]
+                        }
+                    }
+
+                    if (isSuspend && isSuspend !== "all") {
+                        if (isSuspend === "active") {
+
+                            query.isSuspend = false
+                        } else {
+                            query.isSuspend = true
+                        }
+                    }
+
+
+                    if (status && status !== "all") {
+
+
+                        query.isVerified = status
+
+
+                    }
+
+
+                    const skip = (page - 1) * limit;
+
+
+                    const pipeline: any[] = [
+                        { $match: query },
+                        { $sort: { createdAt: -1 } },
+                        {
+                            $lookup: {
+                                from: "kycs",          // KYC collection name (check DB: usually 'kycs')
+                                localField: "_id",
+                                foreignField: "createdBy",
+                                as: "kycDetails"
+                            }
+                        },
+                        { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+
+                    ];
+
+                    if (role === USER_ROLES.VENDER) {
+                        if (search) {
+                            pipeline.push({
+                                $match: {
+                                    $or: [
+                                        { "kycDetails.business_name": { $regex: search, $options: "i" } },
+                                        { "kycDetails.shop_name": { $regex: search, $options: "i" } },
+                                        { "kycDetails.email": { $regex: search, $options: "i" } },
+                                        { "kycDetails.phoneNumber": { $regex: search, $options: "i" } },
+
+                                    ],
+                                },
+                            });
+                        }
+                    }
+
+                    const datapipeline: any = [...pipeline,
+                    { $skip: skip },
+                    { $limit: limit }
+                    ];
+
+                    const countpipeline: any = [...pipeline,
+                    { $count: "total" }
+                    ];
+
+                    const [users, totalCount] = await Promise.all([
+                        User.aggregate(datapipeline),
+                        User.aggregate(countpipeline)
+                    ]);
+
+                    const total = totalCount[0] ? totalCount[0].total : 0;
+
+                    resolve({
+
+                        result: users,
+                        total,
+                        currentPage: page,
+                        totalPages: Math.ceil(total / limit),
+                        message: "Users fetched successfully",
+
+                    });
+
+                    console.log("users fetched successfully", users.length);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        },
+
+
+
+
         getUserById: async (id: string) => {
             return new Promise(async (resolve, reject) => {
                 try {

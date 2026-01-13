@@ -14,6 +14,8 @@ import { validation, validationForGet } from "../../utils/validation"
 
 // get all users
 router.get("/", validationForGet(getAllUsersSchema), adminUserController.getAllUsers)
+router.get("/deleted-users", validationForGet(getAllUsersSchema), adminUserController.getAllDeletedUsers)
+
 
 // create user [vendor, retailer]
 router.post("/", adminUserController.createAUser)

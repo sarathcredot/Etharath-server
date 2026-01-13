@@ -470,7 +470,10 @@ export const adminSubscriptionService = {
                             plan_start_date: data?.plan_start_date,
                             plan_end_date: data?.plan_end_date,
                             next_billing_date: data?.plan_end_date,
-                            trial_end_date: data?.trial_end_date
+                            trial_period: data?.trial_period,
+                            trial_end_date: data?.trial_end_date,
+                            planId: data?.planId,
+                            durationType: data?.durationType
 
                         }
                     },
