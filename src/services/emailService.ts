@@ -6,17 +6,18 @@ dotenv.config();
 
 
 const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
+  host: "smtp-relay.gmail.com",
   port: 587,
-  secure: false, // important for 587
+  secure: false,
   auth: {
-    user: process.env.EMAIL,
-    pass: process.env.EMAIL_PASSWORD, // app password
+    user: process.env.EMAIL,          // Info@etarath.ai
+    pass: process.env.EMAIL_PASSWORD, // can be kept or removed
   },
-  connectionTimeout: 20000,
-  greetingTimeout: 20000,
-  socketTimeout: 20000,
+  connectionTimeout: 30000,
+  greetingTimeout: 30000,
+  socketTimeout: 30000,
 });
+
 
 
 export const emailService = {

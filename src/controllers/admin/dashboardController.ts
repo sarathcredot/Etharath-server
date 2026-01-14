@@ -54,6 +54,36 @@ export const adminDashboardController = {
         }
     },
 
+    
+    getProductTotalCountBasedTimeLine: async (req: Request, res: Response) => {
+
+        try {
+
+            const { filter = "month", role = "vendor", year = "2025", chartType = "user", order = false } = req.query
+
+
+            console.log("bo", req.query)
+
+            const result = await adminDashboardServices.getProductTotalCountBasedTimeLine({
+
+                filter: String(filter),
+                // role: String(role),
+                order: Boolean(order),
+                year: year,
+                // chartType: chartType
+            })
+
+            handleResponse.handleSuccess(res, result, "Data find succssfully ", 200)
+
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+    },
+
 
     getTotalCountBasedTimeLineOrders: async (req: Request, res: Response) => {
 
@@ -165,7 +195,7 @@ export const adminDashboardController = {
     },
 
 
-    
+
 
     getRevenuedataGraphicalByRole: async (req: Request, res: Response) => {
 

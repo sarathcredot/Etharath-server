@@ -26,7 +26,7 @@ export const adminDashboardServices = {
 
     // total and this month count of vendor , retailer , sales executives and order
 
-    getTotalAndThisMonthCount: () => {
+    getTotalAndThisMonthCountOld: () => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -185,6 +185,192 @@ export const adminDashboardServices = {
 
         })
     },
+
+    // ✅ Adds Product counts also (total / thisMonth / lastMonth) + active/deactive split if you want
+    // NOTE: Fixes a small bug in your original code: lastMonth order was returning lastMonthVenor.
+
+    getTotalAndThisMonthCount: () => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const startOfMonth = new Date();
+                startOfMonth.setDate(1);
+                startOfMonth.setHours(0, 0, 0, 0);
+
+                // this month end
+                const endOfMonth = new Date(startOfMonth);
+                endOfMonth.setMonth(endOfMonth.getMonth() + 1);
+
+                // last month range
+                const startOfLastMonth = new Date(startOfMonth);
+                startOfLastMonth.setMonth(startOfLastMonth.getMonth() - 1);
+                const endOfLastMonth = new Date(startOfMonth);
+
+                const [
+                    // Vendors
+                    totalVendors,
+                    thisMonthVendor,
+                    lastMonthVendor,
+
+                    // Retailers
+                    totalRetailers,
+                    thisMonthRetailers,
+                    lastMonthRetailer,
+
+                    // Sales Executives
+                    totalSalesExecutives,
+                    thisMonthSalesExecutives,
+                    lastMonthSalesExecutives,
+
+                    // Orders
+                    totalOrders,
+                    thisMonthOrder,
+                    lastMonthOrder,
+
+                    // ✅ Products (TOTAL / THIS MONTH / LAST MONTH)
+                    totalProducts,
+                    thisMonthProducts,
+                    lastMonthProducts,
+
+                    // ✅ Optional: active/deactive totals (based on isSuspend)
+                    activeProducts,
+                    deactiveProducts,
+
+                    // ✅ Optional: active/deactive created this month
+                    thisMonthActiveProducts,
+                    thisMonthDeactiveProducts,
+
+                    // ✅ Optional: active/deactive created last month
+                    lastMonthActiveProducts,
+                    lastMonthDeactiveProducts,
+                ] = await Promise.all([
+                    // ---------------- Vendors ----------------
+                    User.countDocuments({ role: USER_ROLES.VENDER }),
+                    User.countDocuments({
+                        role: USER_ROLES.VENDER,
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+                    User.countDocuments({
+                        role: USER_ROLES.VENDER,
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+
+                    // ---------------- Retailers ----------------
+                    User.countDocuments({ role: USER_ROLES.RETAILER }),
+                    User.countDocuments({
+                        role: USER_ROLES.RETAILER,
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+                    User.countDocuments({
+                        role: USER_ROLES.RETAILER,
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+
+                    // ---------------- Sales Executives ----------------
+                    User.countDocuments({ role: USER_ROLES.SALES_EXECUTIVE }),
+                    User.countDocuments({
+                        role: USER_ROLES.SALES_EXECUTIVE,
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+                    User.countDocuments({
+                        role: USER_ROLES.SALES_EXECUTIVE,
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+
+                    // ---------------- Orders ----------------
+                    Order.countDocuments(),
+                    Order.countDocuments({
+
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+                    Order.countDocuments({
+
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+
+                    // ---------------- ✅ Products ----------------
+                    Product.countDocuments({ addToList: true }),
+                    Product.countDocuments({
+                        addToList: true,
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+                    Product.countDocuments({
+                        addToList: true,
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+
+                    // ✅ Optional: Product active/deactive totals
+                    Product.countDocuments({ isSuspend: false }),
+                    Product.countDocuments({ isSuspend: true }),
+
+                    // ✅ Optional: this month active/deactive
+                    Product.countDocuments({
+                        isSuspend: false,
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+                    Product.countDocuments({
+                        isSuspend: true,
+                        createdAt: { $gte: startOfMonth, $lt: endOfMonth },
+                    }),
+
+                    // ✅ Optional: last month active/deactive
+                    Product.countDocuments({
+                        isSuspend: false,
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+                    Product.countDocuments({
+                        isSuspend: true,
+                        createdAt: { $gte: startOfLastMonth, $lt: endOfLastMonth },
+                    }),
+                ]);
+
+                resolve({
+                    vendor: {
+                        total: totalVendors ?? 0,
+                        thisMonth: thisMonthVendor ?? 0,
+                        lastMonth: lastMonthVendor ?? 0,
+                    },
+
+                    retailer: {
+                        total: totalRetailers ?? 0,
+                        thisMonth: thisMonthRetailers ?? 0,
+                        lastMonth: lastMonthRetailer ?? 0,
+                    },
+
+                    salesExecutives: {
+                        total: totalSalesExecutives ?? 0,
+                        thisMonth: thisMonthSalesExecutives ?? 0,
+                        lastMonth: lastMonthSalesExecutives ?? 0,
+                    },
+
+                    order: {
+                        total: totalOrders ?? 0,
+                        thisMonth: thisMonthOrder ?? 0,
+                        lastMonth: lastMonthOrder ?? 0, // ✅ fixed bug
+                    },
+
+                    // ✅ Added product block
+                    product: {
+                        total: totalProducts ?? 0,
+                        thisMonth: thisMonthProducts ?? 0,
+                        lastMonth: lastMonthProducts ?? 0,
+
+                        // Optional: active/deactive breakdown
+                        activeTotal: activeProducts ?? 0,
+                        deactiveTotal: deactiveProducts ?? 0,
+
+                        activeThisMonth: thisMonthActiveProducts ?? 0,
+                        deactiveThisMonth: thisMonthDeactiveProducts ?? 0,
+
+                        activeLastMonth: lastMonthActiveProducts ?? 0,
+                        deactiveLastMonth: lastMonthDeactiveProducts ?? 0,
+                    },
+                });
+            } catch (error: any) {
+                reject(error.message);
+            }
+        });
+    },
+
 
     // get count data for graphical display
 
@@ -573,6 +759,7 @@ export const adminDashboardServices = {
         };
     },
 
+
     getTotalCountBasedTimeLine: async ({
         filter,
         role,
@@ -817,6 +1004,250 @@ export const adminDashboardServices = {
             timeline,
         };
     },
+
+
+    // Example: Product analytics timeline (Active vs Deactive based on isSuspend)
+    // Assumes you have: import Product from "...";  (Mongoose model)
+
+    // ✅ Product timeline + summary with addToList:true applied everywhere correctly
+    // Active/Deactive based on isSuspend
+
+    getProductTotalCountBasedTimeLine: async ({
+        filter,
+        year,
+        brand,
+        category,
+        origin,
+        order, // unused
+    }: {
+        filter: any;
+        year: any;
+        brand?: any;
+        category?: any;
+        origin?: any;
+        order: any;
+    }) => {
+        const now = new Date();
+        const selectedYear = year || now.getFullYear();
+
+        let startDate: Date;
+        let endDate: Date;
+        let totalSlots = 0;
+
+        // previous period start (for summary)
+        let prevStartDate: Date;
+
+        switch (filter) {
+            case "day": {
+                startDate = new Date(selectedYear, now.getMonth(), now.getDate());
+                endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 1);
+
+                prevStartDate = new Date(startDate);
+                prevStartDate.setDate(prevStartDate.getDate() - 1);
+
+                totalSlots = 24;
+                break;
+            }
+
+            case "week": {
+                startDate = new Date(now);
+                startDate.setDate(startDate.getDate() - 28);
+                endDate = now;
+
+                prevStartDate = new Date(startDate);
+                prevStartDate.setDate(prevStartDate.getDate() - 28);
+
+                totalSlots = 4;
+                break;
+            }
+
+            case "month": {
+                startDate = new Date(selectedYear, 0, 1);
+                endDate = new Date(selectedYear + 1, 0, 1);
+
+                prevStartDate = new Date(selectedYear - 1, 0, 1);
+
+                totalSlots = 12;
+                break;
+            }
+
+            case "year": {
+                startDate = new Date(selectedYear - 4, 0, 1);
+                endDate = new Date(selectedYear + 1, 0, 1);
+
+                prevStartDate = new Date(selectedYear - 9, 0, 1);
+
+                totalSlots = 5;
+                break;
+            }
+
+            default: {
+                startDate = new Date(selectedYear, 0, 1);
+                endDate = new Date(selectedYear + 1, 0, 1);
+
+                prevStartDate = new Date(selectedYear - 1, 0, 1);
+
+                totalSlots = 12;
+                filter = "month";
+                break;
+            }
+        }
+
+        // ✅ Timeline matchStage: includes addToList:true
+        const matchStage: any = {
+            createdAt: { $gte: startDate, $lt: endDate },
+            addToList: true,
+            ...(brand ? { brand } : {}),
+            ...(category ? { category } : {}),
+            ...(origin ? { origin } : {}),
+        };
+
+        const rawData = await Product.aggregate([
+            { $match: matchStage },
+
+            // ✅ statusNormalized: active | deactive (based on isSuspend)
+            {
+                $addFields: {
+                    statusNormalized: {
+                        $cond: [{ $eq: ["$isSuspend", true] }, "deactive", "active"],
+                    },
+                },
+            },
+
+            // ✅ slot creation based on filter
+            {
+                $addFields: {
+                    slot: {
+                        $switch: {
+                            branches: [
+                                // day: 0-23
+                                { case: { $eq: [filter, "day"] }, then: { $hour: "$createdAt" } },
+
+                                // week: 0-3 (relative, last 28 days)
+                                {
+                                    case: { $eq: [filter, "week"] },
+                                    then: {
+                                        $floor: {
+                                            $divide: [
+                                                {
+                                                    $dateDiff: {
+                                                        startDate: startDate,
+                                                        endDate: "$createdAt",
+                                                        unit: "day",
+                                                    },
+                                                },
+                                                7,
+                                            ],
+                                        },
+                                    },
+                                },
+
+                                // month: 0-11
+                                {
+                                    case: { $eq: [filter, "month"] },
+                                    then: { $subtract: [{ $month: "$createdAt" }, 1] },
+                                },
+
+                                // year: 0-4 (relative to selectedYear-4)
+                                {
+                                    case: { $eq: [filter, "year"] },
+                                    then: { $subtract: [{ $year: "$createdAt" }, selectedYear - 4] },
+                                },
+                            ],
+                            default: { $subtract: [{ $month: "$createdAt" }, 1] },
+                        },
+                    },
+                },
+            },
+
+            // ✅ IMPORTANT: remove out-of-range buckets
+            { $match: { slot: { $gte: 0, $lt: totalSlots } } },
+
+            // group by slot + status
+            {
+                $group: {
+                    _id: { slot: "$slot", status: "$statusNormalized" },
+                    count: { $sum: 1 },
+                },
+            },
+        ]);
+
+        // ✅ Build timeline skeleton
+        const timeline: any[] = [];
+        for (let i = 0; i < totalSlots; i++) {
+            let periodValue: number;
+
+            if (filter === "day") periodValue = i; // hour 0..23
+            else if (filter === "week") periodValue = i + 1; // week 1..4
+            else if (filter === "month") periodValue = i + 1; // month 1..12
+            else periodValue = selectedYear - 4 + i; // year labels
+
+            timeline.push({
+                period: periodValue,
+                active: 0,
+                deactive: 0,
+                total: 0,
+            });
+        }
+
+        // ✅ Fill timeline
+        rawData.forEach((item: any) => {
+            const index = item._id.slot;
+            if (index >= 0 && index < timeline.length) {
+                const statusKey = item._id.status; // active | deactive
+                if (timeline[index][statusKey] !== undefined) {
+                    timeline[index][statusKey] = item.count;
+                }
+                timeline[index].total += item.count;
+            }
+        });
+
+        // ✅ Summary filters: includes addToList:true
+        const summaryMatch: any = {
+            addToList: true,
+            ...(brand ? { brand } : {}),
+            ...(category ? { category } : {}),
+            ...(origin ? { origin } : {}),
+        };
+
+        // ✅ DYNAMIC SUMMARY (all use addToList:true via summaryMatch)
+        const [
+            currentPeriod,
+            previousPeriod,
+            totalProducts,
+            activeProducts,
+            deactiveProducts,
+        ] = await Promise.all([
+            Product.countDocuments({
+                ...summaryMatch,
+                createdAt: { $gte: startDate, $lt: endDate },
+            }),
+            Product.countDocuments({
+                ...summaryMatch,
+                createdAt: { $gte: prevStartDate, $lt: startDate },
+            }),
+            Product.countDocuments(summaryMatch),
+            Product.countDocuments({ ...summaryMatch, isSuspend: false }),
+            Product.countDocuments({ ...summaryMatch, isSuspend: true }),
+        ]);
+
+        return {
+            summary: {
+                currentPeriod,
+                previousPeriod,
+                totalProducts,
+                activeProducts,
+                deactiveProducts,
+                filter,
+                startDate,
+                endDate,
+            },
+            timeline,
+        };
+    },
+
+
 
 
 
@@ -1212,6 +1643,70 @@ export const adminDashboardServices = {
 
                     resolve(result)
                 }
+
+                else if (filter === "product") {
+                    const result = await Order.aggregate([
+                        // Optional: ignore cancelled/deleted orders
+                        {
+                            $match: {
+                                status: { $nin: ["cancelled", "deleted"] },
+                                stockIdByVendor: { $ne: null },
+                            },
+                        },
+
+                        // 1) join stock collection to get productId
+                        {
+                            $lookup: {
+                                from: "productstocksvenders", // ✅ must match your real collection name
+                                localField: "stockIdByVendor",
+                                foreignField: "_id",
+                                as: "stock",
+                            },
+                        },
+                        { $unwind: "$stock" },
+
+                        // 2) group by productId and count orders + sum quantity
+                        {
+                            $group: {
+                                _id: "$stock.productId",
+                                orderCount: { $sum: 1 },
+                                totalQuantity: { $sum: "$quantity" },
+                                totalRevenue: { $sum: "$totalPrice" },
+                            },
+                        },
+
+                        // 3) sort highest first
+                        { $sort: { orderCount: -1 } },
+
+                        // 4) join products to get productName
+                        {
+                            $lookup: {
+                                from: "products",
+                                localField: "_id",
+                                foreignField: "_id",
+                                as: "product",
+                            },
+                        },
+                        { $unwind: "$product" },
+
+                        // 5) output format
+                        {
+                            $project: {
+                                _id: 0,
+                                productId: "$_id",
+                                productName: "$product.productName",
+                                orderCount: 1,
+                                totalQuantity: 1,
+                                totalRevenue: 1,
+                                isSuspend: "$product.isSuspend",
+                            },
+                        },
+
+                        { $limit: 7 },
+                    ]);
+                    return resolve(result);
+                }
+
                 else {
 
                     resolve([])
