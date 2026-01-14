@@ -6,7 +6,7 @@ dotenv.config();
 
 
 const transporter = nodemailer.createTransport({
-  host: "smtp-relay.gmail.com",
+  host: "smtp.gmail.com",
   port: 587,
   secure: false,
   auth: {

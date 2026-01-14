@@ -15,7 +15,6 @@ import salesAgent from "./routers/salesAgent"
 import fileUploadRouter from "./routers/fileuploadDO"
 import commonRouetr from "./routers/common"
 import { emailService } from "./services/emailService"
-import { sendEmail, verifyMailer } from "./services/newMail"
 
 // cron job 
 
@@ -98,29 +97,7 @@ app.use("/api/retailer", retailerRoute)
 
 
 
-// mail new setup 
 
-verifyMailer()
-  .then(() => console.log("Mailer verified ✅"))
-  .catch((err) => {
-    console.error("Mailer verify failed ❌", err.message);
-    process.exit(1);
-  });
-
-app.post("/email/test", async (req, res) => {
-  try {
-    const result = await sendEmail({
-      to: "sarathsarath93366@gmail.com",
-      subject: "Test email",
-      text: "Hello from production Nodemailer!",
-      html: "<p>Hello from <b>production Nodemailer</b>!</p>",
-    });
-
-    res.json({ ok: true, result });
-  } catch (e: any) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
 
 
 
