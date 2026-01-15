@@ -7,7 +7,7 @@ import { instantQuoteController } from "../../controllers/retailer/instantQuoteC
 
 
 
-
+router.get("/all-product", instantQuoteController.getAllProduct)
 router.post("/instant-quote", instantQuoteController.CreateInstantQuote)
 router.post("/official-quote", instantQuoteController.CreateOfficialQuote)
 router.get("/all-quotes", instantQuoteController.getAllQuotes)

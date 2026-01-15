@@ -69,7 +69,23 @@ export const instantQuoteController = {
 
             handleResponse.handleError(res, "", error, 500);
         }
-    }
+    },
+
+    getAllProduct: async (req: Request, res: Response) => {
+        try {
+            
+            const result = await instantQuoteService.getAllProduct();
+           
+            handleResponse.handleSuccess(res, result, "All product stock find successfully", 200);
+       
+        } catch (error: any) {
+
+           
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
+
 
 
 }

@@ -36,11 +36,23 @@ const InstantQuoteSchema = new Schema<IInstantQuote>(
 
         productDetail: [
             {
-                productId: {
-                    type: Schema.Types.ObjectId,
-                    ref: "ProductStocksVendor",
-                    
+                productName: {
+                    type: String,
                 },
+                brandName: {
+                    type: String,
+                },
+                width: {
+                    type: Number,
+                },
+                height: {
+                    type: Number,
+                },
+                size: {
+
+                    type: String,
+                },
+
                 price: { type: Number },
                 quantity: { type: Number },
                 tax: { type: Number, default: 0 },
