@@ -5,19 +5,30 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 
+// const transporter = nodemailer.createTransport({
+//   host: "smtp.gmail.com",
+//   port: 587,
+//   secure: false,
+//   auth: {
+//     user: process.env.EMAIL,          // Info@etarath.ai
+//     pass: process.env.EMAIL_PASSWORD, // can be kept or removed
+//   },
+//   connectionTimeout: 30000,
+//   greetingTimeout: 30000,
+//   socketTimeout: 30000,
+// });
+
+
+
 const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
+  host: "smtp-relay.gmail.com",
   port: 587,
   secure: false,
-  auth: {
-    user: process.env.EMAIL,          // Info@etarath.ai
-    pass: process.env.EMAIL_PASSWORD, // can be kept or removed
-  },
+  requireTLS: true,
   connectionTimeout: 30000,
   greetingTimeout: 30000,
   socketTimeout: 30000,
 });
-
 
 
 export const emailService = {
