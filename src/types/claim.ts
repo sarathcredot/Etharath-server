@@ -32,7 +32,10 @@ export type IclaimType = {
     createdBy: ObjectId,
     warehouseId: ObjectId,
     isDelated: boolean,
-    deletedDate: Date
+    deletedDate: Date,
+    Rtd:number,
+    Otd:number,
+    refundAmount:number
 }
 
 

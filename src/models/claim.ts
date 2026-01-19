@@ -197,6 +197,15 @@ const claimSchema = new Schema<IclaimType>({
         type: Schema.Types.ObjectId,
         ref: "User",
 
+    },
+    Rtd: {
+        type: Number
+    },
+    Otd: {
+        type: Number
+    },
+    refundAmount: {
+        type: Number
     }
 
 },

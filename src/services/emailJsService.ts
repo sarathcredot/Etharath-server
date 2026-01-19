@@ -28,8 +28,8 @@ export const sentEmail = ({ subject, to, html }: any) => {
             resolve(response);
         } catch (error: any) {
             console.error("EmailJS error:", error);
-            // resolve({})
-            reject(error?.text || error?.message || error);
+            resolve({})
+            // reject(error?.text || error?.message || error);
         }
     });
 };
