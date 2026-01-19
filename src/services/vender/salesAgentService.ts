@@ -49,13 +49,13 @@ export const vendorSalesAgentService = {
                     User.countDocuments(query),
                 ]);
 
-                return {
+                resolve ({
                     result,
                     total,
                     currentPage: page,
                     totalPages: Math.ceil(total / limit),
                     message: "Sales agents fetched successfully",
-                };
+                });
 
 
 
