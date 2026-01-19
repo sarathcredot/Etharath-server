@@ -35,7 +35,14 @@ export const warehouseController = {
 
             // const userId = req?.user?._id;
 
-            const result = await warehouseService.getWarehousesByVendorId(req?.user);
+            const { search, page = 1, limit = 10, status } = req.query
+
+            const result = await warehouseService.getWarehousesByVendorId(req?.user, {
+                search,
+                status,
+                page: Number(page),
+                limit: Number(limit)
+            });
 
             handleResponse.handleSuccess(res, result, "Warehouses fetched successfully", 200);
 

@@ -86,7 +86,7 @@ export const warehouseService = {
     },
 
     // get all warehouses by vendorId
-    getWarehousesByVendorId: async (userData: any) => {
+    getWarehousesByVendorId: async (userData: any, { search, limit, page, status }: GetallArrgu) => {
         return new Promise(async (resolve, reject) => {
             try {
 
@@ -115,16 +115,49 @@ export const warehouseService = {
                         };
                     }
 
-
                 } else {
 
                     query.vendorId = userData?._id
                 }
 
 
+                // search 
 
-                const warehouses = await Warehouse.find(query).sort({ createdAt: -1 });
-                resolve(warehouses);
+                if (search) {
+
+                    query.shop_name = { $regex: search, $options: "i" }
+                }
+
+                // filter
+
+                if (status && status !== "all") {
+                    if (status === "active") {
+
+                        query.issuspended = false
+                    } else {
+
+                        query.issuspended = true
+                    }
+                }
+
+                const skip = (page - 1) * limit;
+
+                const [result, total] = await Promise.all([
+                    Warehouse.find(query)
+                        .sort({ createdAt: -1 })
+                        .skip(skip)
+                        .limit(limit)
+                        .lean(),
+                    Warehouse.countDocuments(query),
+                ]);
+
+                resolve({
+                    result,
+                    total,
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    message: "",
+                });
 
             } catch (error: any) {
 
@@ -300,11 +333,11 @@ export const warehouseService = {
                         ? {
                             $match: {
                                 $or: [
-                                   
+
                                     { "productDetails.productName": { $regex: search, $options: "i" } },
                                     { "brandDetails.name": { $regex: search, $options: "i" } },
 
-                                   
+
                                     ...(isNumber
                                         ? [
                                             { "productDetails.width": Number(search) },
