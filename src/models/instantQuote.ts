@@ -13,8 +13,8 @@ const InstantQuoteSchema = new Schema<IInstantQuote>(
             required: true,
         },
         quoteDetails: {
-            quoteNumber: { type: String, required: true },
-            quoteValidity: { type: Date, required: true },
+            quoteNumber: { type: String, required: true,unique: true },
+            quoteValidity: { type: String, required: true },
             quoteDate: { type: Date, required: true },
             expiryDate: { type: Date, required: true },
             paymentType: { type: String, required: true },
@@ -76,6 +76,7 @@ const InstantQuoteSchema = new Schema<IInstantQuote>(
         },
 
         quoteType: { type: String, required: true, enum: ["instant", "official"] },
+        pdf: { type: String},
     },
     { timestamps: true }
 );
