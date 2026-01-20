@@ -14,6 +14,8 @@ import { Product } from "../../models/product";
 import { any } from "zod";
 import { Parser } from "json2csv";
 import { User } from "../../models/user";
+import { format } from "@fast-csv/format";
+import { Response } from "express";
 
 
 
@@ -382,7 +384,7 @@ export const buikImportService = {
                                 size: row.size?.trim(),
                                 description: row.description?.trim(),
                                 features,
-                                addToList:true,
+                                addToList: true,
                                 createdBY: null
                             });
 
@@ -398,7 +400,7 @@ export const buikImportService = {
         });
     },
 
-    exportUserData: (role: any) => {
+    exportUserDataOld: (role: any) => {
         return new Promise(async (resolve, reject) => {
             try {
                 const matchUser: any = {
@@ -531,6 +533,142 @@ export const buikImportService = {
             }
         });
     },
+
+
+    streamUserData: async (role: any, res: Response) => {
+        const matchUser: any = {
+            role,
+            isAccount_deleted: false,
+        };
+
+        const safePhone = (v: any) => (v ? `="${String(v)}"` : "");
+
+        // ✅ Use $count in lookup to avoid building big arrays
+        const pipeline: any[] = [
+            { $match: matchUser },
+
+            // KYC
+            {
+                $lookup: {
+                    from: "kycs",
+                    localField: "_id",
+                    foreignField: "createdBy",
+                    as: "kycDetais",
+                },
+            },
+            { $unwind: { path: "$kycDetais", preserveNullAndEmptyArrays: true } },
+
+            // Orders count
+            {
+                $lookup: {
+                    from: "orders",
+                    let: { uid: "$_id" },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $eq: [role === "vendor" ? "$vendorId" : "$userId", "$$uid"],
+                                },
+                            },
+                        },
+                        { $count: "count" },
+                    ],
+                    as: "ordersAgg",
+                },
+            },
+            {
+                $addFields: {
+                    orderCount: {
+                        $ifNull: [{ $arrayElemAt: ["$ordersAgg.count", 0] }, 0],
+                    },
+                },
+            },
+
+            // Claims count
+            {
+                $lookup: {
+                    from: "claims",
+                    let: { uid: "$_id" },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $eq: [role === "vendor" ? "$vendorId" : "$userId", "$$uid"],
+                                },
+                            },
+                        },
+                        { $count: "count" },
+                    ],
+                    as: "claimsAgg",
+                },
+            },
+            {
+                $addFields: {
+                    claimCount: {
+                        $ifNull: [{ $arrayElemAt: ["$claimsAgg.count", 0] }, 0],
+                    },
+                },
+            },
+
+            {
+                $project: {
+                    userName: 1,
+                    email: 1,
+                    phoneNumber: 1,
+                    role: 1,
+                    createdAt: 1,
+                    orderCount: 1,
+                    claimCount: 1,
+                    kycDetais: 1,
+                    // ordersAgg: 0,
+                    // claimsAgg: 0,
+                },
+            },
+
+            { $sort: { createdAt: -1 } },
+        ];
+
+        const fileName = `users_export_${role}_${new Date().toISOString().slice(0, 10)}.csv`;
+
+        // ✅ Set headers first
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+        // ✅ Create CSV stream + headers same as your fields
+        const csvStream = format({ headers: true });
+        csvStream.pipe(res);
+
+        // ✅ Stream Mongo aggregation results (no rows array)
+        let index = 1;
+        const cursor: any = User.aggregate(pipeline).cursor({ batchSize: 500 });
+
+        cursor.on("data", (item: any) => {
+            csvStream.write({
+                "#": index++,
+                "Business Name":
+                    item.kycDetais?.business_name || item.kycDetais?.shop_name || "",
+                "Contact Person": item.userName || "",
+                Email: item.kycDetais?.email || item.email || "",
+                "Phone Number": safePhone(item.kycDetais?.phoneNumber || item.phoneNumber || ""),
+                Location: item.kycDetais?.location || item.kycDetais?.shop_location || "",
+                "Order Count": item.orderCount ?? 0,
+                "Claim Count": item.claimCount ?? 0,
+            });
+        });
+
+        cursor.on("end", () => {
+            csvStream.end(); // finishes response
+        });
+
+        cursor.on("error", (err: any) => {
+            console.error("Export cursor error:", err);
+            try { csvStream.end(); } catch (_) { }
+            try { res.end(); } catch (_) { }
+        });
+    },
+
+
+
 
 
 

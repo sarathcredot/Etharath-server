@@ -261,15 +261,15 @@ export const adminOrderService = {
                     status: status
                 };
 
-                if (status === "in-progress") {
+                // if (status === "in-progress") {
 
-                    if (!assignedTo) {
-                        throw new Error("Assigned to sales agent is required for in-progress status");
-                    }
+                //     // if (!assignedTo) {
+                //     //     throw new Error("Assigned to sales agent is required for in-progress status");
+                //     // }
 
-                    updateFields.assignedToSalesAgent = assignedTo;
-                    updateFields
-                }
+                //     updateFields.assignedToSalesAgent = assignedTo;
+                //     updateFields
+                // }
 
                 if (status === "delivered") {
                     updateFields.deliveryDate = new Date();

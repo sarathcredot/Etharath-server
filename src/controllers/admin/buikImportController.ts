@@ -119,12 +119,12 @@ export const buikImportController = {
 
             const { role } = req.query
 
-            const result: any = await buikImportService.exportUserData(role)
+            const result: any = await buikImportService.streamUserData(role,res)
 
-            res.setHeader("Content-Type", "text/csv; charset=utf-8");
-            res.setHeader("Content-Disposition", `attachment; filename="${result.fileName}"`);
+            // res.setHeader("Content-Type", "text/csv; charset=utf-8");
+            // res.setHeader("Content-Disposition", `attachment; filename="${result.fileName}"`);
 
-            return res.status(200).send(result.csv);
+            // return res.status(200).send(result.csv);
             // handleResponse.handleSuccess(res, result.csv, " User data exported  successfully", 200);
 
 

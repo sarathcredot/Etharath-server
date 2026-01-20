@@ -10,6 +10,7 @@ import { text } from "stream/consumers"
 import { VendorEmployee } from "../../models/vendorEmployee"
 import { Kyc } from "../../models/kyc"
 import { error } from "console"
+import { sentEmail } from "../emailJsService"
 
 
 
@@ -223,7 +224,7 @@ export const authService = {
 
 
 
-    verifyOtp: (data: { emailOrPhoneNumber: string, otp: string,register?:boolean }) => {
+    verifyOtp: (data: { emailOrPhoneNumber: string, otp: string, register?: boolean }) => {
 
         return new Promise(async (resolve, reject) => {
 
@@ -246,7 +247,7 @@ export const authService = {
                 const vendorEmployee = await VendorEmployee.findOne(query);
 
 
-                const userExit: any = vendor||user || vendorEmployee;
+                const userExit: any = vendor || user || vendorEmployee;
 
 
 
@@ -255,31 +256,31 @@ export const authService = {
                     throw new Error("User not found")
 
                 }
-                if(!data.register){
+                if (!data.register) {
 
-                    
+
                     const checkOtpRequested = await Otp.findOne({ userId: userExit._id })
                     if (!checkOtpRequested) {
-                        
+
                         throw new Error("No OTP request found")
                     }
-                    
+
                     if (new Date() > checkOtpRequested.expiresAt) {
                         throw new Error('OTP has expired');
                     }
-                    
+
                     if (checkOtpRequested.otp !== data.otp) {
                         throw new Error('Invalid OTP');
                     }
-                    
+
                     if (!process.env.JWT_SECRET) {
                         throw new Error("JWT_SECRET is not defined in environment variables");
                     }
-                    
+
                     await Otp.findByIdAndDelete({ _id: checkOtpRequested._id })
                 }
 
-                console.log("_id",  userExit._id,)
+                console.log("_id", userExit._id,)
 
 
                 const token = jwt.sign(
@@ -352,41 +353,42 @@ export const authService = {
 
                 // send otp in email
                 console.log("sending otp email for forget password ", userExit)
-
-                await emailService.sendNotificationEmail({
+                
+                await sentEmail({
                     to: userExit.email,
                     subject: "Etarath - Password Reset OTP ",
-                    html: `
-  <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
-    <h2 style="color: #1a73e8; text-align: center; margin-bottom: 20px;">Password Reset Verification</h2>
-    <p style="font-size: 15px; line-height: 1.6;">
-      Hello, 
-      <br /><br />
-      We received a request to reset your account password. Please use the following one-time password (OTP) to complete the process:
-    </p>
+                    html: `<div
+                        style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
+                        <h2 style="color: black; text-align: center; margin-bottom: 20px;">Password Reset Verification</h2>
+                        <p style="font-size: 15px; line-height: 1.6;">
+                            Hello,
+                            <br /><br />
+                            We received a request to reset your account password. Please use the following one-time password (OTP) to
+                            complete the process:
+                        </p>
+                
+                        <div style="text-align: center; margin: 25px 0;">
+                            <span
+                                style="display: inline-block; font-size: 22px; font-weight: bold; letter-spacing: 2px; color: black; background: #FE5000; padding: 12px 25px; border-radius: 6px;">
+                                ${otpData.otp}
+                            </span>
+                        </div>
+                
+                        <p style="font-size: 15px; line-height: 1.6;">
+                            This OTP will expire in <strong>10 minutes</strong>.
+                            If you did not request a password reset, please ignore this email — your account will remain secure.
+                        </p>
+                
+                        <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
+                
+                        <p style="font-size: 13px; color: #555; text-align: center;">
+                            Thank you,<br />
+                            <strong>The Support Team</strong><br />
+                            <span style="color: #1a73e8;">Etarath</span>
+                        </p>
+                    </div>`
+                });
 
-    <div style="text-align: center; margin: 25px 0;">
-      <span style="display: inline-block; font-size: 22px; font-weight: bold; letter-spacing: 2px; color: #0f9d58; background: #e9f7ef; padding: 12px 25px; border-radius: 6px;">
-        ${otpData.otp}
-      </span>
-    </div>
-
-    <p style="font-size: 15px; line-height: 1.6;">
-      This OTP will expire in <strong>10 minutes</strong>. 
-      If you did not request a password reset, please ignore this email — your account will remain secure.
-    </p>
-
-    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
-
-    <p style="font-size: 13px; color: #555; text-align: center;">
-      Thank you,<br />
-      <strong>The Support Team</strong><br />
-      <span style="color: #1a73e8;">Etarath</span>
-    </p>
-  </div>
-`
-
-                })
                 resolve("OTP sent to your registered mobile number")
 
             } catch (error: any) {
@@ -483,6 +485,7 @@ export const authService = {
             }
         })
     },
+    
     requestRegisterOtp: (emailOrPhoneNumber: string) => {
 
         return new Promise(async (resolve, reject) => {
@@ -490,24 +493,24 @@ export const authService = {
             try {
 
                 const [userExist, kycExist] = await Promise.all([
-                User.findOne({
-                    $or: [
-                    { email: emailOrPhoneNumber },
-                    { phoneNumber: emailOrPhoneNumber }
-                    ]
-                }),
-                Kyc.findOne({
-                    $or: [
-                    { email: emailOrPhoneNumber },
-                    { phoneNumber: emailOrPhoneNumber }
-                    ]
-                })
+                    User.findOne({
+                        $or: [
+                            { email: emailOrPhoneNumber },
+                            { phoneNumber: emailOrPhoneNumber }
+                        ]
+                    }),
+                    Kyc.findOne({
+                        $or: [
+                            { email: emailOrPhoneNumber },
+                            { phoneNumber: emailOrPhoneNumber }
+                        ]
+                    })
                 ]);
 
                 if (userExist || kycExist) {
                     throw new Error("User found with this credentials");
                 }
-                
+
                 await Otp.deleteOne({ emailOrPhoneNumber: emailOrPhoneNumber })
                 const otp = genarateOtp()
                 const expiresAt = new Date();

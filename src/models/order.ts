@@ -134,6 +134,10 @@ const orderSchema = new Schema<IorderType>({
     { timestamps: true }
 )
 
+orderSchema.index({ vendorId: 1 });
+orderSchema.index({ userId: 1 });
+
+
 
 export const Order = model("Order", orderSchema)
 

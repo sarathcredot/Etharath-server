@@ -214,6 +214,8 @@ const claimSchema = new Schema<IclaimType>({
     }
 );
 
+claimSchema.index({ vendorId: 1 });
+claimSchema.index({ userId: 1 });
 
 
 

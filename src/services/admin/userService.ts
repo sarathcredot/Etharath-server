@@ -7,6 +7,7 @@ import { emailService } from "../emailService";
 import { GetallArrgu } from "../../types/product";
 import { TargetSalesAgent } from "../../models/targetSalesAgent";
 import moment from "moment";
+import { sentEmail } from "../emailJsService";
 
 
 
@@ -139,90 +140,130 @@ export const
                         });
 
                         await newTargetDoc.save();
-
-
                     }
 
+                    // sent mail
 
+                    if (user.role === USER_ROLES.RETAILER) {
 
-                    await emailService.sendNotificationEmail({
-                        to: user?.email,
-                        subject: "Welcome to Etarath – Your Account  Has Been Successfully Created",
-                        html: `<!DOCTYPE html>
-                    <html>
-                    
-                    <head>
-                        <meta charset="UTF-8">
-                        <title>Welcome to Etarath</title>
-                    </head>
-                    
-                    <body style="margin:0; padding:0; background-color:#f4f6f8; font-family:Arial, Helvetica, sans-serif;">
-                    
-                        <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f8; padding:20px 0;">
-                            <tr>
-                                <td align="center">
-                    
-                                    <table width="600" cellpadding="0" cellspacing="0"
-                                        style="background:#ffffff; border-radius:8px; overflow:hidden;">
-                    
-                                        <!-- Header -->
-                                        <tr>
-                                            <td style="background:#FF600F; padding:20px; text-align:center;">
-                                                <h2 style="margin:0; color:#000000; font-size:22px;">Welcome to Etarath</h2>
-                                            </td>
-                                        </tr>
-                    
-                                        <!-- Body Content -->
-                                        <tr>
-                                            <td style="padding:25px 30px; color:#333333; font-size:15px; line-height:1.6;">
-                    
-                                                <p>Dear <strong>${user?.userName}</strong>,</p>
-                    
-                                                <p>
-                                                    We are pleased to inform you that your <strong>Etarath</strong> account has been
-                                                    successfully
-                                                    created by our admin team.
-                                                </p>
-                    
-                                                <p>
-                                                    You can now log in to your dashboard and start exploring our B2B tyre trading platform.
-                                                </p>
-                    
-                                                <h3 style="font-size:16px; margin-top:20px;">Your Login Details:</h3>
-                    
-                                               
-                                                <p><strong>Registered phoneNumber:</strong> ${user?.phoneNumber}</p>
-                                                
-                    
-                                                <p style="margin-top:20px;">
-                                                    If you have any questions or need assistance, feel free to contact our support team.
-                                                </p>
-                    
-                                                <p>
-                                                    Welcome to Etarath!<br>
-                                                    <strong>Team Etarath</strong>
-                                                </p>
-                    
-                                            </td>
-                                        </tr>
-                    
-                                        <!-- Footer -->
-                                        <tr>
-                                            <td style="background:#f7f8fa; padding:12px; text-align:center; font-size:12px; color:#777;">
-                                                © 2025 Etarath. All rights reserved.
-                                            </td>
-                                        </tr>
-                    
-                                    </table>
-                    
-                                </td>
-                            </tr>
-                        </table>
-                    
-                    </body>
-                    
-                    </html>`
-                    })
+                        await sentEmail({
+                            to: user?.email,
+                            subject: "Welcome to Etarath – Your Account  Has Been Successfully Created",
+                            html: ` <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+        style="background-color:#f4f6f8; padding:20px 0; margin:0;">
+        <tr>
+            <td align="center" style="padding:0 12px;">
+
+                <!--[if mso]>
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0">
+        <tr><td>
+      <![endif]-->
+
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0"
+                    style="width:100%; max-width:600px; background:#ffffff; border-radius:8px; overflow:hidden; margin:0 auto;">
+
+                    <style>
+                        @media screen and (max-width: 620px) {
+                            .px {
+                                padding-left: 16px !important;
+                                padding-right: 16px !important;
+                            }
+
+                            .py {
+                                padding-top: 16px !important;
+                                padding-bottom: 16px !important;
+                            }
+
+                            .h2 {
+                                font-size: 20px !important;
+                                line-height: 26px !important;
+                            }
+
+                            .text {
+                                font-size: 15px !important;
+                                line-height: 22px !important;
+                            }
+                        }
+                    </style>
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="background:#FF600F; padding:20px; text-align:center;" class="px">
+                            <h2 class="h2"
+                                style="margin:0; color:#000000; font-size:22px; line-height:28px; font-family:Arial, Helvetica, sans-serif;">
+                                Welcome to Etarath
+                            </h2>
+                        </td>
+                    </tr>
+
+                    <!-- Body -->
+                    <tr>
+                        <td class="px py"
+                            style="padding:25px 30px; color:#333333; font-size:15px; line-height:1.6; font-family:Arial, Helvetica, sans-serif;">
+
+                            <p class="text">Dear <strong>${user?.userName}</strong>,</p>
+
+                            <p class="text">
+                                We are pleased to inform you that your <strong>Etarath</strong> account has been
+                                successfully
+                                created by our admin team.
+                            </p>
+
+                            <p class="text">
+                                You can now log in to your dashboard and start exploring our B2B tyre trading platform.
+                            </p>
+
+                            <!-- Login Button -->
+                            <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"
+                                style="margin:22px auto;">
+                                <tr>
+                                    <td align="center" bgcolor="#FF600F" style="border-radius:4px;">
+                                        <a href="https://rpanel.etarath.ai/" target="_blank" style="display:inline-block; padding:12px 26px; font-family:Arial, Helvetica, sans-serif;
+                     font-size:15px; font-weight:bold; color:#000000; text-decoration:none;">
+                                            Login to Etarath
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <h3 style="font-size:16px; margin-top:20px;">Your Login Details:</h3>
+
+                            <p class="text">
+                                <strong>Registered phoneNumber:</strong> ${user?.phoneNumber}
+                            </p>
+
+                            <p class="text" style="margin-top:20px;">
+                                If you have any questions or need assistance, feel free to contact our support team.
+                            </p>
+
+                            <p class="text">
+                                Welcome to Etarath!<br>
+                                <strong>Team Etarath</strong>
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background:#f7f8fa; padding:12px; text-align:center; font-size:12px; color:#777;">
+                            © 2025 Etarath. All rights reserved.
+                        </td>
+                    </tr>
+
+                </table>
+
+                <!--[if mso]>
+        </td></tr>
+      </table>
+      <![endif]-->
+
+            </td>
+        </tr>
+    </table>`
+                        })
+                    }
+
 
                     resolve(user)
 

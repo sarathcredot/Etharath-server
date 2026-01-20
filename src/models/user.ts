@@ -92,6 +92,9 @@ const UserSchema = new Schema<IUserType>({
 
 }, { timestamps: true });
 
+UserSchema.index({ role: 1, isAccount_deleted: 1, createdAt: -1 });
+
+
 export const User = model<IUserType>('User', UserSchema);
 
 

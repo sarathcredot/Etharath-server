@@ -251,18 +251,18 @@ export const adminCliamService = {
 
 
 
-                if (data.status === ClaimStatus.IN_PROGRESS) {
+                // if (data.status === ClaimStatus.IN_PROGRESS) {
 
-                    if (!data.assignedto) {
+                //     if (!data.assignedto) {
 
-                        throw new Error("please assign to a sales agent")
-                    }
+                //         throw new Error("please assign to a sales agent")
+                //     }
 
 
-                    updateData.checkingRemarks = data.checkingRemarks
-                    updateData.assignedToSalesAgent = data.assignedto
-                    updateData.assignedDate = new Date()
-                }
+                //     updateData.checkingRemarks = data.checkingRemarks
+                //     updateData.assignedToSalesAgent = data.assignedto
+                //     updateData.assignedDate = new Date()
+                // }
 
 
 
@@ -289,12 +289,12 @@ export const adminCliamService = {
 
                 if (data.status === ClaimStatus.VERIFIED) {
 
-                    if (data.attachedImgs.length === 0) {
+                    // if (data.attachedImgs.length === 0) {
 
-                        throw new Error("add stock images")
-                    }
+                    //     throw new Error("add stock images")
+                    // }
 
-                    updateData.salesAgentAttchedImgUrls = data.attachedImgs
+                    // updateData.salesAgentAttchedImgUrls = data.attachedImgs
                     updateData.verifiedData = new Date()
 
 

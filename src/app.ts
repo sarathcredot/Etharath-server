@@ -82,35 +82,36 @@ app.get("/emailjs", async (req, res) => {
     await sentEmail({
       to: "sarathsarath93366@gmail.com",
       subject: "Your OTP",
-      html: `
-  <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
-    <h2 style="color: #1a73e8; text-align: center; margin-bottom: 20px;">Password Reset Verification</h2>
-    <p style="font-size: 15px; line-height: 1.6;">
-      Hello, 
-      <br /><br />
-      We received a request to reset your account password. Please use the following one-time password (OTP) to complete the process:
-    </p>
+      html: `<div
+        style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
+        <h2 style="color: black; text-align: center; margin-bottom: 20px;">Password Reset Verification</h2>
+        <p style="font-size: 15px; line-height: 1.6;">
+            Hello,
+            <br /><br />
+            We received a request to reset your account password. Please use the following one-time password (OTP) to
+            complete the process:
+        </p>
 
-    <div style="text-align: center; margin: 25px 0;">
-      <span style="display: inline-block; font-size: 22px; font-weight: bold; letter-spacing: 2px; color: #0f9d58; background: #e9f7ef; padding: 12px 25px; border-radius: 6px;">
-        ${12345}
-      </span>
-    </div>
+        <div style="text-align: center; margin: 25px 0;">
+            <span
+                style="display: inline-block; font-size: 22px; font-weight: bold; letter-spacing: 2px; color: black; background: #FE5000; padding: 12px 25px; border-radius: 6px;">
+                ${12345}
+            </span>
+        </div>
 
-    <p style="font-size: 15px; line-height: 1.6;">
-      This OTP will expire in <strong>10 minutes</strong>. 
-      If you did not request a password reset, please ignore this email — your account will remain secure.
-    </p>
+        <p style="font-size: 15px; line-height: 1.6;">
+            This OTP will expire in <strong>10 minutes</strong>.
+            If you did not request a password reset, please ignore this email — your account will remain secure.
+        </p>
 
-    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
+        <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
 
-    <p style="font-size: 13px; color: #555; text-align: center;">
-      Thank you,<br />
-      <strong>The Support Team</strong><br />
-      <span style="color: #1a73e8;">Etarath</span>
-    </p>
-  </div>
-`
+        <p style="font-size: 13px; color: #555; text-align: center;">
+            Thank you,<br />
+            <strong>The Support Team</strong><br />
+            <span style="color: #1a73e8;">Etarath</span>
+        </p>
+    </div>`
     });
 
     res.json({ msg: "email send ok" })

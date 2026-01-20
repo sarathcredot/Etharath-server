@@ -4,7 +4,7 @@ import { Order } from "../../models/order"
 import { OrderType } from "../../types/order"
 import { Product, ProductStockVender } from "../../models/product"
 import { GetallArrgu, } from "../../types/product"
-import { USER_ROLES, VERIFY_STATUS } from "../../utils/constants"
+import { AgentKnowStatus, USER_ROLES, VERIFY_STATUS } from "../../utils/constants"
 import mongoose from "mongoose";
 
 
@@ -400,7 +400,7 @@ export const vendorOrderService = {
                     paymentMethod: data.paymentMethod,
                     assignedToSalesAgent:data.assignedTo,
                     agentNote: data.note,
-                    // agentStatus: AgentKnowStatus.DUPDATED
+                    agentStatus: AgentKnowStatus.DUPDATED
                 };
 
 

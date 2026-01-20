@@ -257,8 +257,11 @@ export const adminSubscriptionController = {
 
         try {
 
+            
 
-            const { userId, planId, durationType } = req.body
+            console.log("body", req.body)
+
+            const {userId, planId, durationType } = req.body
 
             const result = await adminSubscriptionService.subscribeAPlanForUser(userId, planId, durationType)
 

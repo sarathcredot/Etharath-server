@@ -52,7 +52,9 @@ export const adminCliamController = {
 
             const result = await adminCliamService.updateCliamStatus(claimId, data);
             handleResponse.handleSuccess(res, result, "Claim status updated successfully", 200);
+       
         } catch (error: any) {
+        
             handleResponse.handleError(res, "", error.message, 500);
         }
     },

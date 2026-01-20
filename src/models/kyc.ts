@@ -170,12 +170,19 @@ const kycSchema = new Schema({
     },
     description: {
         type: String
+    },
+    geoLat: {
+        type: Number
+    },
+    geoLng: {
+        type: Number
     }
 },
     { timestamps: true }
 )
 
 
+kycSchema.index({ createdBy: 1 });
 
 
 export const Kyc = model('Kyc', kycSchema);

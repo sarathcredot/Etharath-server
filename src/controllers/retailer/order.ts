@@ -25,6 +25,7 @@ export const retailerOrderController = {
 
         }
     },
+   
     getAllMyOrders: async (req: any, res: Response) => {
         try {
             const userId = req.user._id; // Assuming user ID is stored in req.user
@@ -46,6 +47,7 @@ export const retailerOrderController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+
     getOrderById: async (req: Request, res: Response) => {
         try {
             const { orderId } = req.params;
@@ -55,6 +57,7 @@ export const retailerOrderController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+   
     cancelMyOrderById: async (req: Request, res: Response) => {
         try {
             const { orderId } = req.params;
