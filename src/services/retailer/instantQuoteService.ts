@@ -3,7 +3,7 @@ import { assert } from "console"
 import { InstantQuote } from "../../models/instantQuote"
 import { IInstantQuote } from "../../types/instantQuote"
 import { ProductStockVender } from "../../models/product"
-import mongoose, { Mongoose, ObjectId } from "mongoose"
+import mongoose, { Mongoose, ObjectId, PipelineStage } from "mongoose"
 import { GetallArrgu } from "../../types/product"
 import { lookup } from "dns"
 import path from "path"
@@ -120,100 +120,201 @@ export const instantQuoteService = {
 
                     query.quoteType = data.filter
                 }
+                if (data.search) {
+                    query.$or = [
+                        {
+                        "quoteDetails.quoteNumber": {
+                            $regex: data.search,
+                            $options: "i",
+                        },
+                        },
+                        {
+                        "customerDetails.fullName": {
+                            $regex: data.search,
+                            $options: "i",
+                        },
+                        },
+                    ];
+                }
 
                 const skip = (data.page - 1) * data.limit;
 
-                const pipeline = [
-                    { $match: query },
+                // const pipeline = [
+                //     { $match: query },
 
-                    // 1. Unwind productDetail array
-                    {
-                        $unwind: {
-                            path: "$productDetail",
-                            preserveNullAndEmptyArrays: true,
-                        },
-                    },
+                //     // 1. Unwind productDetail array
+                //     {
+                //         $unwind: {
+                //             path: "$productDetail",
+                //             preserveNullAndEmptyArrays: true,
+                //         },
+                //     },
 
-                    // 2. Lookup ProductStocksVendor
-                    {
-                        $lookup: {
-                            from: "productstocksvenders",
-                            localField: "productDetail.productId",
-                            foreignField: "_id",
-                            as: "stockDetails",
-                        },
-                    },
-                    {
-                        $unwind: {
-                            path: "$stockDetails",
-                            preserveNullAndEmptyArrays: true,
-                        },
-                    },
+                //     // 2. Lookup ProductStocksVendor
+                //     {
+                //         $lookup: {
+                //             from: "productstocksvenders",
+                //             localField: "productDetail.productId",
+                //             foreignField: "_id",
+                //             as: "stockDetails",
+                //         },
+                //     },
+                //     {
+                //         $unwind: {
+                //             path: "$stockDetails",
+                //             preserveNullAndEmptyArrays: true,
+                //         },
+                //     },
 
-                    // // 3. Lookup Product
-                    {
-                        $lookup: {
-                            from: "products",
-                            localField: "stockDetails.productId",
-                            foreignField: "_id",
-                            as: "productDetails",
-                        },
-                    },
-                    {
-                        $unwind: {
-                            path: "$productDetails",
-                            preserveNullAndEmptyArrays: true,
-                        },
-                    },
+                //     // // 3. Lookup Product
+                //     {
+                //         $lookup: {
+                //             from: "products",
+                //             localField: "stockDetails.productId",
+                //             foreignField: "_id",
+                //             as: "productDetails",
+                //         },
+                //     },
+                //     {
+                //         $unwind: {
+                //             path: "$productDetails",
+                //             preserveNullAndEmptyArrays: true,
+                //         },
+                //     },
 
-                    // // 4. Lookup Brand
-                    {
-                        $lookup: {
-                            from: "brands",
-                            localField: "productDetails.brand",
-                            foreignField: "_id",
-                            as: "brandDetails",
-                        },
-                    },
-                    {
-                        $unwind: {
-                            path: "$brandDetails",
-                            preserveNullAndEmptyArrays: true,
-                        },
-                    },
+                //     // // 4. Lookup Brand
+                //     {
+                //         $lookup: {
+                //             from: "brands",
+                //             localField: "productDetails.brand",
+                //             foreignField: "_id",
+                //             as: "brandDetails",
+                //         },
+                //     },
+                //     {
+                //         $unwind: {
+                //             path: "$brandDetails",
+                //             preserveNullAndEmptyArrays: true,
+                //         },
+                //     },
 
-                    // 5. Group back productDetail array
-                    {
-                        $group: {
-                            _id: "$_id",
-                            createdBy: { $first: "$createdBy" },
-                            quoteDetails: { $first: "$quoteDetails" },
-                            customerDetails: { $first: "$customerDetails" },
-                            serviceDetails: { $first: "$serviceDetails" },
-                            paymentDetails: { $first: "$paymentDetails" },
-                            quoteType: { $first: "$quoteType" },
-                            createdAt: { $first: "$createdAt" },
-                            updatedAt: { $first: "$updatedAt" },
+                //     // 5. Group back productDetail array
+                //     {
+                //         $group: {
+                //             _id: "$_id",
+                //             createdBy: { $first: "$createdBy" },
+                //             quoteDetails: { $first: "$quoteDetails" },
+                //             customerDetails: { $first: "$customerDetails" },
+                //             serviceDetails: { $first: "$serviceDetails" },
+                //             paymentDetails: { $first: "$paymentDetails" },
+                //             quoteType: { $first: "$quoteType" },
+                //             createdAt: { $first: "$createdAt" },
+                //             updatedAt: { $first: "$updatedAt" },
 
-                            productDetail: {
-                                $push: {
-                                    productId: "$productDetail.productId",
-                                    price: "$productDetail.price",
-                                    quantity: "$productDetail.quantity",
-                                    tax: "$productDetail.tax",
-                                    totalAmount: "$productDetail.totalAmount",
-                                    stockDetails: { $ifNull: ["$stockDetails", null] },
-                                    productDetails: { $ifNull: ["$productDetails", null] },
-                                    brandDetails: { $ifNull: ["$brandDetails", null] },
-                                },
-                            },
+                //             productDetail: {
+                //                 $push: {
+                //                     productId: "$productDetail.productId",
+                //                     price: "$productDetail.price",
+                //                     quantity: "$productDetail.quantity",
+                //                     tax: "$productDetail.tax",
+                //                     totalAmount: "$productDetail.totalAmount",
+                //                     stockDetails: { $ifNull: ["$stockDetails", null] },
+                //                     productDetails: { $ifNull: ["$productDetails", null] },
+                //                     brandDetails: { $ifNull: ["$brandDetails", null] },
+                //                 },
+                //             },
+                //         },
+                //     },
+                // ];
+
+                const pipeline: PipelineStage[] = [
+                { $match: query },
+
+                {
+                    $unwind: {
+                    path: "$productDetail",
+                    preserveNullAndEmptyArrays: true,
+                    },
+                },
+
+                {
+                    $lookup: {
+                    from: "productstocksvenders",
+                    localField: "productDetail.productId",
+                    foreignField: "_id",
+                    as: "stockDetails",
+                    },
+                },
+
+                {
+                    $unwind: {
+                    path: "$stockDetails",
+                    preserveNullAndEmptyArrays: true,
+                    },
+                },
+
+                {
+                    $lookup: {
+                    from: "products",
+                    localField: "stockDetails.productId",
+                    foreignField: "_id",
+                    as: "productDetails",
+                    },
+                },
+
+                {
+                    $unwind: {
+                    path: "$productDetails",
+                    preserveNullAndEmptyArrays: true,
+                    },
+                },
+
+                {
+                    $lookup: {
+                    from: "brands",
+                    localField: "productDetails.brand",
+                    foreignField: "_id",
+                    as: "brandDetails",
+                    },
+                },
+
+                {
+                    $unwind: {
+                    path: "$brandDetails",
+                    preserveNullAndEmptyArrays: true,
+                    },
+                },
+
+                {
+                    $group: {
+                    _id: "$_id",
+                    createdAt: { $first: "$createdAt" },
+                    quoteDetails: { $first: "$quoteDetails" },
+                    customerDetails: { $first: "$customerDetails" },
+                    serviceDetails: { $first: "$serviceDetails" },
+                    paymentDetails: { $first: "$paymentDetails" },
+                    quoteType: { $first: "$quoteType" },
+                    
+                    productDetail: {
+                        $push: {
+                            productId: "$productDetail.productId",
+                            price: "$productDetail.price",
+                            quantity: "$productDetail.quantity",
+                            tax: "$productDetail.tax",
+                            totalAmount: "$productDetail.totalAmount",
+                            stockDetails: { $ifNull: ["$stockDetails", null] },
+                            productDetails: { $ifNull: ["$productDetails", null] },
+                            brandDetails: { $ifNull: ["$brandDetails", null] },
                         },
                     },
+                    pdf:{ $first: "$pdf" },
+                    },
+                },
                 ];
 
-
-                const dataPipeline = [
+                const dataPipeline:PipelineStage[] = [
                     ...pipeline,
+                    { $sort: { createdAt: -1 } },
                     { $skip: skip },
                     { $limit: data.limit },
                 ];
@@ -241,7 +342,7 @@ export const instantQuoteService = {
 
             } catch (error: any) {
 
-                reject(error?.message)
+                reject(error?.message||error)
             }
         })
     },

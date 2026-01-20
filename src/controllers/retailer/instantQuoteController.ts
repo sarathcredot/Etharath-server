@@ -13,6 +13,8 @@ export const instantQuoteController = {
             const userId = req.user._id;
             const data = req.body;
 
+            console.log("INSTANT QUOTE DATA = ",data)
+
             const result = await instantQuoteService.CreateInstantQuote(userId, data);
 
             handleResponse.handleSuccess(res, result, "Instant quote created successfully", 200);

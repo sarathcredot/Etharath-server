@@ -124,8 +124,10 @@ export const warehouseService = {
                 // search 
 
                 if (search) {
-
-                    query.shop_name = { $regex: search, $options: "i" }
+                    query.$or = [
+                        { shop_name: { $regex: search, $options: "i" } },
+                        { location: { $regex: search, $options: "i" } },
+                    ];
                 }
 
                 // filter
