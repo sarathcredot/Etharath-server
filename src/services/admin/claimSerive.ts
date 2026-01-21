@@ -242,10 +242,10 @@ export const adminCliamService = {
         return new Promise(async (resolve, reject) => {
             try {
 
-                if (!data.checkingRemarks) {
+                // if (!data.checkingRemarks) {
 
-                    throw new Error("add remark")
-                }
+                //     throw new Error("add remark")
+                // }
 
                 const updateData: any = { status: data.status };
 
@@ -322,7 +322,7 @@ export const adminCliamService = {
 
                 resolve({
                     updatedClaim,
-                    message: `Claim status updated to ${status}`,
+                    message: `Claim status updated to ${data.status}`,
 
                 });
 

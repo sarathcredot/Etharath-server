@@ -62,11 +62,12 @@ export const topController = {
 
         try {
 
-            const { search, limit = 10, page = 1 } = req.query
+            const { search, limit = 10, page = 1, filter } = req.query
 
             const result = await topServiceByRetailer.getVendorsAllProducts(id, {
                 search,
                 limit: Number(limit),
+                filter,
                 page: Number(page)
             });
 
@@ -102,7 +103,39 @@ export const topController = {
             handleResponse.handleError(res, "", error.message, 500);
 
         }
-    }
+    },
+
+
+    getVendorExperts: async (req: Request, res: Response) => {
+
+        const { id } = req.params;
+
+        try {
+
+            const { search, limit = 10, page = 1, filter } = req.query
+
+            const result = await topServiceByRetailer.getVendorExperts(id, {
+                search,
+                filter,
+                limit: Number(limit),
+                page: Number(page)
+            });
+
+            handleResponse.handleSuccess(res, result, "Vendor experts find successfully", 200);
+
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+
+        }
+    },
+
+
+
+
+
+
 
 
 }

@@ -6,6 +6,7 @@ import { resolve } from 'path';
 import { ProductStockVender } from '../../models/product';
 import { GetallArrgu } from '../../types/product';
 import { Warehouse } from '../../models/warehouse';
+import { VendorEmployee } from '../../models/vendorEmployee';
 
 export const topServiceByRetailer = {
 
@@ -203,7 +204,7 @@ export const topServiceByRetailer = {
     }
   },
 
-  getVendorsAllProducts: (id: any, { search, page, limit }: GetallArrgu) => {
+  getVendorsAllProducts: (id: any, { search, page, limit, filter }: GetallArrgu) => {
 
     return new Promise(async (resolve, reject) => {
 
@@ -470,6 +471,59 @@ export const topServiceByRetailer = {
         }
 
 
+        if (filter?.brands && filter?.brands?.length > 0) {
+
+          const objectIds = filter.brands.map((id: string) => new mongoose.Types.ObjectId(id))
+          pipeline.push({
+            $match: {
+              "productDetails.brand": { $in: objectIds }
+            }
+          });
+        }
+
+        if (filter?.years && filter?.years?.length > 0) {
+
+          const objectIds = filter.years.map((id: string) => new mongoose.Types.ObjectId(id))
+          pipeline.push({
+            $match: {
+              "productDetails.yearOfManufacturer": { $in: objectIds }
+            }
+          });
+        }
+
+        if (filter?.location && filter?.location?.length > 0) {
+
+          pipeline.push({
+            $match: {
+              "kycDetails.shop_location": { $in: filter?.location }
+            }
+          })
+        }
+
+
+        if (filter?.lowToHigh) {
+          pipeline.push({ $sort: { price: 1 } });
+
+        }
+
+        if (filter?.highToLow) {
+          pipeline.push({ $sort: { price: -1 } });
+
+        }
+
+        if (filter?.lastUpdated) {
+
+          pipeline.push({ $sort: { updatedAt: -1 } });
+        }
+
+        if (filter?.bestselling) {
+
+          pipeline.push({ $sort: { soldCount: -1, createdAt: -1 } });
+        }
+
+
+
+
 
         // const skip = (page - 1) * limit;
 
@@ -489,6 +543,9 @@ export const topServiceByRetailer = {
           { $limit: limit }
 
         ])
+
+
+
 
 
 
@@ -521,6 +578,7 @@ export const topServiceByRetailer = {
     })
   },
 
+
   getVendorAllWarehouse: (id: any, data: GetallArrgu) => {
 
 
@@ -528,16 +586,19 @@ export const topServiceByRetailer = {
 
       try {
 
-        const query: any = { vendorId: new mongoose.Types.ObjectId(id) };
+        const query: any = { vendorId: new mongoose.Types.ObjectId(id), issuspended: false };
         const skip = (data.page - 1) * data.limit;
 
         if (data.search) {
-          query.$or = [{ shop_name: { $regex: data.search, $options: "i" } }];
+          query.$or = [
+            { shop_name: { $regex: data.search, $options: "i" } },
+            { location: { $regex: data.search, $options: "i" } },
+          ];
         }
 
-        if (data.status && data.status !== "all") {
-          query.issuspended = data.status === "active" ? false : true;
-        }
+        // if (data.status && data.status !== "all") {
+        //   query.issuspended = data.status === "active" ? false : true;
+        // }
 
         const warehouseAgg = await Warehouse.aggregate([
           { $match: query },
@@ -616,6 +677,145 @@ export const topServiceByRetailer = {
     })
   },
 
+
+
+  getVendorExperts: (vendorId: any, { search = "", page = 1, limit = 10, filter }: GetallArrgu) => {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const vId = new mongoose.Types.ObjectId(vendorId);
+        const skip = (Number(page) - 1) * Number(limit);
+        const q = String(search).trim();
+
+        // common search for both collections
+        const searchMatch =
+          q.length > 0
+            ? {
+              $or: [
+                { userName: { $regex: q, $options: "i" } },
+                { email: { $regex: q, $options: "i" } },
+                { phoneNumber: { $regex: q, $options: "i" } },
+              ],
+            }
+            : {};
+
+        // 1) Users: ONLY sales_executive
+        const userMatch: any = {
+          role: "sales_executive",
+          salesAgentOwner: vId,
+          isAccount_deleted: false,
+          isSuspend: false,
+          ...searchMatch,
+        };
+
+        // 2) Vendor employees for this vendor
+        const employeeMatch: any = {
+          vendorId: vId,
+          isSuspend: false,
+          ...searchMatch,
+        };
+
+        // if (filter?.isSuspend !== undefined) {
+        //   userMatch.isSuspend = filter.isSuspend;
+        //   employeeMatch.isSuspend = filter.isSuspend;
+        // }
+
+        // Query both + mix + sort + paginate
+        const pipeline: any[] = [
+          // --- sales_executive users ---
+          { $match: userMatch },
+          {
+            $addFields: {
+              source: "sales_executive",
+            },
+          },
+          {
+            $project: {
+              _id: 1,
+              source: 1,
+              userName: 1,
+              email: 1,
+              phoneNumber: 1,
+              imgUrl: 1,
+              role: 1,
+              isSuspend: 1,
+              createdAt: 1,
+              updatedAt: 1,
+
+              // optional user fields
+              location: 1,
+              designation: 1,
+              priority: 1,
+              salesAgentTarget: 1,
+            },
+          },
+
+          // --- union vendor employees ---
+          {
+            $unionWith: {
+              coll: VendorEmployee.collection.name,
+              pipeline: [
+                { $match: employeeMatch },
+                {
+                  $addFields: {
+                    source: "vendor_employee",
+                  },
+                },
+                {
+                  $project: {
+                    _id: 1,
+                    source: 1,
+                    vendorId: 1,
+                    userName: 1,
+                    email: 1,
+                    phoneNumber: 1,
+                    imgUrl: 1,
+                    role: 1,
+                    isSuspend: 1,
+                    createdAt: 1,
+                    updatedAt: 1,
+
+                    // vendor employee fields
+                    accType: 1,
+                    access: 1,
+                    isSelectedWareHouse: 1,
+                    allowWareHouse: 1,
+                  },
+                },
+              ],
+            },
+          },
+
+          // sort mixed result
+          { $sort: { createdAt: -1 } },
+
+          // pagination + total
+          {
+            $facet: {
+              // data: [{ $skip: skip }, { $limit: Number(limit) }],
+              data: [{ $limit: Number(limit) }],
+
+              total: [{ $count: "count" }],
+            },
+          },
+        ];
+
+        const agg = await User.aggregate(pipeline);
+
+        const data = agg?.[0]?.data ?? [];
+        const total = agg?.[0]?.total?.[0]?.count ?? 0;
+
+        resolve({
+          page: Number(page),
+          limit: Number(limit),
+          total,
+          totalPages: Math.ceil(total / Number(limit)),
+          data,
+        });
+      } catch (error: any) {
+        reject(error.message);
+      }
+    });
+  }
 
 
 
