@@ -19,6 +19,8 @@ export const commonService = {
 
 
     getAllOffers: async (priority: any) => {
+
+        console.log({priority})
         try {
             let query = {};
 

@@ -30,8 +30,16 @@ router.get("/offers", async (req: Request, res: Response) => {
     try {
 
         const { priority } = req.query
+        const parsedPriority =
+      typeof priority === "string"
+        ? priority.split(",").map(Number)
+        : undefined;
 
-        const result = await commonService.getAllOffers(priority)
+
+        console.log(req.query)
+        console.log({parsedPriority})
+
+        const result = await commonService.getAllOffers(parsedPriority)
         handleResponse.handleSuccess(res, result, "Offers find successfully", 200);
 
 
