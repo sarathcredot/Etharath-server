@@ -1056,13 +1056,14 @@ export const vendorProductService = {
 
                     ProductStockVender.aggregate(dataPipeline as any),
 
-                    ProductStockVender.countDocuments(countPipeline)
+                    ProductStockVender.aggregate(countPipeline)
                 ])
 
+                const totalCount = total[0]?.total || 0;
 
                 resolve({
                     result: products,
-                    total,
+                    total: totalCount,
                     // currentPage: data.page,
                     // totalPages: Math.ceil(total / data.limit),
                     message: "Products fetched successfully",
