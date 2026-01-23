@@ -30,7 +30,8 @@ export type IcreateOrder = {
         userName: string,
         phoneNumber: string,
         email?: string,
-        address: string
+        address: string,
+        location: string
     }
 }
 
@@ -518,9 +519,9 @@ export const salesAgentOrderService = {
                 }
 
                 if (status) {
-                   
+
                     query.status = status
-             
+
                 } else {
 
                     query.status = { $in: ["delivered", "cancelled", "deleted", "rejected"] }
