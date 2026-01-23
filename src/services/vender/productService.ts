@@ -1136,6 +1136,7 @@ export const vendorProductService = {
                         }
                     );
                 } else {
+
                     pipeline.push(
                         // ================= WAREHOUSE UNWIND =================
                         { $unwind: "$availableWarehouses" },
@@ -1166,6 +1167,16 @@ export const vendorProductService = {
                         }
                     );
                 }
+
+
+                pipeline.push({
+                    $group: {
+                        _id: "$_id", // product stock vendor doc id
+                        product: { $first: "$product" },
+                        availableWarehouses: { $push: "$availableWarehouse" }
+                    }
+                });
+
 
 
 
