@@ -1001,34 +1001,167 @@ export const vendorProductService = {
                     { $unwind: "$brand" }
                 ];
 
+                // let allowedWarehouses: any[] = [];
+
+                // // chekc this api access vendor employee
+                // if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
+
+                //     // fetch warehouses for this vendor so we can restrict availableWarehouses in aggregation
+                //     // const warehouses = await Warehouse.find({ vendorId: createdId }, { _id: 1 });
+                //     allowedWarehouses = userData?.allowedWarehouses
+                //     pipeline.push(
+                //         // 🔹 Filter allowed warehouses
+                //         {
+                //             $addFields: {
+                //                 availableWarehouses: {
+                //                     $filter: {
+                //                         input: "$availableWarehouses",
+                //                         as: "wh",
+                //                         cond: {
+                //                             $in: ["$$wh.warehouseId", allowedWarehouses]
+                //                         }
+                //                     }
+                //                 }
+                //             }
+                //         },
+
+                //         // 🔹 Remove products with no accessible stock
+                //         {
+                //             $match: {
+                //                 "availableWarehouses.0": { $exists: true }
+                //             }
+                //         }
+                //     );
+                // } else {
+
+                //     pipeline.push(
+
+                //         // ================= WAREHOUSE UNWIND =================
+                //         {
+                //             $unwind: "$availableWarehouses"
+                //         },
+
+                //         // ================= WAREHOUSE LOOKUP =================
+                //         {
+                //             $lookup: {
+                //                 from: "warehouses",
+                //                 localField: "availableWarehouses.warehouseId",
+                //                 foreignField: "_id",
+                //                 as: "warehouseDetails"
+                //             }
+                //         },
+                //         {
+                //             $unwind: {
+                //                 path: "$warehouseDetails",
+                //                 preserveNullAndEmptyArrays: true
+                //             }
+                //         },
+
+                //         // ================= WAREHOUSE FILTER =================
+                //         {
+                //             $match: {
+                //                 "warehouseDetails.issuspended": { $ne: true }
+                //             }
+                //         },
+
+                //         {
+                //             $addFields: {
+                //                 availableWarehouse: {
+                //                     warehouseId: "$availableWarehouses.warehouseId",
+                //                     stock: "$availableWarehouses.stock",
+                //                     status: "$availableWarehouses.status",
+                //                     warehouseDetails: "$warehouseDetails"
+                //                 }
+                //             }
+                //         },
+
+                //     )
+                // }
+
+
+
                 let allowedWarehouses: any[] = [];
 
-                // chekc this api access vendor employee
-                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
+                // ✅ vendor employee warehouse restriction
+                if (
+                    userData?.role === USER_ROLES.VENDOR_EMPLOYEE &&
+                    Array.isArray(userData?.allowedWarehouses) &&
+                    userData.allowedWarehouses.length > 0
+                ) {
+                    // ✅ normalize to ObjectId (handles string ids safely)
+                    allowedWarehouses = userData.allowedWarehouses.map((id: any) =>
+                        typeof id === "string" ? new mongoose.Types.ObjectId(id) : id
+                    );
 
-                    // fetch warehouses for this vendor so we can restrict availableWarehouses in aggregation
-                    // const warehouses = await Warehouse.find({ vendorId: createdId }, { _id: 1 });
-                    allowedWarehouses = userData?.allowedWarehouses
                     pipeline.push(
-                        // 🔹 Filter allowed warehouses
+                        // 🔹 keep only allowed warehouses
                         {
                             $addFields: {
                                 availableWarehouses: {
                                     $filter: {
                                         input: "$availableWarehouses",
                                         as: "wh",
-                                        cond: {
-                                            $in: ["$$wh.warehouseId", allowedWarehouses]
-                                        }
+                                        cond: { $in: ["$$wh.warehouseId", allowedWarehouses] }
                                     }
                                 }
                             }
                         },
 
-                        // 🔹 Remove products with no accessible stock
+                        // 🔹 unwind so we can lookup warehouse details + filter suspended
+                        { $unwind: "$availableWarehouses" },
+
                         {
-                            $match: {
-                                "availableWarehouses.0": { $exists: true }
+                            $lookup: {
+                                from: "warehouses",
+                                localField: "availableWarehouses.warehouseId",
+                                foreignField: "_id",
+                                as: "warehouseDetails"
+                            }
+                        },
+                        { $unwind: { path: "$warehouseDetails", preserveNullAndEmptyArrays: false } },
+
+                        // 🔹 remove suspended warehouses
+                        { $match: { "warehouseDetails.issuspended": { $ne: true } } },
+
+                        // 🔹 rebuild a clean warehouse object (same style as your else branch)
+                        {
+                            $addFields: {
+                                availableWarehouse: {
+                                    warehouseId: "$availableWarehouses.warehouseId",
+                                    stock: "$availableWarehouses.stock",
+                                    status: "$availableWarehouses.status",
+                                    warehouseDetails: "$warehouseDetails"
+                                }
+                            }
+                        }
+                    );
+                } else {
+                    pipeline.push(
+                        // ================= WAREHOUSE UNWIND =================
+                        { $unwind: "$availableWarehouses" },
+
+                        // ================= WAREHOUSE LOOKUP =================
+                        {
+                            $lookup: {
+                                from: "warehouses",
+                                localField: "availableWarehouses.warehouseId",
+                                foreignField: "_id",
+                                as: "warehouseDetails"
+                            }
+                        },
+                        { $unwind: { path: "$warehouseDetails", preserveNullAndEmptyArrays: false } },
+
+                        // ================= WAREHOUSE FILTER =================
+                        { $match: { "warehouseDetails.issuspended": { $ne: true } } },
+
+                        {
+                            $addFields: {
+                                availableWarehouse: {
+                                    warehouseId: "$availableWarehouses.warehouseId",
+                                    stock: "$availableWarehouses.stock",
+                                    status: "$availableWarehouses.status",
+                                    warehouseDetails: "$warehouseDetails"
+                                }
                             }
                         }
                     );
