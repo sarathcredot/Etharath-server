@@ -10,6 +10,7 @@ import { IcreateOrder } from "../salesAgent/orderService"
 import { TemporaryUser } from "../../models/temporaryUser"
 import { CustomerOfVendor } from "../../models/customerOfVendor"
 import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
+import { get } from "http"
 
 
 
@@ -388,6 +389,71 @@ export const vendorOrderService = {
         });
     },
 
+    // get all orders sort by not request claim
+
+    getAllOrdersByNotClaimRequest: (userData: any,) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                let id
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    id = userData?.vendorId
+                } else {
+
+                    id = userData?._id
+                }
+
+                // base match
+
+                const query: any = {
+                    vendorId: new mongoose.Types.ObjectId(id),
+                    isDelated: { $ne: true },
+                    status: { $in: ["delivered"] },
+                }
+
+                const orders = await Order.aggregate([
+
+                    {
+                        $match: query
+                    },
+
+                    {
+                        $lookup: {
+                            from: "claims",
+                            localField: "_id",
+                            foreignField: "orderId",
+                            as: "claimDetails"
+                        }
+                    },
+
+                    {
+                        $match: {
+                            $or: [
+                                { claimDetails: { $eq: [] } },
+                                { "claimDetails.status": { $in: ["completed", "rejected"] } }
+                            ]
+                        }
+                    }
+
+                ])
+
+                resolve(orders)
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+
+        })
+    },
+
+
+
+
     updateOrderStatus: (orderId: any, data: { status: string, assignedTo: string, price: any, paymentMethod: string, discount: number, note: string }) => {
         return new Promise(async (resolve, reject) => {
             try {
@@ -720,6 +786,7 @@ export const vendorOrderService = {
             }
         })
     },
+
 
 
 

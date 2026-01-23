@@ -8,6 +8,7 @@ import { vendorOrderController } from "../../controllers/vender/orderController"
 
 
 router.get("/", vendorOrderController.getAllMyOrders)
+router.get("/not-claim-request", vendorOrderController.getAllOrdersByNotClaimRequest)
 router.post("/", vendorOrderController.createOrder)
 router.get("/:orderId", vendorOrderController.getOrderById)
 router.put("/:orderId/update-status", vendorOrderController.updateOrderStatus)

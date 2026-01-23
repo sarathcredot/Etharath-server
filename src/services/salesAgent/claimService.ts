@@ -23,7 +23,8 @@ export type Icreateclaim = {
         userName: string,
         phoneNumber: string,
         email?: string,
-        address: string
+        address: string,
+        location: string
     }
 
     orderExist: boolean,

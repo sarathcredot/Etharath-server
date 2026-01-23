@@ -42,6 +42,19 @@ export const vendorOrderController = {
 
         }
     },
+
+    getAllOrdersByNotClaimRequest: (req: any, res: Response) => {
+        try {
+           
+            const result = vendorOrderService.getAllOrdersByNotClaimRequest(req.user);
+            handleResponse.handleSuccess(res, result, "Orders fetched successfully", 200);
+       
+        } catch (error: any) {
+          
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
     getOrderById: async (req: Request, res: Response) => {
 
         try {
