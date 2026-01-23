@@ -206,6 +206,9 @@ const claimSchema = new Schema<IclaimType>({
     },
     refundAmount: {
         type: Number
+    },
+    refundValue:{
+        type: String
     }
 
 },

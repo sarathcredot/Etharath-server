@@ -262,6 +262,9 @@ export const vendorCliamService = {
 
                     updateData.salesAgentAttchedImgUrls = data.attachedImgs
                     updateData.verifiedData = new Date()
+
+
+                    
                 }
 
                 if (data.status === ClaimStatus.COMPLETED) {

@@ -168,6 +168,10 @@ const ProductStocksSchema = new Schema({
         default: 0
 
     },
+    priceHidden: {
+        type: Boolean,
+        default: false
+    },
 
     soldCount: {
         type: Number,
