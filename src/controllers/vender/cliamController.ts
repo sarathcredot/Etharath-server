@@ -44,16 +44,16 @@ export const vendorClaimController = {
         try {
             const { claimId } = req.params;
 
-            const data = {
-                status: req.body.status,
-                attachedImgs: req.body.attachedImgs || "",
-                assignedto: req.body.assignedto || "",
-                checkingRemarks: req.body.checkingRemarks
+            // const data = {
+            //     status: req.body.status,
+            //     attachedImgs: req.body.attachedImgs || "",
+            //     assignedto: req.body.assignedto || "",
+            //     checkingRemarks: req.body.checkingRemarks
 
 
-            }
+            // }
 
-            const result = await vendorCliamService.updateCliamStatus(claimId, data);
+            const result = await vendorCliamService.updateCliamStatus(claimId, req.body);
             handleResponse.handleSuccess(res, result, "Claim status updated successfully", 200);
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
@@ -69,6 +69,26 @@ export const vendorClaimController = {
 
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
+    // create claim
+
+    createCliamRequest: async (req: any, res: Response) => {
+
+        try {
+
+            const user = req.user;
+
+            const result = await vendorCliamService.createCliamRequest(user, req.body)
+
+            handleResponse.handleSuccess(res, result, "Claims created successfully", 200);
+
+        } catch (error: any) {
+
+
+            handleResponse.handleError(res, "", error, 500);
+
         }
     },
 }

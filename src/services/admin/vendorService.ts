@@ -382,12 +382,35 @@ export const adminVendorServices = {
                     {
                         $match: query
                     },
+                    // order details
+
                     {
                         $lookup: {
                             from: "orders",
                             localField: "orderId",
                             foreignField: "_id",
                             as: "orderDetails"
+                        }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
                         }
                     },
                     {

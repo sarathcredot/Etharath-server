@@ -201,6 +201,8 @@ export const retailerClaimService = {
                         {
                             $match: query
                         },
+                        // order details
+
                         {
                             $lookup: {
                                 from: "orders",
@@ -209,8 +211,26 @@ export const retailerClaimService = {
                                 as: "orderDetails"
                             }
                         },
+
                         {
-                            $unwind: "$orderDetails"
+                            $lookup: {
+                                from: "temporaryorders",
+                                localField: "orderId",
+                                foreignField: "_id",
+                                as: "tempOrderDetails"
+                            }
+                        },
+
+                        {
+                            $addFields: {
+                                orderDetails: {
+                                    $cond: {
+                                        if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                        then: { $arrayElemAt: ["$orderDetails", 0] },
+                                        else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                    }
+                                }
+                            }
                         },
                         {
                             $lookup: {
@@ -302,6 +322,8 @@ export const retailerClaimService = {
                     {
                         $match: { _id: new mongoose.Types.ObjectId(claimId) }
                     },
+                    // order details
+
                     {
                         $lookup: {
                             from: "orders",
@@ -310,8 +332,26 @@ export const retailerClaimService = {
                             as: "orderDetails"
                         }
                     },
+
                     {
-                        $unwind: "$orderDetails"
+                        $lookup: {
+                            from: "temporaryorders",
+                            localField: "orderId",
+                            foreignField: "_id",
+                            as: "tempOrderDetails"
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            orderDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$orderDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$orderDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempOrderDetails", 0] }
+                                }
+                            }
+                        }
                     },
                     {
                         $project: {

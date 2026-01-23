@@ -464,8 +464,8 @@ export const vendorProductService = {
                     ...data,
                     isVerified: VERIFY_STATUS.PENDING,
                     createdBY: createdId,
-                    vendorRequested:true,
-                    isSuspend:true
+                    vendorRequested: true,
+                    isSuspend: true
 
                 })
                 const result = await final.save()
@@ -951,6 +951,138 @@ export const vendorProductService = {
 
 
     },
+
+    // find all my stock in products for order create
+
+    getAllMyProductForOrderCreate: (userData: any,) => {
+
+        return new Promise(async (resolve, reejct) => {
+
+            try {
+
+                let createdId
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    createdId = userData?.vendorId
+                } else {
+
+                    createdId = userData?._id
+                }
+
+                const query: any = { requestedBy: new mongoose.Types.ObjectId(createdId), isSuspend: false }
+
+
+
+
+                let pipeline: any[] = [
+                    {
+                        $match: query
+                    },
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "productId",
+                            foreignField: "_id",
+                            as: "product"
+                        }
+                    },
+                    { $unwind: "$product" },
+
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "product.brand",
+                            foreignField: "_id",
+                            as: "brand"
+                        }
+                    },
+                    { $unwind: "$brand" }
+                ];
+
+                let allowedWarehouses: any[] = [];
+
+                // chekc this api access vendor employee
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE && userData?.allowWareHouse?.length !== 0) {
+
+                    // fetch warehouses for this vendor so we can restrict availableWarehouses in aggregation
+                    // const warehouses = await Warehouse.find({ vendorId: createdId }, { _id: 1 });
+                    allowedWarehouses = userData?.allowedWarehouses
+                    pipeline.push(
+                        // 🔹 Filter allowed warehouses
+                        {
+                            $addFields: {
+                                availableWarehouses: {
+                                    $filter: {
+                                        input: "$availableWarehouses",
+                                        as: "wh",
+                                        cond: {
+                                            $in: ["$$wh.warehouseId", allowedWarehouses]
+                                        }
+                                    }
+                                }
+                            }
+                        },
+
+                        // 🔹 Remove products with no accessible stock
+                        {
+                            $match: {
+                                "availableWarehouses.0": { $exists: true }
+                            }
+                        }
+                    );
+                }
+
+
+
+                const dataPipeline = [
+                    ...pipeline,
+                    {
+                        $sort: { createdAt: -1 }
+                    },
+                ]
+
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+
+
+
+
+                const [products, total] = await Promise.all([
+
+                    ProductStockVender.aggregate(dataPipeline as any),
+
+                    ProductStockVender.countDocuments(countPipeline)
+                ])
+
+
+                resolve({
+                    result: products,
+                    total,
+                    // currentPage: data.page,
+                    // totalPages: Math.ceil(total / data.limit),
+                    message: "Products fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reejct(error.message)
+            }
+
+        })
+
+
+    },
+
+
+
 
     getMyProductStockById: (reqId: any) => {
 

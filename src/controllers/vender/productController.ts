@@ -194,6 +194,22 @@ export const vendorProductController = {
         }
     },
 
+    getAllMyProductForOrderCreate: async (req: any, res: Response) => {
+
+        try {
+
+
+            const result = await vendorProductService.getAllMyProductForOrderCreate(req?.user)
+
+            handleResponse.handleSuccess(res, result, "Products fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+    },
+
     getMyProductStockById: async (req: any, res: Response) => {
 
 
@@ -234,8 +250,7 @@ export const vendorProductController = {
 
     },
 
-
-    stockEditById: async (req: any, res: Response) => {
+   stockEditById: async (req: any, res: Response) => {
 
         try {
 

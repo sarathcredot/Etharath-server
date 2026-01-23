@@ -15,12 +15,15 @@ router.get("/", vendorProductController.getAllProducts)
 
 router.post("/own-products", verifyAccountKyc, vendorProductController.addOwnProduct)
 
-router.get("/own-products", vendorProductController.getOwnProducts) 
+router.get("/own-products", vendorProductController.getOwnProducts)
 
 router.patch("/own-products/:proId", verifyAccountKyc, vendorProductController.updateOwnProduct)
 
 
 router.get("/myproducts", vendorProductController.getAllMyProduct)
+
+// Find all my stock in products for order create
+router.get("/myproducts-for-order-create", vendorProductController.getAllMyProductForOrderCreate)
 
 router.post("/:proId/product-stock-add-req", verifyAccountKyc, vendorProductController.productAccessRequestByVender)
 

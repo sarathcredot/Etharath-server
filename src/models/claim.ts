@@ -198,16 +198,19 @@ const claimSchema = new Schema<IclaimType>({
         ref: "User",
 
     },
-    Rtd: {
-        type: Number
-    },
-    Otd: {
-        type: Number
-    },
+    groupedClaimQuantity: [
+        {
+            otd: { type: Number },
+            rtd: { type: Number },
+            quantity: { type: Number },
+            refundAmount: { type: Number },
+            refundValue: { type: String }
+        }
+    ],
     refundAmount: {
         type: Number
     },
-    refundValue:{
+    refundValue: {
         type: String
     }
 

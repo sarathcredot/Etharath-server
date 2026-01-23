@@ -6,6 +6,10 @@ import { Product, ProductStockVender } from "../../models/product"
 import { GetallArrgu, } from "../../types/product"
 import { AgentKnowStatus, USER_ROLES, VERIFY_STATUS } from "../../utils/constants"
 import mongoose from "mongoose";
+import { IcreateOrder } from "../salesAgent/orderService"
+import { TemporaryUser } from "../../models/temporaryUser"
+import { CustomerOfVendor } from "../../models/customerOfVendor"
+import { AgentAssignedUsers } from "../../models/salesAgentAssignedUsers"
 
 
 
@@ -197,7 +201,7 @@ export const vendorOrderService = {
                         },
                     },
                     { $unwind: "$productDetails" },
-                    
+
                     // User (customer) details
                     {
                         $lookup: {
@@ -384,13 +388,13 @@ export const vendorOrderService = {
         });
     },
 
-    updateOrderStatus: (orderId: any, data:{status: string,assignedTo:string, price: any, paymentMethod: string, discount: number, note: string}) => {
+    updateOrderStatus: (orderId: any, data: { status: string, assignedTo: string, price: any, paymentMethod: string, discount: number, note: string }) => {
         return new Promise(async (resolve, reject) => {
             try {
 
 
                 const orderData = await Order.findById(orderId);
-                
+
                 if (!orderData) {
                     throw new Error("Order not found");
                 }
@@ -398,7 +402,7 @@ export const vendorOrderService = {
                 const updateFields: any = {
                     status: data.status,
                     paymentMethod: data.paymentMethod,
-                    assignedToSalesAgent:data.assignedTo,
+                    assignedToSalesAgent: data.assignedTo,
                     agentNote: data.note,
                     agentStatus: AgentKnowStatus.DUPDATED
                 };
@@ -413,14 +417,14 @@ export const vendorOrderService = {
                 //     updateFields.assignedToSalesAgent = assignedTo;
                 //     updateFields.assignedDate = new Date();
                 // }
-                let totalPrice= orderData?.totalPrice || 0;
+                let totalPrice = orderData?.totalPrice || 0;
 
                 // discount logic
-                if (data.discount !== undefined && data.discount !== orderData?.discount){
+                if (data.discount !== undefined && data.discount !== orderData?.discount) {
                     if (data.discount < 0 || data.discount > 100) {
                         throw new Error("Invalid discount value");
                     }
-                    if(orderData.isDiscounted){
+                    if (orderData.isDiscounted) {
                         totalPrice = orderData?.quantity * orderData.price
                     }
                     const discountAmount = (totalPrice * data.discount) / 100;
@@ -556,6 +560,168 @@ export const vendorOrderService = {
             }
         })
     },
+
+    // create order
+
+    createOrder: async (userData: any, data: IcreateOrder) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                let id
+
+                if (userData?.role === USER_ROLES.VENDOR_EMPLOYEE) {
+
+                    id = userData?.vendorId
+                } else {
+
+                    id = userData?._id
+                }
+
+
+                if (data.userExist && !data.userId) {
+
+                    throw new Error("Select user for placing order")
+                }
+
+                // check  user exist or not
+
+                if (!data.userExist) {
+
+                    // create temporary user
+
+                    const tempUser = new TemporaryUser({
+                        userName: data.userDetails.userName,
+                        phoneNumber: data.userDetails.phoneNumber,
+                        email: data.userDetails.email,
+                        address: data.userDetails.address,
+                        createdBy: id
+                    })
+
+                    const tempUserResult = await tempUser.save()
+
+                    data.userId = new mongoose.Types.ObjectId(tempUserResult._id)
+
+                }
+
+
+
+                for (let item of data.product) {
+
+                    const orderStokDetails: any = await ProductStockVender.findById({ _id: item?.productId })
+
+                    const productDetails = await Product.findById({ _id: orderStokDetails.productId })
+
+
+
+                    if (!orderStokDetails || !productDetails) {
+                        throw new Error("Stock details not found")
+                    }
+                    if (orderStokDetails.isSuspend
+                        || orderStokDetails.status !== "Available"
+                        || productDetails.isSuspend
+                        || productDetails.isVerified !== "approved"
+                    ) {
+                        throw new Error("you cannot place order for this stock")
+                    }
+
+
+                    const warehouse = orderStokDetails.availableWarehouses.find((wh: any) => wh.warehouseId.toString() === item.warehouseId.toString());
+
+
+                    if (warehouse.stock < item?.quantity || item?.quantity <= 0) {
+
+                        throw new Error(`only ${warehouse.stock} stocks are available`)
+                    }
+
+                    const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+
+                    let totalPrice
+                    let price
+
+                    if (!data.userExist) {
+
+                        totalPrice = item.quantity * orderStokDetails?.price_normal_customer
+                        price = orderStokDetails?.price_normal_customer
+
+                    } else {
+
+                        // chekc is  this user this product vendor loyal coustomer or not
+
+                        const customerRecord: any = await CustomerOfVendor.findOne({
+                            vendorId: orderStokDetails.requestedBy,
+                            customerId: data.userId,
+
+                        });
+                        if (customerRecord && customerRecord.typeOfCustomer === "loyal") {
+
+                            totalPrice = item.quantity * orderStokDetails?.price_loyal_customer
+                            price = orderStokDetails?.price_loyal_customer
+
+
+                        } else {
+
+                            totalPrice = item.quantity * orderStokDetails?.price_normal_customer
+                            price = orderStokDetails?.price_normal_customer
+
+                        }
+
+
+                    }
+
+                    // assign sales agent if user exist
+
+                    let salesAgent: any
+
+                    if (data.userExist) {
+                        const agent = await AgentAssignedUsers.findOne({
+                            "assignedUsers.userId": data.userId
+                        });
+
+                        if (agent) {
+                            salesAgent = agent.salesAgentId
+                        }
+
+                    }
+
+
+                    const final = new Order({
+                        orderId: orderId,
+                        userId: data.userId,
+                        stockIdByVendor: orderStokDetails._id,
+                        vendorId: orderStokDetails.requestedBy,
+                        quantity: item.quantity,
+                        price: price,
+                        warehouseId: item.warehouseId,
+                        totalPrice: totalPrice,
+                        status: "pending",
+                        paymentStatus: "unpaid",
+                        warranty_type: orderStokDetails.warranty_type,
+                        warrantyPeriod: orderStokDetails.warrantyPeriod,
+                        assignedToSalesAgent: salesAgent ? salesAgent : null,
+                        agentStatus: AgentKnowStatus.ASSIGNED,
+                        assignedDate: new Date(),
+                        createdBy: id
+
+                    })
+
+                    await final.save()
+
+                }
+
+                resolve({})
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+
+            }
+        })
+    },
+
+
 
 
 }

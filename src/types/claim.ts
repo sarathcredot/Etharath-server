@@ -33,8 +33,15 @@ export type IclaimType = {
     warehouseId: ObjectId,
     isDelated: boolean,
     deletedDate: Date,
-    Rtd: number,
-    Otd: number,
+    groupedClaimQuantity: [
+        {
+            otd: number,
+            rtd: number,
+            quantity: number,
+            refundAmount: number,
+            refundValue: string
+        }
+    ],
     refundAmount: number,
     refundValue: string
 }

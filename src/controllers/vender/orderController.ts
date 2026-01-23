@@ -105,6 +105,24 @@ export const vendorOrderController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
 
-    }
+    },
+
+    createOrder: async (req: any, res: Response) => {
+        try {
+            const user = req.user;
+            const orderData = req.body;
+
+            const result = await vendorOrderService.createOrder(user, orderData);
+
+            handleResponse.handleSuccess(res, result, "Order created successfully", 201);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+    },
+
+
 
 }
