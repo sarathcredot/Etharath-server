@@ -50,6 +50,9 @@ const vendorEmployeeSchema = new Schema({
         type: String,
         required: true,
         unique: true
+    }
+    ,designation: {
+        type: String
     },
     imgUrl: {
         type: String,
