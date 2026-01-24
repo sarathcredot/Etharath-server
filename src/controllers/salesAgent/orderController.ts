@@ -35,6 +35,19 @@ export const salesAgentOrderController = {
 
     },
 
+    getAllOrdersByNotClaimRequest: (req: any, res: Response) => {
+        try {
+
+            const userId = req.user._id;
+            const result = salesAgentOrderService.getAllOrdersByNotClaimRequest(userId);
+            handleResponse.handleSuccess(res, result, "Orders fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
+
     getAllMyAssignedOrders: async (req: any, res: Response) => {
 
         try {

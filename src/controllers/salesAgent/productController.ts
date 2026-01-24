@@ -28,6 +28,22 @@ export const salesAgentProductController = {
         }
     },
 
+    getAllMyProductForOrderCreate: async (req: any, res: Response) => {
+
+        try {
+
+            const userId = req.user._id;
+            const result = await salesAgentProductService.getAllMyProductForOrderCreate(userId)
+
+            handleResponse.handleSuccess(res, result, "Products fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500)
+
+        }
+    },
+
     getStockById: async (req: Request, res: Response) => {
 
         try {

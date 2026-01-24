@@ -84,6 +84,7 @@ export const retailerProductController = {
             handleResponse.handleError(res, "", error.message, 500);
         }
     },
+
     productStockDetailsById: async (req: Request, res: Response) => {
         try {
             const { proId } = req.params;
@@ -93,7 +94,20 @@ export const retailerProductController = {
         } catch (error: any) {
             handleResponse.handleError(res, "", error.message, 500);
         }
-    }
+    },
+
+    getSearchSuggestion: async (req: Request, res: Response) => {
+        try {
+
+            const result = await retailerProductService.getSearchSuggestion();
+
+            handleResponse.handleSuccess(res, result, "Search suggestion fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error.message, 500);
+        }
+    },
 
 
 }

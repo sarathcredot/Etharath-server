@@ -7,6 +7,7 @@ import { salesAgentOrderController } from "../../controllers/salesAgent/orderCon
 
 
 router.get("/", salesAgentOrderController.getAllOrdersByLocation)
+router.get("/not-claim-request", salesAgentOrderController.getAllOrdersByNotClaimRequest)
 router.post("/", salesAgentOrderController.createOrder)
 router.get("/assigned", salesAgentOrderController.getAllMyAssignedOrders)
 router.get("/history", salesAgentOrderController.getAllMyAssignedOrdersHistory)

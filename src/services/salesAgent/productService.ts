@@ -543,6 +543,135 @@ export const salesAgentProductService = {
         })
     },
 
+    getAllMyProductForOrderCreate: (salesAgentId: any) => {
+
+        return new Promise(async (resolve, reejct) => {
+
+            try {
+
+                const salesAgentDetails: any = await User.findById(salesAgentId)
+
+
+                const query: any = { requestedBy: new mongoose.Types.ObjectId(salesAgentDetails?.salesAgentOwner), isSuspend: false }
+
+                let pipeline: any[] = [
+                    {
+                        $match: query
+                    },
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "productId",
+                            foreignField: "_id",
+                            as: "product"
+                        }
+                    },
+                    { $unwind: "$product" },
+
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "product.brand",
+                            foreignField: "_id",
+                            as: "brand"
+                        }
+                    },
+                    { $unwind: "$brand" }
+                ];
+
+
+                pipeline.push(
+                    // ================= WAREHOUSE UNWIND =================
+                    { $unwind: "$availableWarehouses" },
+                    { $match: { "availableWarehouses.status": true } },
+
+                    // ================= WAREHOUSE LOOKUP =================
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "availableWarehouses.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails"
+                        }
+                    },
+                    { $unwind: { path: "$warehouseDetails", preserveNullAndEmptyArrays: false } },
+
+                    // ================= WAREHOUSE FILTER =================
+                    { $match: { "warehouseDetails.issuspended": { $ne: true } } },
+
+                    {
+                        $addFields: {
+                            availableWarehouse: {
+                                warehouseId: "$availableWarehouses.warehouseId",
+                                stock: "$availableWarehouses.stock",
+                                status: "$availableWarehouses.status",
+                                warehouseDetails: "$warehouseDetails"
+                            }
+                        }
+                    }
+                );
+
+
+
+                pipeline.push({
+                    $group: {
+                        _id: "$_id", // product stock vendor doc id
+                        product: { $first: "$product" },
+                        availableWarehouses: { $push: "$availableWarehouse" }
+                    }
+                });
+
+
+
+
+                const dataPipeline = [
+                    ...pipeline,
+                    {
+                        $sort: { createdAt: -1 }
+                    },
+                ]
+
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" },
+                ];
+
+
+
+
+
+                const [products, total] = await Promise.all([
+
+                    ProductStockVender.aggregate(dataPipeline as any),
+
+                    ProductStockVender.aggregate(countPipeline)
+                ])
+
+                const totalCount = total[0]?.total || 0;
+
+                resolve({
+                    result: products,
+                    total: totalCount,
+                    // currentPage: data.page,
+                    // totalPages: Math.ceil(total / data.limit),
+                    message: "Products fetched successfully",
+                });
+
+
+
+
+            } catch (error: any) {
+
+                reejct(error.message)
+            }
+
+        })
+
+
+    },
+
+
 
     // getProductByID: (proId: string) => {
     //     return new Promise(async (resolve, reject) => {

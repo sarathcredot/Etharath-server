@@ -168,7 +168,7 @@ const ProductStocksSchema = new Schema({
         default: 0
 
     },
-    priceHidden: {
+    hidePrice: {
         type: Boolean,
         default: false
     },

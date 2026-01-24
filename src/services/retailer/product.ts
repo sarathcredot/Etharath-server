@@ -184,7 +184,7 @@ export const retailerProductService = {
 
                 let query: any = { status: StockStatus.AVAILABLE, isSuspend: false };
 
-                
+
 
                 const pipeline: any[] = [
                     { $match: query },
@@ -1031,11 +1031,6 @@ export const retailerProductService = {
         })
     },
 
-
-
-
-
-
     getProductByID: (proId: string) => {
         return new Promise(async (resolve, reject) => {
             try {
@@ -1130,7 +1125,52 @@ export const retailerProductService = {
             }
         })
 
+    },
+
+    getSearchSuggestion: () => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const products = await Product.aggregate([
+                    {
+                        $match: { isSuspend: false, addToList: true }
+                    },
+                    {
+                        $lookup: {
+                            from: "brands",
+                            localField: "brand",
+                            foreignField: "_id",
+                            as: "brand"
+                        }
+                    },
+                    {
+                        $unwind: { path: "$brand", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $sort: { priority: 1 }
+                    },
+                    {
+                        $project: { _id: 1, productName: 1, brandName: "$brand.name", brandId: "$brand._id" }
+                    }
+                ]);
+
+                resolve(products);
+
+
+            } catch (error: any) {
+
+                reject(error.message)
+            }
+
+
+        })
+
+
     }
+
 
 
 };

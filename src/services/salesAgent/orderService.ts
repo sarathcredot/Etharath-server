@@ -213,6 +213,58 @@ export const salesAgentOrderService = {
 
     },
 
+    getAllOrdersByNotClaimRequest: (salesAgentId: any,) => {
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                const salesAgentDetails: any = await User.findById(salesAgentId)
+
+                // base match
+
+                const query: any = {
+                    vendorId: new mongoose.Types.ObjectId(salesAgentDetails?.salesAgentOwner),
+                    isDelated: { $ne: true },
+                    status: { $in: ["delivered"] },
+                }
+
+                const orders = await Order.aggregate([
+
+                    {
+                        $match: query
+                    },
+
+                    {
+                        $lookup: {
+                            from: "claims",
+                            localField: "_id",
+                            foreignField: "orderId",
+                            as: "claimDetails"
+                        }
+                    },
+
+                    {
+                        $match: {
+                            $or: [
+                                { claimDetails: { $eq: [] } },
+                                { "claimDetails.status": { $in: ["completed", "rejected"] } }
+                            ]
+                        }
+                    }
+
+                ])
+
+                resolve(orders)
+
+            } catch (error: any) {
+
+                reject(error.message);
+            }
+
+        })
+    },
+
     orderSelfAssigned: (salesAgentId: any, orderId: any) => {
 
         return new Promise(async (resolve, reject) => {
@@ -931,6 +983,7 @@ export const salesAgentOrderService = {
                         phoneNumber: data.userDetails.phoneNumber,
                         email: data.userDetails.email,
                         address: data.userDetails.address,
+                        location: data.userDetails.location,
                         createdBy: salesAgentId
                     })
 

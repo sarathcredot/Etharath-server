@@ -1276,6 +1276,7 @@ export const salesAgentClaimService = {
                         phoneNumber: data.userDetails.phoneNumber,
                         email: data.userDetails.email,
                         address: data.userDetails.address,
+                        location: data.userDetails.location,
                         createdBy: salesAgentId
                     })
 
