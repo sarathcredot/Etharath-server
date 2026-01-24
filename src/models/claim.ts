@@ -38,7 +38,7 @@ const claimSchema = new Schema<IclaimType>({
     },
     reason: {
         type: String,
-        required: true
+        // required: true
     },
     // userAttchedOfficialImgs: {
 

@@ -470,6 +470,8 @@ export const vendorOrderService = {
 
                 ])
 
+                console.log({orders})
+
                 resolve(orders)
 
             } catch (error: any) {
