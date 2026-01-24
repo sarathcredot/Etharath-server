@@ -11,6 +11,7 @@ import { Icreateclaim } from "../salesAgent/claimService";
 import { TemporaryUser } from "../../models/temporaryUser";
 import { ProductStockVender } from "../../models/product";
 import { TemporaryOrder } from "../../models/temporaryorder";
+import { CustomerOfVendor } from "../../models/customerOfVendor";
 
 
 
@@ -649,6 +650,10 @@ export const vendorCliamService = {
 
                     data.userId = new mongoose.Types.ObjectId(tempUserResult._id)
 
+                    // add this user to vendor's customer list
+
+
+
                 }
 
 
@@ -857,6 +862,20 @@ export const vendorCliamService = {
 
                     });
                     const result = await claim.save();
+
+                    // // check this user is in vendor customer list or not
+                    // const customerRecord = await CustomerOfVendor.findOne({
+                    //     vendorId: stockDetails.requestedBy,
+                    //     customerId: data.userId,
+                    // });
+
+                    // if (!customerRecord) {
+                    //     await CustomerOfVendor.create({
+                    //         vendorId: stockDetails.requestedBy,
+                    //         customerId: data.userId,
+                    //         typeOfCustomer: "normal"
+                    //     });
+                    // }
 
                     resolve(result);
 

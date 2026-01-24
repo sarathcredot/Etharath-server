@@ -1080,6 +1080,20 @@ export const salesAgentOrderService = {
 
                     await final.save()
 
+                    // check this user is in vendor customer list or not
+                    const customerRecord = await CustomerOfVendor.findOne({
+                        vendorId: orderStokDetails.requestedBy,
+                        customerId: data.userId,
+                    });
+
+                    if (!customerRecord) {
+                        await CustomerOfVendor.create({
+                            vendorId: orderStokDetails.requestedBy,
+                            customerId: data.userId,
+                            typeOfCustomer: "normal"
+                        });
+                    }
+
                 }
 
                 resolve({})

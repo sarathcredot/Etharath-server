@@ -714,6 +714,13 @@ export const vendorOrderService = {
 
                     data.userId = new mongoose.Types.ObjectId(tempUserResult._id)
 
+                    // await CustomerOfVendor.create({
+                    //     vendorId: stock.requestedBy,
+                    //     customerId: userId,
+                    //     typweOfCustomer: "normal"
+                    // });
+
+
                 }
 
 
@@ -818,6 +825,22 @@ export const vendorOrderService = {
                     })
 
                     await final.save()
+
+                    // check this user is in vendor customer list or not
+                    const customerRecord = await CustomerOfVendor.findOne({
+                        vendorId: orderStokDetails.requestedBy,
+                        customerId: data.userId,
+                    });
+
+                    if (!customerRecord) {
+                        await CustomerOfVendor.create({
+                            vendorId: orderStokDetails.requestedBy,
+                            customerId: data.userId,
+                            typeOfCustomer: "normal"
+                        });
+                    }
+
+
 
                 }
 
