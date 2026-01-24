@@ -1110,6 +1110,8 @@ export const vendorProductService = {
                         // 🔹 unwind so we can lookup warehouse details + filter suspended
                         { $unwind: "$availableWarehouses" },
 
+                        { $match: { "availableWarehouses.status": true } },
+
                         {
                             $lookup: {
                                 from: "warehouses",
@@ -1140,6 +1142,7 @@ export const vendorProductService = {
                     pipeline.push(
                         // ================= WAREHOUSE UNWIND =================
                         { $unwind: "$availableWarehouses" },
+                        { $match: { "availableWarehouses.status": true } },
 
                         // ================= WAREHOUSE LOOKUP =================
                         {

@@ -220,7 +220,8 @@ export const vendorOrderService = {
                             as: "kycDetails",
                         }
                     },
-                    { $unwind: "$kycDetails" },
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+
                     {
                         $lookup: {
                             from: "temporaryusers",
@@ -352,16 +353,44 @@ export const vendorOrderService = {
                         $unwind: "$productDetails"
                     },
 
+                    // User (customer) details
                     {
                         $lookup: {
                             from: "users",
                             localField: "userId",
                             foreignField: "_id",
-                            as: "userDetails"
+                            as: "userDetails",
                         }
                     },
                     {
-                        $unwind: "$userDetails"
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        }
+                    },
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+
+                    {
+                        $lookup: {
+                            from: "temporaryusers",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "tempUserDetails",
+                        }
+                    },
+
+                    {
+                        $addFields: {
+                            userDetails: {
+                                $cond: {
+                                    if: { $gt: [{ $size: "$userDetails" }, 0] },
+                                    then: { $arrayElemAt: ["$userDetails", 0] },
+                                    else: { $arrayElemAt: ["$tempUserDetails", 0] }
+                                }
+                            }
+                        }
                     },
                     {
                         $lookup: {
