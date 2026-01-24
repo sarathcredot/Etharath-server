@@ -61,6 +61,7 @@ export type ClaimReqType = {
 
 
 
+
 export type UpdateClaimStstus = {
 
     status: string,
