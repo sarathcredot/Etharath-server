@@ -66,6 +66,8 @@ export type UpdateClaimStstus = {
     status: string,
     salesAgentAttchedOfficialImgs?: any,
     salesAgentAttchedDefectiveImgs?: any,
+    assignedToSalesAgent: any,
+
     checkingRemarks: {
         type: String,
 

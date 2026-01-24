@@ -408,83 +408,61 @@ export const vendorCliamService = {
                     throw new Error("Please select status")
                 }
 
-                if (!data.checkingRemarks) {
+                // if (!data.checkingRemarks) {
 
-                    throw new Error("add remark")
-                }
+                //     throw new Error("add remark")
+                // }
 
                 const updateData: any = { agentStatus: AgentKnowStatus.DUPDATED, status: data.status, checkingRemarks: data.checkingRemarks, balanceThreshold: data?.balanceThreshold };
 
-                if (claimData.status !== ClaimStatus.CANCELLED && claimData.status !== ClaimStatus.COMPLETED) {
+                if (data?.assignedToSalesAgent) {
 
-                    if (claimData.status === ClaimStatus.REJECTED) {
-
-                        const imgsF: any = claimData.salesAgentAttchedOfficialImgs;
-
-                        const requiredFieldsF = [
-                            "fullTyrePicture",
-                            "brandName",
-                            "seriaNo",
-                            "dOT",
-                            "pattern"
+                    updateData.assignedToSalesAgent = data.assignedToSalesAgent
+                }
 
 
-                        ]
+                if (claimData.status === ClaimStatus.VERIFIED || claimData.status === ClaimStatus.REJECTED || claimData.status === ClaimStatus.COMPLETED) {
 
-                        for (const field of requiredFieldsF) {
-                            if (!imgsF[field]) {
-                                throw new Error(`${field} is required for rejected claim`);
-                            }
-                        }
-                        const imgsD: any = claimData.salesAgentAttchedDefectiveImgs;
+                    const imgsF: any = claimData.salesAgentAttchedOfficialImgs;
 
-                        if (!imgsD) {
-                            throw new Error("Defective tyre images are required");
-                        }
+                    const requiredFieldsF = [
+                        "fullTyrePicture",
+                        "brandName",
+                        "seriaNo",
+                        "dOT",
+                        "pattern"
 
 
-                    } else {
+                    ]
 
-                        const imgsF: any = claimData.salesAgentAttchedOfficialImgs;
-
-                        const requiredFieldsF = [
-                            "fullTyrePicture",
-                            "brandName",
-                            "seriaNo",
-                            "dOT",
-                            "pattern"
-
-
-                        ]
-
-                        for (const field of requiredFieldsF) {
-                            if (!imgsF[field]) {
-                                throw new Error(`${field} is required for rejected claim`);
-                            }
-                        }
-                        const imgsD: any = claimData.salesAgentAttchedDefectiveImgs;
-
-                        if (!imgsD) {
-                            throw new Error("Defective tyre images are required");
-                        }
-
-                        const requiredFields = [
-                            "tyreTread",
-                            "defectPicture1",
-                            "defectPicture2",
-                            "innerlinePicture",
-                            "treadDept1",
-                            "treadDept2",
-                            "treadDept3",
-                            "treadDept4"
-                        ];
-
-                        for (const field of requiredFields) {
-                            if (!imgsD[field]) {
-                                throw new Error(`${field} image is required`);
-                            }
+                    for (const field of requiredFieldsF) {
+                        if (!imgsF[field]) {
+                            throw new Error(`${field} is required for rejected claim`);
                         }
                     }
+                    const imgsD: any = claimData.salesAgentAttchedDefectiveImgs;
+
+                    if (!imgsD) {
+                        throw new Error("Defective tyre images are required");
+                    }
+
+                    const requiredFields = [
+                        "tyreTread",
+                        "defectPicture1",
+                        "defectPicture2",
+                        "innerlinePicture",
+                        "treadDept1",
+                        "treadDept2",
+                        "treadDept3",
+                        "treadDept4"
+                    ];
+
+                    for (const field of requiredFields) {
+                        if (!imgsD[field]) {
+                            throw new Error(`${field} image is required`);
+                        }
+                    }
+
 
                 }
 
