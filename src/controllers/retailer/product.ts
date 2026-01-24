@@ -99,7 +99,8 @@ export const retailerProductController = {
     getSearchSuggestion: async (req: Request, res: Response) => {
         try {
 
-            const result = await retailerProductService.getSearchSuggestion();
+            const { search } = req.query;
+            const result = await retailerProductService.getSearchSuggestion(search as string);
 
             handleResponse.handleSuccess(res, result, "Search suggestion fetched successfully", 200);
 

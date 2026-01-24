@@ -1127,15 +1127,23 @@ export const retailerProductService = {
 
     },
 
-    getSearchSuggestion: () => {
+    getSearchSuggestion: (search: string) => {
 
         return new Promise(async (resolve, reject) => {
 
             try {
 
+                const query: any = { isSuspend: false, addToList: true };
+
+                if (search) {
+
+                    query.productName = { $regex: search, $options: "i" };
+
+                }
+
                 const products = await Product.aggregate([
                     {
-                        $match: { isSuspend: false, addToList: true }
+                        $match: query
                     },
                     {
                         $lookup: {
