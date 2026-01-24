@@ -10,7 +10,7 @@ const temporaryorderSchema = new Schema({
         ref: "User",
         required: true
     },
-    stockId: {
+    stockIdByVendor: {
         type: Schema.Types.ObjectId,
         ref: "ProductStocksVendor",
         required: true
