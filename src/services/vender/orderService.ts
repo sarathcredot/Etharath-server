@@ -269,6 +269,19 @@ export const vendorOrderService = {
                             preserveNullAndEmptyArrays: true,
                         },
                     },
+                    // agent details
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "assignedToSalesAgent",
+                            foreignField: "_id",
+                            as: "agentDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$agentDetails", preserveNullAndEmptyArrays: true }
+                    },
                 ];
 
 
@@ -470,7 +483,7 @@ export const vendorOrderService = {
 
                 ])
 
-                console.log({orders})
+                console.log({ orders })
 
                 resolve(orders)
 

@@ -106,6 +106,49 @@ export const vendorCliamService = {
                             }
                         }
                     },
+
+                    {
+                        $lookup: {
+                            from: "warehouses",
+                            localField: "orderDetails.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$warehouseDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
                     {
                         $lookup: {
                             from: "users",
@@ -114,6 +157,28 @@ export const vendorCliamService = {
                             as: "userDetails",
                         }
                     },
+                    // agent details
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "assignedToSalesAgent",
+                            foreignField: "_id",
+                            as: "agentDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$agentDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        }
+                    },
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
                     {
                         $lookup: {
                             from: "temporaryusers",
@@ -205,6 +270,80 @@ export const vendorCliamService = {
 
                     {
                         $lookup: {
+                            from: "warehouses",
+                            localField: "orderDetails.warehouseId",
+                            foreignField: "_id",
+                            as: "warehouseDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$warehouseDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+                    {
+                        $lookup: {
+                            from: "productstocksvenders",
+                            localField: "orderDetails.stockIdByVendor",
+                            foreignField: "_id",
+                            as: "stockDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$stockDetails", preserveNullAndEmptyArrays: true }
+                    },
+
+
+                    // product details
+
+
+                    {
+                        $lookup: {
+                            from: "products",
+                            localField: "stockDetails.productId",
+                            foreignField: "_id",
+                            as: "productDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "userId",
+                            foreignField: "_id",
+                            as: "userDetails",
+                        }
+                    },
+                    // agent details
+                    {
+                        $lookup: {
+                            from: "users",
+                            localField: "assignedToSalesAgent",
+                            foreignField: "_id",
+                            as: "agentDetails"
+                        }
+                    },
+
+                    {
+                        $unwind: { path: "$agentDetails", preserveNullAndEmptyArrays: true }
+                    },
+                    {
+                        $lookup: {
+                            from: "kycs",
+                            localField: "userId",
+                            foreignField: "createdBy",
+                            as: "kycDetails",
+                        }
+                    },
+                    { $unwind: { path: "$kycDetails", preserveNullAndEmptyArrays: true } },
+
+
+                    {
+                        $lookup: {
                             from: "temporaryorders",
                             localField: "orderId",
                             foreignField: "_id",
@@ -223,6 +362,7 @@ export const vendorCliamService = {
                             }
                         }
                     },
+
                     {
                         $project: {
                             _id: 1,
