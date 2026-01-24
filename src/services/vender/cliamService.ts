@@ -816,7 +816,7 @@ export const vendorCliamService = {
 
                     const tempOrder = new TemporaryOrder({
                         userId: data.userId,
-                        stockId: data?.orderDetails?.stockId,
+                        stockIdByVendor: data?.orderDetails?.stockId,
                         vendorId: stockDetails.requestedBy,
                         quantity: data?.orderDetails?.quantity,
                         orderDate: data?.orderDetails?.orderDate,
