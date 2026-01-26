@@ -34,6 +34,7 @@ export type Icreateclaim = {
 
         stockId: mongoose.Types.ObjectId,
         quantity: number,
+        price: number,
         orderDate: string,
         deliveryDate: string,
         note: string

@@ -398,7 +398,12 @@ export const vendorCliamService = {
 
 
                 const claimData = await Claim.findById(claimId)
-                const orderData: any = await Order.findById(claimData?.orderId)
+
+                const order1: any = await Order.findById(claimData?.orderId)
+                const order2: any = await TemporaryOrder.findById(claimData?.orderId)
+
+                const orderData = order1 || order2
+
 
                 if (!claimData) {
                     throw new Error("Claim not found");
@@ -802,6 +807,7 @@ export const vendorCliamService = {
                         stockIdByVendor: data?.orderDetails?.stockId,
                         vendorId: stockDetails.requestedBy,
                         quantity: data?.orderDetails?.quantity,
+                        price: data?.orderDetails?.price,
                         orderDate: data?.orderDetails?.orderDate,
                         deliveryDate: data?.orderDetails?.deliveryDate,
                         note: data?.orderDetails?.note,
