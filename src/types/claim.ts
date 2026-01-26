@@ -31,7 +31,7 @@ export type IclaimType = {
     verifiedData: Date,
     createdBy: ObjectId,
     warehouseId: ObjectId,
-    isDelated: boolean,
+    isDeleted: boolean,
     deletedDate: Date,
     groupedClaimQuantity: [
         {

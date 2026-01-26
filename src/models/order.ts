@@ -123,7 +123,7 @@ const orderSchema = new Schema<IorderType>({
         ref: "User",
 
     },
-    isDelated: {
+    isDeleted: {
         type: Boolean,
         default: false
     },

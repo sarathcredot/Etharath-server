@@ -657,7 +657,7 @@ export const vendorOrderService = {
                     throw new Error("Order not found")
                 }
 
-                orderRecord.isDelated = true
+                orderRecord.isDeleted = true
                 orderRecord.deletedDate = new Date()
 
                 await orderRecord.save()

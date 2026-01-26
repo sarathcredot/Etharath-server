@@ -17,6 +17,7 @@ import customerRouter from "./vender/customer"
 import offerRouter from "./vender/productOffer"
 import employeeRouter from "./vender/employee"
 import topRouters from "./vender/top"
+import bulkRouter from "./vender/bulk"
 
 
 
@@ -46,6 +47,7 @@ router.use("/customer", customerRouter);
 router.use("/offer", offerRouter);
 router.use("/employee", checkIsVendor(), employeeRouter)
 router.use("/top", topRouters)
+router.use("/bulk", bulkRouter)
 
 
 

@@ -101,7 +101,7 @@ const claimSchema = new Schema<IclaimType>({
         default: "pending",
         enum: ["pending", "in-progress", "cancelled", "verified", "approved", "rejected", "completed", "deleted"]
     },
-    isDelated: {
+    isDeleted: {
         type: Boolean,
         default: false
     },

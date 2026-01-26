@@ -15,6 +15,7 @@ import { retailerSubscriptionValidator } from "../middlewares/retailerSubscripti
 import { verifyAccountIsSuspended } from "../middlewares/checkAccountActive";
 import priorityRouter from "./retailer/priority"
 import topRouter from "./retailer/top"
+import bulkRouter from "./retailer/bulk"
 
 
 
@@ -40,6 +41,7 @@ router.use("/quote", retailerSubscriptionValidator(""), retailerInstantQuoteRout
 router.use("/subscription", retailerSubscriptionRouter)
 router.use("/priority", priorityRouter);
 router.use("/top", topRouter)
+router.use("/bulk", bulkRouter)
 
 
 

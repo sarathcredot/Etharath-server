@@ -32,7 +32,7 @@ export type IorderType = {
     warranty_type: string,
     warrantyPeriod: number,
     createdBy: ObjectId,
-    isDelated: boolean,
+    isDeleted: boolean,
     rejectedDate: Date,
     deletedDate: Date
 }
