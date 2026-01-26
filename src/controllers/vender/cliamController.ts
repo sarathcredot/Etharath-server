@@ -44,6 +44,8 @@ export const vendorClaimController = {
         try {
             const { claimId } = req.params;
 
+            console.log("CLAIM REQ DATA = ", req.body)
+
             // const data = {
             //     status: req.body.status,
             //     attachedImgs: req.body.attachedImgs || "",
