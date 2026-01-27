@@ -1072,7 +1072,11 @@ export const salesAgentClaimService = {
 
 
                 const claimData = await Claim.findById(claimId)
-                const orderData: any = await Order.findById(claimData?.orderId)
+                const order1: any = await Order.findById(claimData?.orderId)
+                const order2: any = await TemporaryOrder.findById(claimData?.orderId)
+
+                const orderData = order1 || order2
+
 
                 if (!claimData) {
                     throw new Error("Claim not found");
@@ -1214,46 +1218,47 @@ export const salesAgentClaimService = {
                     updateData.salesAgentAttchedOfficialImgs = data.salesAgentAttchedOfficialImgs
                     updateData.verifiedData = new Date()
 
+
                     // rtd otd calculation
 
                     // first check claim quantity and grouped  quantity are same
 
-                    // let totalGroupedQty = 0;
-                    // for (const t of data.groupedClaimQuantity) {
-                    //     totalGroupedQty += t.quantity;
-                    // }
+                    let totalGroupedQty = 0;
+                    for (const t of data.groupedClaimQuantity) {
+                        totalGroupedQty += t.quantity;
+                    }
 
-                    // if (totalGroupedQty !== claimData.claimProductQuantity) {
+                    if (totalGroupedQty !== claimData.claimProductQuantity) {
 
-                    //     throw new Error("Total grouped quantity must be equal to claim product quantity")
-                    // }
+                        throw new Error("Total grouped quantity must be equal to claim product quantity")
+                    }
 
-                    // const salesPrice = orderData?.price;
+                    const salesPrice = orderData?.price;
 
-                    // let totalRefundAmount = 0;
-                    // let totalClaimQty = 0;
-                    // updateData.groupedClaimQuantity = []
+                    let totalRefundAmount = 0;
+                    let totalClaimQty = 0;
+                    updateData.groupedClaimQuantity = []
 
-                    // for (const t of data.groupedClaimQuantity) {
-                    //     const refundPerTyre = (t.rtd / t.otd) * salesPrice;
-                    //     totalRefundAmount += refundPerTyre * t.quantity;
-                    //     totalClaimQty += t.quantity;
+                    for (const t of data.groupedClaimQuantity) {
+                        const refundPerTyre = (t.rtd / t.otd) * salesPrice;
+                        totalRefundAmount += refundPerTyre * t.quantity;
+                        totalClaimQty += t.quantity;
 
-                    //     updateData.groupedClaimQuantity.push({
-                    //         otd: t.otd,
-                    //         rtd: t.rtd,
-                    //         quantity: t.quantity,
-                    //         refundAmount: + (refundPerTyre * t.quantity).toFixed(2),
-                    //         refundValue: `${((t.otd / t.rtd) * 100).toFixed(2)}%`
-                    //     })
+                        updateData.groupedClaimQuantity.push({
+                            otd: t.otd,
+                            rtd: t.rtd,
+                            quantity: t.quantity,
+                            refundAmount: + (refundPerTyre * t.quantity).toFixed(2),
+                            refundValue: `${((t.otd / t.rtd) * 100).toFixed(2)}%`
+                        })
 
-                    // }
+                    }
 
-                    // const totalClaimBase = salesPrice * totalClaimQty;
-                    // const overallRefundValue = (totalRefundAmount / totalClaimBase) * 100;
+                    const totalClaimBase = salesPrice * totalClaimQty;
+                    const overallRefundValue = (totalRefundAmount / totalClaimBase) * 100;
 
-                    // updateData.refundAmount = +totalRefundAmount.toFixed(2);
-                    // updateData.refundValue = `${overallRefundValue.toFixed(2)}%`;
+                    updateData.refundAmount = +totalRefundAmount.toFixed(2);
+                    updateData.refundValue = `${overallRefundValue.toFixed(2)}%`;
 
                 }
 
