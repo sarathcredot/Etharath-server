@@ -18,7 +18,7 @@ const customerOfVendorSchema = new Schema({
         
         required: true
     },
-    typweOfCustomer: {
+    typeOfCustomer: {
         type: String,
         enum: ["loyal", "normal"],
         required: true
