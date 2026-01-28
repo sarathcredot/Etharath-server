@@ -43,7 +43,7 @@ export const customerController = {
 
     getCustomerOrderAndClaims: async (req: any, res: Response) => {
         try {
-            const userId = req.user.id;
+            const { id } = req.params
             const { page = 1,
                 limit = 10,
                 search,
@@ -51,7 +51,7 @@ export const customerController = {
                 type,
             } = req.query
 
-            const result = await customerService.getCustomerOrderAndClaims(userId, type, {
+            const result = await customerService.getCustomerOrderAndClaims(id, type, {
                 page: Number(page),
                 limit: Number(limit),
                 search,

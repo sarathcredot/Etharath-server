@@ -165,7 +165,7 @@ export const customerService = {
                             shop_photo: { $ifNull: ["$kycDetails.shop_photo_logo", ""] },
                             logo: { $ifNull: ["$imgUrl", ""] },
                             since: "$createdAt",
-                            bussines_hours: { $ifNull: ["$kycDetails.bussines_hours", ""] },
+                            bussines_hours: { $ifNull: ["$kycDetails.business_hours", ""] },
                             payment_method: { $ifNull: ["$priorityDetails.paymentMethod", ""] },
 
 
