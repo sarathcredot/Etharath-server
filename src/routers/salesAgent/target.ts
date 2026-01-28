@@ -7,8 +7,8 @@ import { targetController } from "../../controllers/salesAgent/targetController"
 
 
 router.get("/", targetController.getmonthlyTargetSummary)
-router.get("/orders", targetController.getallOrdersThisDate)
-router.get("/claims", targetController.getallClThisDate)
+router.get("/orders-claim-history", targetController.getOrderAndClaimHistory)
+// router.get("/claims", targetController.getallClThisDate)
 
 
 

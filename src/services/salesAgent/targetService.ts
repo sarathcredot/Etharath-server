@@ -369,7 +369,7 @@ export const targetService = {
                 const skip = (data.page - 1) * data.limit;
 
 
-                if (data.status) {
+                if (data.status && data.status !== "all") {
 
                     query.status = data.status
                 }
@@ -512,6 +512,7 @@ export const targetService = {
         })
     },
 
+
     getallClThisDate: (salesAgentId: any, month: any, year: any, data: GetallArrgu) => {
 
         return new Promise(async (resolve, reject) => {
@@ -539,7 +540,7 @@ export const targetService = {
                 const skip = (data.page - 1) * data.limit;
 
 
-                if (data.status) {
+                if (data.status && data.status !== "all") {
 
                     query.status = data.status
                 }
@@ -720,13 +721,39 @@ export const targetService = {
             }
         })
 
+    },
+
+
+    getOrderAndClaimHistory: (salesAgentId: any, month: any, year: any, type: string, data: GetallArrgu,) => {
+
+
+        return new Promise(async (resolve, reject) => {
+
+            try {
+
+                if (type === "order") {
+
+                    const orders = await targetService.getallOrdersThisDate(salesAgentId, month, year, data)
+
+                    resolve(orders)
+
+                } else if (type === "claim") {
+
+                    const claims = await targetService.getallClThisDate(salesAgentId, month, year, data)
+
+                    resolve(claims)
+
+                }
+
+
+            } catch (error: any) {
+
+                reject(error)
+            }
+        })
+
+
     }
-
-
-
-
-
-
 
 
 }

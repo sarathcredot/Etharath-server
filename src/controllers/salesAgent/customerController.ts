@@ -39,5 +39,35 @@ export const customerController = {
 
         }
 
-    }
+    },
+
+    getCustomerOrderAndClaims: async (req: any, res: Response) => {
+        try {
+            const userId = req.user.id;
+            const { page = 1,
+                limit = 10,
+                search,
+                status,
+                type,
+            } = req.query
+
+            const result = await customerService.getCustomerOrderAndClaims(userId, type, {
+                page: Number(page),
+                limit: Number(limit),
+                search,
+                status,
+            });
+
+            handleResponse.handleSuccess(res, result, "Customer order and claims fetched successfully", 200);
+
+        } catch (error: any) {
+
+            handleResponse.handleError(res, "", error, 500);
+
+        }
+
+    },
+
+
+
 }
