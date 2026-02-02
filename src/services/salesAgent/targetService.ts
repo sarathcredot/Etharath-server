@@ -366,6 +366,8 @@ export const targetService = {
                     assignedToSalesAgent: new mongoose.Types.ObjectId(salesAgentId)
                 }
 
+                console.log("query", query)
+
                 const skip = (data.page - 1) * data.limit;
 
 
