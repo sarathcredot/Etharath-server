@@ -1018,7 +1018,12 @@ export const dashBoardService = {
                     count: TotalPendingOrderClaimProductCount,
                     orders: AllOrdersByLocation,
                     claim: AllClaimsByLocation,
-                    ProgressBar: MonthReportForProgressBar
+                    ProgressBar: MonthReportForProgressBar,
+                    constact:{
+                        phoneNumber: "",
+                        email: "info@etarath.ai",
+                        webUrl:"https://www.etarath.ai/"
+                    }
 
                 })
 
