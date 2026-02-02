@@ -13,7 +13,17 @@ export const customerController = {
         try {
 
             const userId = req.user.id;
-            const result = await customerService.getAllCustomers(userId, req.body)
+            const { page = 1,
+                limit = 10,
+                search,
+
+            } = req.query
+            const result = await customerService.getAllCustomers(userId, {
+                page: Number(page),
+                limit: Number(limit),
+                search,
+
+            });
 
             handleResponse.handleSuccess(res, result, "Customers fetched successfully", 200);
 

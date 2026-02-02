@@ -25,7 +25,8 @@ export const customerService = {
                 const search = data?.search?.trim();
 
 
-                const results = await AgentAssignedUsers.aggregate([
+
+                const pipeline: any[] = [
                     { $match: query },
                     { $unwind: "$assignedUsers" },
                     {
@@ -93,7 +94,44 @@ export const customerService = {
                     }
 
 
+                ]
+
+
+                const dataPipeline = [
+                    ...pipeline,
+                    { $sort: { name: 1 } },
+                    { $skip: (data.page - 1) * data.limit },
+                    { $limit: data.limit }
+                ]
+
+                // Count total matching docs
+                const countPipeline = [
+                    ...pipeline,
+                    { $count: "total" }
+                ]
+
+                const [results, countResult] = await Promise.all([
+                    AgentAssignedUsers.aggregate(dataPipeline),
+                    AgentAssignedUsers.aggregate(countPipeline)
                 ])
+
+                const total = countResult?.[0]?.total || 0;
+
+                resolve({
+                    result: results,
+                    total,
+                    currentPage: data.page,
+                    totalPages: Math.ceil(total / data.limit),
+                    message: "Customers fetched successfully"
+                });
+
+
+
+
+
+
+
+
 
                 resolve(results)
 
