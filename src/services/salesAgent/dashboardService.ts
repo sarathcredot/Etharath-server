@@ -1019,7 +1019,7 @@ export const dashBoardService = {
                     orders: AllOrdersByLocation,
                     claim: AllClaimsByLocation,
                     ProgressBar: MonthReportForProgressBar,
-                    constact:{
+                    contact:{
                         phoneNumber: "",
                         email: "info@etarath.ai",
                         webUrl:"https://www.etarath.ai/"
