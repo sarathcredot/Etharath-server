@@ -21,6 +21,7 @@ import { sentEmail } from "./services/emailJsService"
 // cron job 
 
 import "./cron/salesAgentTargetCron";
+import axios from 'axios';
 
 // Load environment variables
 dotenv.config();
@@ -39,6 +40,33 @@ app.get('/test', (req, res) => {
   console.log("hii")
   handleResponse.handleSuccess(res, "", "server running", 200)
 });
+
+
+app.get('/sms', async (req, res) => {
+
+  try {
+
+    await axios.post('https://nexus.eandenterprise.com/api/v1/sms/send', {
+      "msg": "Welcome Etarath",
+      "recipient": "+971551721265",
+      "sender": "AD-Vieomi",
+      "category": "Promotional",
+      "clientTxnId": "a18fa613-8002-4bc6-937e-2da5588dec24",
+      "drCallback": "https://etarath.ai/"
+    },)
+
+
+    handleResponse.handleSuccess(res, "", "sms sent successfully", 200)
+
+  } catch (error: any) {
+
+    console.log("sms error", error)
+
+    handleResponse.handleError(res, "", error.message, 500)
+  }
+});
+
+
 
 
 // media route
