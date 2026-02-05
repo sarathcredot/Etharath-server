@@ -377,7 +377,7 @@ export const retailerOrderService = {
                         await CustomerOfVendor.create({
                             vendorId: stock.requestedBy,
                             customerId: userId,
-                            typweOfCustomer: "normal"
+                            typeOfCustomer: "normal"
                         });
                     }
 
