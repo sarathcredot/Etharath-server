@@ -75,7 +75,8 @@ export type AccessRequesType = {
     price_normal_customer: number,
     price_loyal_customer: number
     warrantyPeriod: number,
-    warranty_type: string
+    warranty_type: string,
+    hidePrice?: boolean
 
 }
 

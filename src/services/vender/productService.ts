@@ -9,6 +9,7 @@ import { Warehouse } from "../../models/warehouse";
 import { User } from "../../models/user";
 import { VendorEmployee } from "../../models/vendorEmployee";
 import e from "express";
+import { ProCategory } from "../../models/productCategory";
 
 
 
@@ -1359,7 +1360,28 @@ export const vendorProductService = {
                 reject(error.message);
             }
         });
-    }
+    },
+    getAllProductCategory: () => {
+    
+            return new Promise(async (resolve, reject) => {
+    
+                try {
+                    console.log('IN - 2')
+                    const result = await ProCategory.find();
+                    console.log({result})
+    
+                    resolve({
+                    message: "Product categories fetched successfully",
+                    result
+                });
+    
+                } catch (error) {
+                    console.log("ERROR = = ",error)
+    
+                    reject(error);
+                }
+            });
+        },
 
 }
 
