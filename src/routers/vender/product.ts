@@ -10,7 +10,6 @@ import { SubscriptionRelation } from "../../utils/constants"
 
 
 
-
 router.get("/", vendorProductController.getAllProducts)
 
 router.post("/own-products", verifyAccountKyc, vendorProductController.addOwnProduct)
@@ -38,6 +37,8 @@ router.delete("/:reqId", verifyAccountKyc, vendorProductController.deleteProduct
 
 router.get("/:proId", vendorProductController.getProductsByID)
 
+
+router.get("/product-categories", vendorProductController.getAllProductCategory)
 
 
 

@@ -87,7 +87,8 @@ export const vendorProductController = {
                 price_loyal_customer: req.body.price_loyal_customer,
                 price_normal_customer: req.body.price_normal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
-                warranty_type: req.body.warranty_type
+                warranty_type: req.body.warranty_type,
+                hidePrice: req.body.hidePrice,
             }
 
             const result = await vendorProductService.productAccessRequestByVender(data)
@@ -260,7 +261,8 @@ export const vendorProductController = {
                 price_normal_customer: req.body.price_normal_customer,
                 price_loyal_customer: req.body.price_loyal_customer,
                 warrantyPeriod: req.body.warrantyPeriod,
-                warranty_type: req.body.warranty_type
+                warranty_type: req.body.warranty_type,
+                hidePrice: req.body.hidePrice
 
             }
 
@@ -290,5 +292,21 @@ export const vendorProductController = {
             handleResponse.handleError(res, "", error, 500)
 
         }
-    }
+    },
+    getAllProductCategory: async (req: Request, res: Response) => {
+    
+        console.log('IN - 0')
+            try {
+                console.log('IN - 1')
+                const result = await vendorProductService.getAllProductCategory();
+    
+                handleResponse.handleSuccess(res, result, "Product categories fetched successfully", 200);
+    
+            } catch (error: any) {
+                console.log("ERRORRRR = ",error)
+    
+                handleResponse.handleError(res, "", error, 500);
+    
+            }
+        }
 }

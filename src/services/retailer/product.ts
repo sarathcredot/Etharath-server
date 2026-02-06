@@ -375,6 +375,7 @@ export const retailerProductService = {
                             price_normal_customer: { $first: "$price_normal_customer" },
                             price_loyal_customer: { $first: "$price_loyal_customer" },
                             soldCount: { $first: "$soldCount" },
+                            hidePrice: { $first: "$hidePrice" },
 
                             warranty_type: { $first: "$warranty_type" },
                             warrantyPeriod: { $first: "$warrantyPeriod" },
@@ -415,6 +416,7 @@ export const retailerProductService = {
                             price_normal_customer: 1,
                             price_loyal_customer: 1,
                             soldCount: 1,
+                            hidePrice: 1,
                             warranty_type: 1,
                             warrantyPeriod: 1,
                             description: 1,
