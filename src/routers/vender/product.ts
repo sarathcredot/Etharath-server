@@ -24,6 +24,11 @@ router.get("/myproducts", vendorProductController.getAllMyProduct)
 // Find all my stock in products for order create
 router.get("/myproducts-for-order-create", vendorProductController.getAllMyProductForOrderCreate)
 
+//  find all categories for product
+
+router.get("/product-categories", vendorProductController.getAllProductCategory)
+
+
 router.post("/:proId/product-stock-add-req", verifyAccountKyc, vendorProductController.productAccessRequestByVender)
 
 
@@ -38,7 +43,6 @@ router.delete("/:reqId", verifyAccountKyc, vendorProductController.deleteProduct
 router.get("/:proId", vendorProductController.getProductsByID)
 
 
-router.get("/product-categories", vendorProductController.getAllProductCategory)
 
 
 
