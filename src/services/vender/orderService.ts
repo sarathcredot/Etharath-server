@@ -513,6 +513,7 @@ export const vendorOrderService = {
                     status: data.status,
                     paymentMethod: data.paymentMethod,
                     assignedToSalesAgent: data.assignedTo,
+                    assignedDate: new Date(),
                     agentNote: data.note,
                     agentStatus: AgentKnowStatus.DUPDATED
                 };

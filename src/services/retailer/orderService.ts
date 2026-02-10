@@ -405,6 +405,7 @@ export const retailerOrderService = {
                     if (agent) {
                         orderResult.assignedToSalesAgent = agent.salesAgentId;
                         orderResult.agentStatus = AgentKnowStatus.ASSIGNED;
+                        orderResult.assignedDate = new Date()
                         await orderResult.save();
                     }
                 }
@@ -423,7 +424,7 @@ export const retailerOrderService = {
     },
 
 
-    
+
 
 
 

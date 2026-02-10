@@ -423,6 +423,7 @@ export const vendorCliamService = {
                 if (data?.assignedToSalesAgent) {
 
                     updateData.assignedToSalesAgent = data.assignedToSalesAgent
+                    updateData.assignedDate = new Date()
                 }
 
 

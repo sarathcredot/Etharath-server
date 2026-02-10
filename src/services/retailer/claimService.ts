@@ -152,7 +152,8 @@ export const retailerClaimService = {
                     // result.status=ClaimStatus.IN_PROGRESS
                     result.assignedDate = new Date();
                     result.agentStatus = AgentKnowStatus.ASSIGNED
-                    await result.save();
+                    result.assignedDate = new Date(),
+                        await result.save();
                 }
 
 
