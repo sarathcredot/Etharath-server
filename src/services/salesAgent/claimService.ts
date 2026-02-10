@@ -625,7 +625,7 @@ export const salesAgentClaimService = {
                     query.status = status
                 } else {
 
-                    query.status = { $in: ["completed", "rejected", "cancelled"] }
+                    // query.status = { $in: ["completed", "rejected", "cancelled"] }
                 }
 
                 const skip = (page - 1) * limit;
