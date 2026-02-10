@@ -164,7 +164,7 @@ const getAllClaimsByLocation = async (salesAgentId: any) => {
                 },
                 {
                     $match: {
-                        "kycDetails.shop_location": salesAgentDetails?.location || null,
+                        // "kycDetails.shop_location": salesAgentDetails?.location || null,
                         assignedToSalesAgent: { $exists: false }
                     }
                 },
@@ -370,7 +370,7 @@ const getAllOrdersByLocation = (salesAgentId: any,) => {
                 },
                 {
                     $match: {
-                        "kycDetails.shop_location": salesAgentDetails?.location || null,
+                        // "kycDetails.shop_location": salesAgentDetails?.location || null,
                         assignedToSalesAgent: { $exists: false }
                     }
                 },
