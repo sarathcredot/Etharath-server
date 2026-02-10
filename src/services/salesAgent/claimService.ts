@@ -89,7 +89,7 @@ export const salesAgentClaimService = {
                     },
                     {
                         $match: {
-                            "kycDetails.shop_location": salesAgentDetails?.location || null,
+                            // "kycDetails.shop_location": salesAgentDetails?.location || null,
                             assignedToSalesAgent: { $exists: false }
                         }
                     },
