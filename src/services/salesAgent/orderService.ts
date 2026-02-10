@@ -576,7 +576,7 @@ export const salesAgentOrderService = {
 
                 } else {
 
-                    // query.status = { $in: ["delivered", "cancelled", "deleted", "rejected"] }
+                    query.status = { $in: ["delivered", "cancelled", "deleted", "rejected"] }
 
                 }
 
