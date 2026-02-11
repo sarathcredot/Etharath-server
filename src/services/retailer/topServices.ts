@@ -411,6 +411,7 @@ export const topServiceByRetailer = {
 
               status: { $first: "$status" },
               isSuspend: { $first: "$isSuspend" },
+              hidePrice: { $first: "$hidePrice" },
               ProductOffer: { $first: "$ProductOffer" },
 
               productDetails: { $first: "$productDetails" },
@@ -449,6 +450,7 @@ export const topServiceByRetailer = {
               description: 1,
               status: 1,
               isSuspend: 1,
+              hidePrice: 1,
               ProductOffer: 1,
               productDetails: 1,
               brandDetails: 1,
