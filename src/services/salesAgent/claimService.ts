@@ -90,7 +90,11 @@ export const salesAgentClaimService = {
                     {
                         $match: {
                             // "kycDetails.shop_location": salesAgentDetails?.location || null,
-                            assignedToSalesAgent: { $exists: false }
+                            // assignedToSalesAgent: { $exists: false }
+                            $or: [
+                                { assignedToSalesAgent: { $exists: false } },
+                                { assignedToSalesAgent: null }
+                            ]
                         }
                     },
 
@@ -900,11 +904,11 @@ export const salesAgentClaimService = {
 
                 // remove this claim request by user sales agent preference
 
-                await AgentAssignedUsers.updateOne({ salesAgentId },
-                    {
-                        $pull: { assignedUsers: { userId: result?.userId } }
-                    }
-                )
+                // await AgentAssignedUsers.updateOne({ salesAgentId },
+                //     {
+                //         $pull: { assignedUsers: { userId: result?.userId } }
+                //     }
+                // )
 
 
                 resolve(result)

@@ -84,7 +84,11 @@ export const salesAgentOrderService = {
                     {
                         $match: {
                             // "kycDetails.shop_location": salesAgentDetails?.location || null,
-                            assignedToSalesAgent: { $exists: false }
+                            // assignedToSalesAgent: { $exists: false }
+                            $or: [
+                                { assignedToSalesAgent: { $exists: false } },
+                                { assignedToSalesAgent: null }
+                            ]
                         }
                     },
 
